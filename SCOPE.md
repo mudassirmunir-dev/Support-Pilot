@@ -1,20 +1,17 @@
-# Scope and evaluation
+# Five-day scope
 
-Build a local English-language prototype for one organisation using fictional text PDFs. The software and hosting budget is PKR 0. Use existing hardware and free local models.
+Deliver a local English-language demonstration on one existing laptop for PKR 0. Use two preloaded fictional text PDFs and one simulated customer. The staff view is a demonstration only. There is no access control. Keep the app on localhost and use no real customer data.
 
-## Required flows
+## Required by Day 3
 
-1. An administrator uploads an approved policy. The system rejects empty or unreadable files.
-2. A signed-in customer asks a question, checks the quoted passage and page, and revisits the conversation.
-3. When evidence is absent or conflicting, offer staff assistance. A customer may also request help after a cited answer.
-4. Staff reply and resolve the ticket. Customers can view only their own conversations and tickets.
+1. Ask a question and see a relevant excerpt with the PDF name and page number.
+2. When evidence is weak or inconsistent, explain the gap. Offer a ticket on any response and create it only after confirmation.
+3. Reply from the staff view, resolve the ticket and show the saved reply after restart.
 
-## Evaluation
+## Day 4 evaluation
 
-Before tuning, Huzaifa and Zohaib prepare a separate set of 20 answerable and 10 missing or conflicting questions. Agree on expected facts and pages. Keep the questions out of the development examples until week 7. Mudassir runs the frozen pipeline. Two reviewers score each response and resolve disagreements against the PDF.
+Huzaifa and Zohaib reserve ten questions on Day 1. Mudassir tests them after the Day 3 freeze. Aim for five of six correct answers with a supporting page and four of four unsupported questions escalated without invented claims. Record actual counts, median latency and failures. Treat these as small demo checks. Report any missed targets.
 
-Target at least 17/20 correct answers with supporting citations and 9/10 appropriate escalations without invented answers. Record median response time, hardware, model and failures. Report actual results even if targets are missed. Any cross-account data exposure blocks release.
+## Scope cuts
 
-## Deferred work
-
-Urdu, OCR, automatic prioritisation, analytics and public hosting are optional future work. If generation is too slow, demonstrate cited excerpts and label that mode clearly in the report.
+Use cited excerpts by default. Add local generation only if it works reliably by the freeze. Defer registration, permissions, admin uploads, full chat history, multilingual support, analytics and deployment. Keep unused starter files empty.

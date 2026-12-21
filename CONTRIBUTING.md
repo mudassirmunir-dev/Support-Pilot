@@ -1,5 +1,7 @@
 # Contributing
 
+During the five-day build, sync each morning and open a pull request by mid-afternoon. Review the integrated demo daily. Freeze features after Day 3 and reserve Day 5 for release and submission.
+
 Use the branch listed in [Role guides](ROLE-GUIDES.md). The example uses Mudassir’s branch. Substitute your own branch in the switch command.
 
 ```sh
@@ -10,12 +12,12 @@ git fetch origin
 git merge origin/develop
 ```
 
-Start with the first unfinished ID in [Issues](ISSUES.md). Stage only the files you changed. Example for AI-01 after recording the hardware test:
+Start with the first unfinished ID in [Issues](ISSUES.md). Stage only the files you changed. Example for AI-01 after recording the retrieval test:
 
 ```sh
 git add docs/evaluation.md
 git diff --cached
-git commit -m "AI-01 Record local model feasibility"
+git commit -m "AI-01 Record retrieval feasibility"
 git push -u origin HEAD
 ```
 

@@ -2,7 +2,7 @@
 
 AI Engineering project for document-based customer support. Customers can inspect the source of an answer or ask a human to resolve their question.
 
-**Planning stage.** Implementation files are intentionally empty. There is no runnable application yet. Start with your week 1 task in [Role guides](ROLE-GUIDES.md).
+**Planning stage.** Implementation files are intentionally empty. There is no runnable application yet. Start with your Day 1 task in [Role guides](ROLE-GUIDES.md).
 
 | Member | Responsibility | Branch |
 |---|---|---|
@@ -10,9 +10,13 @@ AI Engineering project for document-based customer support. Customers can inspec
 | Muhammad Huzaifa | Backend and database lead | `feature/backend-huzaifa` |
 | Syed Zohaib Shah | Frontend and demo lead | `feature/frontend-zohaib` |
 
+## Five-day delivery plan
+
+Build one local demo with fictional data. A customer asks about a policy, checks the PDF citation and opens a ticket when evidence is missing. Staff reply and resolve it. Aim for a working flow by Day 3, testing on Day 4 and submission on Day 5. Local LLM generation is optional.
+
 ## Project documents
 
-- [Weekly planner](PLANNER.md) and [milestone checks](MILESTONES.md)
+- [Five-day planner](PLANNER.md) and [milestone checks](MILESTONES.md)
 - [Task checklist](ISSUES.md) and [pull request workflow](CONTRIBUTING.md)
 - [Scope and evaluation](SCOPE.md) and [technical design](ARCHITECTURE.md)
 

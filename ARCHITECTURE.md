@@ -1,33 +1,28 @@
-# Proposed architecture
+# Five-day prototype architecture
 
-React and Vite call FastAPI. The API owns authentication, SQLite and file access. It imports the AI package directly. Only the AI package calls ChromaDB, Sentence Transformers and local Ollama.
+React and Vite call FastAPI on localhost. FastAPI stores messages and tickets in SQLite and imports the AI package directly. One demo customer and one simulated staff view share fictional data.
 
-## Handoffs
+## Integration contract
 
-- Mudassir exposes `ingest(path, document_id)` and `answer(question)`. PyMuPDF extracts pages. Each chunk carries its document ID, file name and one-based page number.
-- Huzaifa validates the session and adds the stored message ID to each answer. Derive ownership from the session. Never accept a customer-supplied role or owner.
-- Zohaib uses the examples below in the mock client until week 4. Agree on changes together before modifying a shared field.
+Mudassir loads data/samples/ at startup with PyMuPDF and exposes `answer(question)`. Compare page embeddings in memory using cosine similarity. If the local model cannot run on Day 1, use TF-IDF search and disclose the fallback. No vector server is required. Return a cited excerpt or escalate. Only use answer mode if optional Ollama generation is working.
 
-## Proposed API
+Huzaifa adds message_id to the response. Zohaib uses the same fields in mocks and live calls. Store runtime data under data/runtime/.
 
-| Request | Purpose |
+| Endpoint | Request and result |
 |---|---|
-| POST /register, /login, /logout | Create a customer or manage a session |
-| POST /documents | Admin PDF upload |
-| POST /chat | Submit a question |
-| GET /chat | Own history |
-| POST /tickets | Open a ticket for an owned message |
-| GET /tickets | Own tickets or authorised staff queue |
-| PATCH /tickets/{id} | Staff reply or status update |
+| POST /chat | Accept question, return a saved response as shown below |
+| POST /tickets | Accept message_id, return a ticket with id, message_id, question, status and reply |
+| GET /tickets | Return a list of tickets for the local demo |
+| PATCH /tickets/{id} | Accept reply and status, return the updated ticket |
+
+Status starts as Open and becomes Resolved after a staff reply.
 
 Example responses for POST /chat with fictional policy data
 
 ```json
-{"message_id":1,"mode":"answer","text":"Returns are allowed within 14 days.","sources":[{"file":"returns.pdf","page":2,"excerpt":"Items may be returned within 14 days."}]}
+{"message_id":1,"mode":"excerpt","text":"Items may be returned within 14 days.","sources":[{"file":"returns.pdf","page":2,"excerpt":"Items may be returned within 14 days."}]}
 ```
 
 ```json
 {"message_id":2,"mode":"escalate","text":"The policy does not cover this exception. Would you like to open a ticket?","sources":[]}
 ```
-
-Use mode `excerpt` when only a verified quotation is available. Store uploaded files, SQLite and the vector index under ignored data/runtime/. Keep model weights outside Git.

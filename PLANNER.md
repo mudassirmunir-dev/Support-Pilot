@@ -1,67 +1,55 @@
-# Project planner
+# Five-day project planner
 
-Proposed eight-week plan. Each row below has a matching task in [Issues](ISSUES.md). Work in parallel using mocks until the live interface is ready. At each weekly review, demonstrate the checkpoint and record blockers before starting dependent work.
+Start each day by syncing develop and naming blockers. Work in parallel, integrate by mid-afternoon and use the final hour for the daily check. If a check fails, fix it before adding optional features.
 
-## Week 1 · Feasibility
+On Day 1 Huzaifa and Zohaib also reserve six answerable and four unsupported questions with expected evidence for Day 4. Keep them separate from tuning examples.
 
-- **Mudassir Munir** (AI-01) — Compare a small local model with excerpt search on one sample policy. Record RAM and response time.
-- **Muhammad Huzaifa** (BE-01) — Write example requests and responses for both chat outcomes. Confirm field names with both teammates.
-- **Syed Zohaib Shah** (UI-01) — Sketch chat, source and ticket screens. Walk through one answered and one unresolved question.
+## Day 1
 
-**Review** — Agree on hardware mode and payloads before integrating.
+**Agree on the demo**
 
-## Week 2 · Foundations
+- **AI-01 · Mudassir Munir** — Prepare two short fictional PDFs. Extract page text with PyMuPDF and try local sentence embeddings. Show one matching passage.
+- **BE-01 · Muhammad Huzaifa** — Start FastAPI and SQLite. Return both sample chat responses from a stub and share the API URL with Zohaib.
+- **UI-01 · Syed Zohaib Shah** — Start React with Vite. Build a question form and render both sample responses using mock data.
 
-- **Mudassir Munir** (AI-02) — Create three fictional policies and separate tuning examples. Extract each PDF page with its file name and page number.
-- **Muhammad Huzaifa** (BE-02) — Start FastAPI and SQLite. Create users, documents, messages and tickets tables. Verify data survives restart.
-- **Syed Zohaib Shah** (UI-02) — Initialise React and Vite, add navigation and mock replies for both outcomes. Verify a clean install.
+**Daily check** — Run the UI against the API stub. Freeze the response fields and choose the retrieval method.
 
-**Review** — Run the UI with mocks and the API health check locally.
+## Day 2
 
-## Week 3 · Ingestion and access
+**Connect real search**
 
-- **Mudassir Munir** (AI-03) — Split pages into chunks, embed locally and index in ChromaDB. Reimporting a file must avoid duplicate results.
-- **Muhammad Huzaifa** (BE-03) — Implement registration, login and roles. Hash passwords and reject customer attempts to assign staff privileges.
-- **Syed Zohaib Shah** (UI-03) — Build registration and login forms plus an admin upload screen. Show invalid file and sign-in errors.
+- **AI-02 · Mudassir Munir** — Index the sample pages in memory. Return the best excerpt, file and page. Set a minimum score using separate practice questions.
+- **BE-02 · Muhammad Huzaifa** — Wire POST /chat to the Python function. Save each message and return its ID. Add a ticket table linked to messages.
+- **UI-02 · Syed Zohaib Shah** — Replace mock chat with the real endpoint. Show loading, failure, citation and missing-evidence states.
 
-**Review** — Verify a customer cannot upload and a sample PDF is searchable from Python.
+**Daily check** — Ask one paraphrased question and one unrelated question through the browser. Check the page number manually.
 
-## Week 4 · First live answer
+## Day 3
 
-- **Mudassir Munir** (AI-04) — Return the top three passages with page references. Check paraphrased questions against known pages.
-- **Muhammad Huzaifa** (BE-04) — Connect admin PDF upload and chat to the Python module. Reject unreadable PDFs and save chat history.
-- **Syed Zohaib Shah** (UI-04) — Replace chat and upload mocks with live calls. Display the excerpt, document and page together.
+**Complete ticket handling**
 
-**Review** — Upload a fresh policy, ask a question and reopen its cited answer after refresh.
+- **AI-03 · Mudassir Munir** — Handle unclear matches and conflicting passages. Run both flows with the team. Try Ollama only if the baseline passes and time remains.
+- **BE-03 · Muhammad Huzaifa** — Implement ticket creation, listing and staff replies. Persist Open and Resolved states. Reject invalid message IDs.
+- **UI-03 · Syed Zohaib Shah** — Add a ticket button, a customer status view and a staff view with reply and resolve controls. Prevent double clicks.
 
-## Week 5 · Evidence and fallback
+**Daily check** — Create a ticket from an unanswered question, resolve it and confirm the reply survives a restart. Freeze features.
 
-- **Mudassir Munir** (AI-05) — Generate answers from retrieved text only. Tune the evidence threshold on development questions. Test conflicts and model outages.
-- **Muhammad Huzaifa** (BE-05) — Validate AI output, handle timeouts and implement ticket creation linked to an owned message. Reject foreign message IDs.
-- **Syed Zohaib Shah** (UI-05) — Show missing evidence and allow manual escalation from any message. Prevent duplicate form submissions.
+## Day 4
 
-**Review** — An unanswered question produces one ticket only after customer confirmation.
+**Test and repair**
 
-## Week 6 · Resolution
+- **AI-04 · Mudassir Munir** — Run the ten reserved questions. Record citations, response times, failures and retrieval mode in docs/evaluation.md. Retest fixes separately.
+- **BE-04 · Muhammad Huzaifa** — Test invalid input, ticket persistence and the startup procedure. Pin working dependencies and write docs/setup.md.
+- **UI-04 · Syed Zohaib Shah** — Test both flows on the demo laptop. Fix confusing states, capture screenshots and draft docs/demo.md.
 
-- **Mudassir Munir** (AI-06) — Review cited answers with the team and fix wrong page references. Freeze retrieval settings before evaluation.
-- **Muhammad Huzaifa** (BE-06) — Implement staff replies and Open, In progress and Resolved states. Test access with two customers.
-- **Syed Zohaib Shah** (UI-06) — Build customer history and staff queue. Verify a staff reply and updated status appear after reload.
+**Daily check** — Review the scores, repair blocking defects and rehearse from a clean checkout.
 
-**Review** — Complete one ticket from creation to resolution and verify isolation.
+## Day 5
 
-## Week 7 · Evaluation
+**Submit**
 
-- **Mudassir Munir** (AI-07) — Run the held-out set and report counts, median latency and failure examples. Keep the initial results.
-- **Muhammad Huzaifa** (BE-07) — Run API tests for roles, history and ticket ownership. Record setup commands and dependency versions.
-- **Syed Zohaib Shah** (UI-07) — Test mobile layout, keyboard navigation, empty states and retries. Reproduce each defect before reporting it.
+- **AI-05 · Mudassir Munir** — Verify final results and limitations. Coordinate review of develop into main and record the tested commit.
+- **BE-05 · Muhammad Huzaifa** — Verify setup and sample data on the presentation laptop. Check that no private data or secrets are tracked.
+- **UI-05 · Syed Zohaib Shah** — Rehearse the demo with both teammates. Prepare screenshots as backup and check the final submission package.
 
-**Review** — Review failures together and prioritise privacy, incorrect citations and broken flows.
-
-## Week 8 · Delivery
-
-- **Mudassir Munir** (AI-08) — Review integration, document limitations and prepare the develop to main release pull request.
-- **Muhammad Huzaifa** (BE-08) — Rebuild from a clean checkout using the setup guide. Confirm no local database or secrets are tracked.
-- **Syed Zohaib Shah** (UI-08) — Write the demo script and rehearse both flows with sample data. Capture screenshots for the report.
-
-**Review** — All three demonstrate their work and review the release before merging.
+**Daily check** — Submit the verified repository link, setup instructions, evaluation and demo materials. Keep time for submission problems.

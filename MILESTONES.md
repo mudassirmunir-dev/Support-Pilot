@@ -1,23 +1,13 @@
-# Milestones
+# Five daily milestones
 
-Each milestone covers two proposed weeks. Show both checks at the review.
+Check each item only after a live demonstration. See the [planner](PLANNER.md) for owners.
 
-## M1 · Local foundation
+- [ ] **Day 1 · Agree on the demo** — Run the UI against the API stub. Freeze the response fields and choose the retrieval method.
 
-- [ ] Week 1 — Agree on hardware mode and payloads before integrating.
-- [ ] Week 2 — Run the UI with mocks and the API health check locally.
+- [ ] **Day 2 · Connect real search** — Ask one paraphrased question and one unrelated question through the browser. Check the page number manually.
 
-## M2 · Cited answers
+- [ ] **Day 3 · Complete ticket handling** — Create a ticket from an unanswered question, resolve it and confirm the reply survives a restart. Freeze features.
 
-- [ ] Week 3 — Verify a customer cannot upload and a sample PDF is searchable from Python.
-- [ ] Week 4 — Upload a fresh policy, ask a question and reopen its cited answer after refresh.
+- [ ] **Day 4 · Test and repair** — Review the scores, repair blocking defects and rehearse from a clean checkout.
 
-## M3 · Human support
-
-- [ ] Week 5 — An unanswered question produces one ticket only after customer confirmation.
-- [ ] Week 6 — Complete one ticket from creation to resolution and verify isolation.
-
-## M4 · Evaluated release
-
-- [ ] Week 7 — Review failures together and prioritise privacy, incorrect citations and broken flows.
-- [ ] Week 8 — All three demonstrate their work and review the release before merging.
+- [ ] **Day 5 · Submit** — Submit the verified repository link, setup instructions, evaluation and demo materials. Keep time for submission problems.

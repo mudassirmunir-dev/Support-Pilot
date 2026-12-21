@@ -1,51 +1,33 @@
-# Issue backlog
+# Five-day issue backlog
 
-These are repository tasks. Use the ID in your pull request. Check a task after review and merge.
+Each task has one owner. Mark it complete here after review and merge. Use the daily checks in [Milestones](MILESTONES.md) for acceptance.
 
-## Week 1
+## Day 1
 
-- [ ] **AI-01** · Mudassir Munir — Compare a small local model with excerpt search on one sample policy. Record RAM and response time.
-- [ ] **BE-01** · Muhammad Huzaifa — Write example requests and responses for both chat outcomes. Confirm field names with both teammates.
-- [ ] **UI-01** · Syed Zohaib Shah — Sketch chat, source and ticket screens. Walk through one answered and one unresolved question.
+- [ ] **AI-01 · Mudassir Munir** — Prepare two short fictional PDFs. Extract page text with PyMuPDF and try local sentence embeddings. Show one matching passage.
+- [ ] **BE-01 · Muhammad Huzaifa** — Start FastAPI and SQLite. Return both sample chat responses from a stub and share the API URL with Zohaib.
+- [ ] **UI-01 · Syed Zohaib Shah** — Start React with Vite. Build a question form and render both sample responses using mock data.
 
-## Week 2
+## Day 2
 
-- [ ] **AI-02** · Mudassir Munir — Create three fictional policies and separate tuning examples. Extract each PDF page with its file name and page number.
-- [ ] **BE-02** · Muhammad Huzaifa — Start FastAPI and SQLite. Create users, documents, messages and tickets tables. Verify data survives restart.
-- [ ] **UI-02** · Syed Zohaib Shah — Initialise React and Vite, add navigation and mock replies for both outcomes. Verify a clean install.
+- [ ] **AI-02 · Mudassir Munir** — Index the sample pages in memory. Return the best excerpt, file and page. Set a minimum score using separate practice questions.
+- [ ] **BE-02 · Muhammad Huzaifa** — Wire POST /chat to the Python function. Save each message and return its ID. Add a ticket table linked to messages.
+- [ ] **UI-02 · Syed Zohaib Shah** — Replace mock chat with the real endpoint. Show loading, failure, citation and missing-evidence states.
 
-## Week 3
+## Day 3
 
-- [ ] **AI-03** · Mudassir Munir — Split pages into chunks, embed locally and index in ChromaDB. Reimporting a file must avoid duplicate results.
-- [ ] **BE-03** · Muhammad Huzaifa — Implement registration, login and roles. Hash passwords and reject customer attempts to assign staff privileges.
-- [ ] **UI-03** · Syed Zohaib Shah — Build registration and login forms plus an admin upload screen. Show invalid file and sign-in errors.
+- [ ] **AI-03 · Mudassir Munir** — Handle unclear matches and conflicting passages. Run both flows with the team. Try Ollama only if the baseline passes and time remains.
+- [ ] **BE-03 · Muhammad Huzaifa** — Implement ticket creation, listing and staff replies. Persist Open and Resolved states. Reject invalid message IDs.
+- [ ] **UI-03 · Syed Zohaib Shah** — Add a ticket button, a customer status view and a staff view with reply and resolve controls. Prevent double clicks.
 
-## Week 4
+## Day 4
 
-- [ ] **AI-04** · Mudassir Munir — Return the top three passages with page references. Check paraphrased questions against known pages.
-- [ ] **BE-04** · Muhammad Huzaifa — Connect admin PDF upload and chat to the Python module. Reject unreadable PDFs and save chat history.
-- [ ] **UI-04** · Syed Zohaib Shah — Replace chat and upload mocks with live calls. Display the excerpt, document and page together.
+- [ ] **AI-04 · Mudassir Munir** — Run the ten reserved questions. Record citations, response times, failures and retrieval mode in docs/evaluation.md. Retest fixes separately.
+- [ ] **BE-04 · Muhammad Huzaifa** — Test invalid input, ticket persistence and the startup procedure. Pin working dependencies and write docs/setup.md.
+- [ ] **UI-04 · Syed Zohaib Shah** — Test both flows on the demo laptop. Fix confusing states, capture screenshots and draft docs/demo.md.
 
-## Week 5
+## Day 5
 
-- [ ] **AI-05** · Mudassir Munir — Generate answers from retrieved text only. Tune the evidence threshold on development questions. Test conflicts and model outages.
-- [ ] **BE-05** · Muhammad Huzaifa — Validate AI output, handle timeouts and implement ticket creation linked to an owned message. Reject foreign message IDs.
-- [ ] **UI-05** · Syed Zohaib Shah — Show missing evidence and allow manual escalation from any message. Prevent duplicate form submissions.
-
-## Week 6
-
-- [ ] **AI-06** · Mudassir Munir — Review cited answers with the team and fix wrong page references. Freeze retrieval settings before evaluation.
-- [ ] **BE-06** · Muhammad Huzaifa — Implement staff replies and Open, In progress and Resolved states. Test access with two customers.
-- [ ] **UI-06** · Syed Zohaib Shah — Build customer history and staff queue. Verify a staff reply and updated status appear after reload.
-
-## Week 7
-
-- [ ] **AI-07** · Mudassir Munir — Run the held-out set and report counts, median latency and failure examples. Keep the initial results.
-- [ ] **BE-07** · Muhammad Huzaifa — Run API tests for roles, history and ticket ownership. Record setup commands and dependency versions.
-- [ ] **UI-07** · Syed Zohaib Shah — Test mobile layout, keyboard navigation, empty states and retries. Reproduce each defect before reporting it.
-
-## Week 8
-
-- [ ] **AI-08** · Mudassir Munir — Review integration, document limitations and prepare the develop to main release pull request.
-- [ ] **BE-08** · Muhammad Huzaifa — Rebuild from a clean checkout using the setup guide. Confirm no local database or secrets are tracked.
-- [ ] **UI-08** · Syed Zohaib Shah — Write the demo script and rehearse both flows with sample data. Capture screenshots for the report.
+- [ ] **AI-05 · Mudassir Munir** — Verify final results and limitations. Coordinate review of develop into main and record the tested commit.
+- [ ] **BE-05 · Muhammad Huzaifa** — Verify setup and sample data on the presentation laptop. Check that no private data or secrets are tracked.
+- [ ] **UI-05 · Syed Zohaib Shah** — Rehearse the demo with both teammates. Prepare screenshots as backup and check the final submission package.
