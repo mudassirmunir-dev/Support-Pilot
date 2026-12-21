@@ -1,17 +1,16 @@
-# Five-day scope
+# Five-day SaaS scope
 
-Deliver a local English-language demonstration on one existing laptop for PKR 0. Use two preloaded fictional text PDFs and one simulated customer. The staff view is a demonstration only. There is no access control. Keep the app on localhost and use no real customer data.
+Build a local multi-business prototype on existing equipment with no paid APIs or hosting. Use fictional English text PDFs only.
 
 ## Required by Day 3
 
-1. Ask a question and see a relevant excerpt with the PDF name and page number.
-2. When evidence is weak or inconsistent, explain the gap. Offer a ticket on any response and create it only after confirmation.
-3. Reply from the staff view, resolve the ticket and show the saved reply after restart.
+- An owner signs up, signs in, creates a workspace and uploads a PDF from the dashboard.
+- A pre-enrolled customer signs in, asks a question and sees a locally generated answer with file, page and supporting text. Keep private chat history.
+- If evidence is missing, offer a ticket. Allow manual escalation on any reply. The owner can respond and resolve it. The customer sees the saved reply after refresh.
+- Demonstrate two isolated businesses. Run the [access checks](docs/isolation.md) before claiming isolation.
 
-## Day 4 evaluation
+## Delivery limits
 
-Huzaifa and Zohaib reserve ten questions on Day 1. Mudassir tests them after the Day 3 freeze. Aim for five of six correct answers with a supporting page and four of four unsupported questions escalated without invented claims. Record actual counts, median latency and failures. Treat these as small demo checks. Report any missed targets.
+A cited excerpt is the fallback if generation fails. Report it separately from generated answers. If workspace checks fail, stop the multi-business demo and disclose the failure. Use Day 4 for repairs and Day 5 for delivery.
 
-## Scope cuts
-
-Use cited excerpts by default. Add local generation only if it works reliably by the freeze. Defer registration, permissions, admin uploads, full chat history, multilingual support, analytics and deployment. Keep unused starter files empty.
+Defer public onboarding of customers, invitations, payments, public hosting, OCR, analytics, widgets and multilingual support. Real customer use requires further security review, operational monitoring and recovery testing.

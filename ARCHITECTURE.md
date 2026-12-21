@@ -1,28 +1,29 @@
-# Five-day prototype architecture
+# Planned SaaS architecture
 
-React and Vite call FastAPI on localhost. FastAPI stores messages and tickets in SQLite and imports the AI package directly. One demo customer and one simulated staff view share fictional data.
+React uses local Supabase Auth for signup, login and logout. FastAPI validates each session, checks the requested workspace membership and uses the caller’s token for database operations. Never accept a role or user ID from the browser as proof of access.
 
-## Integration contract
+## Database contract
 
-Mudassir loads data/samples/ at startup with PyMuPDF and exposes `answer(question)`. Compare page embeddings in memory using cosine similarity. If the local model cannot run on Day 1, use TF-IDF search and disclose the fallback. No vector server is required. Return a cited excerpt or escalate. Only use answer mode if optional Ollama generation is working.
+Use supabase/migrations/ as the single migration source. Store workspaces, memberships, documents, chunks, messages and tickets. Each business record carries workspace_id. Messages and tickets also carry customer_id. Enforce same-workspace references and row-level policies. Create a workspace and its owner membership together. Seed customer memberships locally. Customers cannot promote themselves.
 
-Huzaifa adds message_id to the response. Zohaib uses the same fields in mocks and live calls. Store runtime data under data/runtime/.
+Only owners manage documents or resolve tickets. Customers read their own messages and tickets. Owners see tickets in their business and the submitted question, without access to unrelated chat history.
 
-| Endpoint | Request and result |
+## API contract
+
+POST /workspaces creates a workspace. GET /workspaces lists memberships. Prefix the routes below with /workspaces/{workspace_id}.
+
+| Route | Input and result |
 |---|---|
-| POST /chat | Accept question, return a saved response as shown below |
-| POST /tickets | Accept message_id, return a ticket with id, message_id, question, status and reply |
-| GET /tickets | Return a list of tickets for the local demo |
-| PATCH /tickets/{id} | Accept reply and status, return the updated ticket |
+| POST /documents | Owner uploads one text PDF up to 5 MB. Return document ID and indexing status. |
+| GET /documents | Owner sees file names and status. |
+| POST /chat | Accept question. Return message_id, mode, text and sources. Each source contains file, page and excerpt. |
+| GET /chat | Return caller history in this workspace. |
+| POST /tickets | Accept an owned message_id and create one Open ticket. |
+| GET /tickets | Return permitted tickets with id, question, status and reply. |
+| PATCH /tickets/{id} | Owner submits reply and changes status to Resolved. |
 
-Status starts as Open and becomes Resolved after a staff reply.
+## Retrieval contract
 
-Example responses for POST /chat with fictional policy data
+PyMuPDF extracts pages. Chunk within each page and embed with Sentence Transformers. Use the same model and dimension for indexing and querying. A backend-only search adapter checks membership and restricts pgvector candidates to the authorised workspace before ranking. Never expose raw chunks directly to customers.
 
-```json
-{"message_id":1,"mode":"excerpt","text":"Items may be returned within 14 days.","sources":[{"file":"returns.pdf","page":2,"excerpt":"Items may be returned within 14 days."}]}
-```
-
-```json
-{"message_id":2,"mode":"escalate","text":"The policy does not cover this exception. Would you like to open a ticket?","sources":[]}
-```
+Pass at most three relevant passages to Ollama. Treat uploaded text as evidence only. Attach citations from retrieved metadata. Use answer for supported generation, excerpt for model outage with evidence, and escalate for weak or contradictory evidence. Do not share cached responses across accounts.

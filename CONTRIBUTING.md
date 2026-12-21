@@ -2,6 +2,8 @@
 
 During the five-day build, sync each morning and open a pull request by mid-afternoon. Review the integrated demo daily. Freeze features after Day 3 and reserve Day 5 for release and submission.
 
+Huzaifa owns migrations in supabase/migrations/. Agree on embedding dimensions with Mudassir before writing SQL. Include workspace isolation evidence for changes to data access. Never commit local credentials or customer files.
+
 Use the branch listed in [Role guides](ROLE-GUIDES.md). The example uses Mudassir’s branch. Substitute your own branch in the switch command.
 
 ```sh

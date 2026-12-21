@@ -1,8 +1,8 @@
 # SupportPilot
 
-AI Engineering project for document-based customer support. Customers can inspect the source of an answer or ask a human to resolve their question.
+Five-day SaaS prototype for AI Engineering. A business owner registers, uploads a policy and manages tickets. Signed-in customers ask questions, inspect citations and track replies in their workspace.
 
-**Planning stage.** Implementation files are intentionally empty. There is no runnable application yet. Start with your Day 1 task in [Role guides](ROLE-GUIDES.md).
+**Planning stage** — Empty implementation and migration files. No working service or tested isolation yet.
 
 | Member | Responsibility | Branch |
 |---|---|---|
@@ -10,22 +10,15 @@ AI Engineering project for document-based customer support. Customers can inspec
 | Muhammad Huzaifa | Backend and database lead | `feature/backend-huzaifa` |
 | Syed Zohaib Shah | Frontend and demo lead | `feature/frontend-zohaib` |
 
-## Five-day delivery plan
+## Start here
 
-Build one local demo with fictional data. A customer asks about a policy, checks the PDF citation and opens a ticket when evidence is missing. Staff reply and resolve it. Aim for a working flow by Day 3, testing on Day 4 and submission on Day 5. Local LLM generation is optional.
+1. Find your [role](ROLE-GUIDES.md) and check [local prerequisites](docs/setup.md).
+2. Follow the [planner](PLANNER.md), [tasks](ISSUES.md), [milestones](MILESTONES.md) and [branch workflow](CONTRIBUTING.md).
+3. Review [scope](SCOPE.md), [interfaces](ARCHITECTURE.md) and [access checks](docs/isolation.md).
+4. Record [evaluation results](docs/evaluation.md) and rehearse the [demo](docs/demo.md).
 
-## Project documents
+## Planned stack
 
-- [Five-day planner](PLANNER.md) and [milestone checks](MILESTONES.md)
-- [Task checklist](ISSUES.md) and [pull request workflow](CONTRIBUTING.md)
-- [Scope and evaluation](SCOPE.md) and [technical design](ARCHITECTURE.md)
+Run locally on existing hardware for PKR 0. Use React and Vite in frontend/, FastAPI in backend/, local Supabase Auth and PostgreSQL with pgvector in supabase/, and local embeddings and Ollama in ai/. Python checks live in tests/ and browser checks in frontend/tests/. Use fictional PDFs in data/samples/.
 
-## Repository layout
-
-- `ai/` holds document processing, retrieval, generation and evaluation.
-- `backend/` holds the API, authentication and database code.
-- `frontend/` holds the React app and its tests.
-- `tests/` holds Python tests. `data/samples/` is for fictional policies only.
-- `docs/` holds the future setup guide, evaluation report and demo script.
-
-The prototype targets existing laptops with no paid services. See [MIT license](LICENSE).
+Public hosting, billing and production certification are outside this sprint. [MIT license](LICENSE).

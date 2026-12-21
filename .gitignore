@@ -231,3 +231,8 @@ dist/
 *.db
 .env.*
 !.env.example
+
+supabase/.temp/
+supabase/.branches/
+/uploads/
+*.local
