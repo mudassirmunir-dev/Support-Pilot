@@ -1,6 +1,6 @@
 # Evaluation record
 
-Pending implementation. On Day 1 Huzaifa and Zohaib reserve six answerable questions and four missing or conflicting cases across both businesses. Include the same question with different correct answers. Record expected pages and keep the set separate from tuning.
+A local Day 4 test sheet has been prepared for Huzaifa and Zohaib to review. It contains six answerable questions and four missing-evidence cases across both businesses, with an identical question that has different correct answers. Expected answers and pages are kept outside Git under `data/runtime/` for the reserved run.
 
 On Day 4 Mudassir runs all ten. Target at least five of six supported answers with the correct page and four of four appropriate escalations. Report generated and excerpt results separately. Review [isolation](isolation.md) independently.
 
