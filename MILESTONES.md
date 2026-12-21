@@ -11,3 +11,5 @@ Check each item on the integrated branch. Record blockers against the [task ID](
 - [ ] **Day 4 · Test and repair** — Review actual scores and access tests. Rehearse from a clean checkout and record limitations.
 
 - [ ] **Day 5 · Release and present** — Submit the tested revision, setup guide, evaluation and demo. Disclose incomplete features.
+
+Day 1 requires a free-access check for Gemini and Grok. Day 3 includes a simulated quota failure without a paid retry.

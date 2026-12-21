@@ -26,4 +26,8 @@ POST /workspaces creates a workspace. GET /workspaces lists memberships. Prefix 
 
 PyMuPDF extracts pages. Chunk within each page and embed with Sentence Transformers. Use the same model and dimension for indexing and querying. A backend-only search adapter checks membership and restricts pgvector candidates to the authorised workspace before ranking. Never expose raw chunks directly to customers.
 
-Pass at most three relevant passages to Ollama. Treat uploaded text as evidence only. Attach citations from retrieved metadata. Use answer for supported generation, excerpt for model outage with evidence, and escalate for weak or contradictory evidence. Do not share cached responses across accounts.
+Pass at most three relevant passages and the question to the selected API. Treat uploaded text as evidence only. Attach citations from retrieved metadata. Use answer for supported generation, excerpt for model outage with evidence, and escalate for weak or contradictory evidence. Do not share cached responses across accounts.
+
+## API budget and privacy
+
+Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Keep [Grok](https://docs.x.ai/developers/models) disabled unless confirmed no-cost access covers the test without paid overage. Select one provider per request. Never switch automatically to a paid service. On quota exhaustion or timeout show a cited excerpt or offer a ticket. Use fictional data only.

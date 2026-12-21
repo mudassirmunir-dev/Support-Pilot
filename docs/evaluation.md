@@ -9,3 +9,5 @@ On Day 4 Mudassir runs all ten. Target at least five of six supported answers wi
 | Day 1 feasibility | Pending | | | | | |
 | Day 4 initial | Pending | | | | | |
 | Day 5 retest | Pending | | | | | |
+
+Record provider, model and live or mocked status. Exclude mocked calls from measured AI results.
