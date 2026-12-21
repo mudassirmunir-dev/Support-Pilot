@@ -6,7 +6,7 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 
 - [ ] **AI-01 · Mudassir Munir** — Create North and South sample policies. Test local embeddings, Gemini free access and GroqCloud free access. Share the vector size with Huzaifa.
 - [ ] **BE-01 · Muhammad Huzaifa** — Start local Supabase and FastAPI. Validate sessions, create owner workspaces and seed two businesses with customer memberships.
-- [ ] **UI-01 · Syed Zohaib Shah** — Build React landing, signup, login and dashboard screens. Connect real authentication and workspace creation.
+- [x] **UI-01 · Syed Zohaib Shah** — Build React landing, signup, login and dashboard screens. Connect real authentication and workspace creation.
 
 ## Day 2
 
