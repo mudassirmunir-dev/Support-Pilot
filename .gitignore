@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SupportPilot local data and builds
+node_modules/
+dist/
+/data/runtime/
+/models/
+*.sqlite*
+*.db
+.env.*
+!.env.example

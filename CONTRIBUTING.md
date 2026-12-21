@@ -1,0 +1,24 @@
+# Contributing
+
+Use the branch listed in [Role guides](ROLE-GUIDES.md). The example uses Mudassir’s branch. Substitute your own branch in the switch command.
+
+```sh
+git clone https://github.com/mudassirmunir-dev/Support-Pilot.git
+cd Support-Pilot
+git switch feature/ai-mudassir
+git fetch origin
+git merge origin/develop
+```
+
+Start with the first unfinished ID in [Issues](ISSUES.md). Stage only the files you changed. Example for AI-01 after recording the hardware test:
+
+```sh
+git add docs/evaluation.md
+git diff --cached
+git commit -m "AI-01 Record local model feasibility"
+git push -u origin HEAD
+```
+
+Open a pull request into **develop**. Include the task ID, what changed, how to reproduce the result and any limitations. Ask a teammate to review. Use a merge commit and keep the personal branch for later tasks. Fetch and merge origin/develop before each new task.
+
+Reserve **main** for reviewed releases from develop. Never force-push a shared branch. Keep credentials, real customer data, uploads and model files out of commits.
