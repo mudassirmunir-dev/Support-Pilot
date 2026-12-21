@@ -12,6 +12,6 @@ Record the tested startup order, account provisioning, dependency versions and c
 
 ## API budget and privacy
 
-Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Keep [Grok](https://docs.x.ai/developers/models) disabled unless confirmed no-cost access covers the test without paid overage. Select one provider per request. Never switch automatically to a paid service. On quota exhaustion or timeout show a cited excerpt or offer a ticket. Use fictional data only.
+Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Use [GroqCloud Free](https://console.groq.com/docs/rate-limits) as the second provider. Check model quotas before testing. Select one provider per request. Never switch automatically to a paid service. On quota exhaustion or timeout show a cited excerpt or offer a ticket. Use fictional data only.
 
-Set GEMINI_API_KEY and GEMINI_MODEL in the root .env. For an eligible Grok test set XAI_API_KEY, GROK_MODEL, GROK_ENABLED=true and AI_PROVIDER=grok. Keep keys on the backend and out of logs. Restore AI_PROVIDER=gemini and GROK_ENABLED=false after testing.
+Set GEMINI_API_KEY and GEMINI_MODEL in the root .env. For a GroqCloud Free test set GROQ_API_KEY, GROQ_MODEL and AI_PROVIDER=groq. Keep keys on the backend and out of logs. Restore AI_PROVIDER=gemini after testing.

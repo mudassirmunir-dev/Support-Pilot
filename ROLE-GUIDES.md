@@ -16,9 +16,9 @@ Lead AI integration. Preserve workspace boundaries before ranking passages and v
 
 **Branch** — `feature/ai-mudassir`
 
-- Day 1 · [AI-01](ISSUES.md#day-1) — Create North and South sample policies. Test local embeddings, Gemini free access and Grok eligibility. Share the vector size with Huzaifa.
+- Day 1 · [AI-01](ISSUES.md#day-1) — Create North and South sample policies. Test local embeddings, Gemini free access and GroqCloud free access. Share the vector size with Huzaifa.
 - Day 2 · [AI-02](ISSUES.md#day-2) — Extract PDF pages, chunk and embed them. Check both businesses get only their own passages.
-- Day 3 · [AI-03](ISSUES.md#day-3) — Connect Gemini and Grok adapters. Mock Grok unless free access is confirmed. Handle conflicts, missing evidence and API failures. Lead integration.
+- Day 3 · [AI-03](ISSUES.md#day-3) — Connect Gemini and Groq adapters. Test both free tiers and simulate quota errors. Handle conflicts, missing evidence and API failures. Lead integration.
 - Day 4 · [AI-04](ISSUES.md#day-4) — Run ten reserved questions. Record timings, modes and failures. Fix retrieval issues and retain initial scores.
 - Day 5 · [AI-05](ISSUES.md#day-5) — Rerun failed examples and coordinate the release PR. Record the tested commit.
 

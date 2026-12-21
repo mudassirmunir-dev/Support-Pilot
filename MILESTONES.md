@@ -12,4 +12,4 @@ Check each item on the integrated branch. Record blockers against the [task ID](
 
 - [ ] **Day 5 · Release and present** — Submit the tested revision, setup guide, evaluation and demo. Disclose incomplete features.
 
-Day 1 requires a free-access check for Gemini and Grok. Day 3 includes a simulated quota failure without a paid retry.
+Day 1 requires a free-access check for Gemini and Groq. Day 3 includes a simulated quota failure without a paid retry.

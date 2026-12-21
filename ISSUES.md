@@ -4,7 +4,7 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 
 ## Day 1
 
-- [ ] **AI-01 · Mudassir Munir** — Create North and South sample policies. Test local embeddings, Gemini free access and Grok eligibility. Share the vector size with Huzaifa.
+- [ ] **AI-01 · Mudassir Munir** — Create North and South sample policies. Test local embeddings, Gemini free access and GroqCloud free access. Share the vector size with Huzaifa.
 - [ ] **BE-01 · Muhammad Huzaifa** — Start local Supabase and FastAPI. Validate sessions, create owner workspaces and seed two businesses with customer memberships.
 - [ ] **UI-01 · Syed Zohaib Shah** — Build React landing, signup, login and dashboard screens. Connect real authentication and workspace creation.
 
@@ -16,7 +16,7 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 
 ## Day 3
 
-- [ ] **AI-03 · Mudassir Munir** — Connect Gemini and Grok adapters. Mock Grok unless free access is confirmed. Handle conflicts, missing evidence and API failures. Lead integration.
+- [ ] **AI-03 · Mudassir Munir** — Connect Gemini and Groq adapters. Test both free tiers and simulate quota errors. Handle conflicts, missing evidence and API failures. Lead integration.
 - [ ] **BE-03 · Muhammad Huzaifa** — Connect chat, private history, ticket creation and owner replies. Persist status and verify ownership per request.
 - [ ] **UI-03 · Syed Zohaib Shah** — Connect chat history, ticket confirmation, customer tracking and owner queue. Clear old data on logout.
 
