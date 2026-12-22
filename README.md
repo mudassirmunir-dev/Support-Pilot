@@ -2,7 +2,7 @@
 
 Five-day SaaS prototype for AI Engineering. A business owner registers, uploads a policy and manages tickets. Signed-in customers ask questions, inspect citations and track replies in their workspace.
 
-**Planning stage** — Empty implementation and migration files. No working service or tested isolation yet.
+**AI feasibility** — [Day 1 checks](docs/evaluation.md) cover sample PDFs and local embeddings. The full service and workspace isolation are pending.
 
 | Member | Responsibility | Branch |
 |---|---|---|
