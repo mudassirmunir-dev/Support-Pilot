@@ -26,3 +26,22 @@ Tested the local working tree based on `1691da8` with the uncommitted BE-01 chan
 | Temporary owner and customer | Run `supabase/tests/workspace_isolation.sql` directly against PostgreSQL | Create owner membership, restrict reads, deny role changes and block anonymous privileges | All SQL assertions passed and test data rolled back |
 
 The release checklist above remains open for documents, searches, messages, tickets and frontend session changes.
+
+## Day 2 document and search isolation
+
+Tested the BE-02 working tree based on `9792464` with migrations 006–008. The live run used FastAPI TestClient, local Supabase Auth and PostgreSQL, two temporary workspaces, and the cached all-MiniLM-L6-v2 model. Each workspace had its own owner and customer.
+
+The first run returned HTTP 502 for uploads and searches because the local service-role key contained a line break. After correcting the saved local configuration, one run stopped on an unexpected document list response. A fresh run with the cached model loaded before uploads passed all checks below. The backend and AI suites passed all 40 tests.
+
+| Account | Operation | Expected | Actual |
+|---|---|---|---|
+| Signed out | Upload a document | Require sign-in | HTTP 401 |
+| North customer and South owner | Upload to North | Deny both requests | HTTP 403 for both |
+| North owner | Upload oversized, corrupt, empty and text-free files | Reject each file and save no documents | HTTP 413 for oversize, HTTP 422 for the other three, zero document rows |
+| Both owners | Upload and list their own policy | Show one indexed policy per workspace | HTTP 201 on upload and HTTP 200 on listing. Each policy stored pages 1 and 2 with 384 values per embedding |
+| Both customers | List documents and read raw chunks directly through Supabase | Deny access | HTTP 403 for each operation |
+| North customer | Search own store for dispatch timing | North page 2 first | North page 2 ranked first, 3 business days. Both returned passages belonged to North |
+| South customer | Search own store for dispatch timing | South page 2 first | South page 2 ranked first, 5 business days. Both returned passages belonged to South |
+| Both customers | Search the other workspace by ID | Deny access | HTTP 403 in both directions |
+
+The temporary workspaces were removed after testing. The 16 automated Day 2 tests use mocked service calls and embeddings to check application behavior. The live results above came from separate local integration checks. Chat citations, ticket permissions and frontend session changes remain pending.
