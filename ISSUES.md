@@ -10,7 +10,7 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 
 ## Day 2
 
-- [ ] **AI-02 · Mudassir Munir** — Extract PDF pages, chunk and embed them. Check both businesses get only their own passages.
+- [x] **AI-02 · Mudassir Munir** — Extract PDF pages, chunk and embed them. Check both businesses get only their own passages.
 - [ ] **BE-02 · Muhammad Huzaifa** — Implement owner uploads, chunk storage, row policies and scoped vector search. Connect ingestion and reject unreadable files.
 - [ ] **UI-02 · Syed Zohaib Shah** — Connect dashboard, upload and document list. Show upload errors. Render mock chat replies with citations.
 

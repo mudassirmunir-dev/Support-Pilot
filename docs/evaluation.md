@@ -58,3 +58,25 @@ expects 14. Neither retries nor switches providers.
 .\.venv\Scripts\python -m ai.check_provider gemini
 .\.venv\Scripts\python -m ai.check_provider groq
 ```
+
+## AI-02 PDF indexing and retrieval
+
+Run `python -m pytest tests/ai -q -s` from the repository root in the AI environment.
+The integration fixture indexes both sample PDFs together. Each simulated
+customer has one trusted membership. Each query must return only that store's
+two passages, with the expected file, document ID and page on the top hit.
+
+| Question | North | South |
+|---|---|---|
+| How long can I return a purchase? | Page 1, 14 days | Page 1, 30 days |
+| When will my order ship? | Page 2, 3 business days | Page 2, 5 business days |
+
+### Backend integration
+
+1. After verifying the owner, call `index_pdf(pdf_bytes, workspace_id=wid, document_id=did, file=name)` from `ai.index`. Pass string IDs and a display filename. Store each returned passage and its embedding together. Pages start at 1. Each window stays on one page and uses up to 200 model tokens with a 30-token overlap.
+2. Bind a search adapter to the authenticated session. Implement `search(workspace_id, vector, limit)` from `ai.retrieve.Search`. Verify membership, filter by workspace before ranking, then return up to three Match objects ordered by descending cosine similarity. Convert pgvector cosine distance to similarity with `1 - distance`.
+3. Call `retrieve(question, workspace_id=wid, store=adapter)`. Treat these as internal candidates. Check evidence before answering or exposing any citation.
+
+LocalSearch is a test double with in-memory rows. Database persistence, API authorization
+and Supabase row policies require separate integration tests.
+The offline AI suite passed all 17 tests. Both stores returned only their own passages in all four local searches. A North session requesting South was denied and a mixed backend response was rejected.
