@@ -1,6 +1,6 @@
 # Evaluation record
 
-The reserved evaluation is pending. On Day 1 Huzaifa and Zohaib reserve six answerable questions and four missing or conflicting cases across both businesses. Include the same question with different correct answers. Record expected pages and keep the set separate from tuning.
+
 
 On Day 4 Mudassir runs all ten. Target at least five of six supported answers with the correct page and four of four appropriate escalations. Report generated and excerpt results separately. Review [isolation](isolation.md) independently.
 
