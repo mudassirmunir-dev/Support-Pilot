@@ -43,7 +43,9 @@ def workspace_request(
         )
         if response.status_code == 401:
             raise HTTPException(
-                401, "Sign in with a valid access token", headers={"WWW-Authenticate": "Bearer"}
+                401,
+                "Sign in with a valid access token",
+                headers={"WWW-Authenticate": "Bearer"},
             )
         if response.status_code == 403:
             raise HTTPException(403, "Workspace operation denied")
@@ -51,3 +53,30 @@ def workspace_request(
     except httpx.HTTPError:
         raise HTTPException(502, "Workspace database request failed") from None
     return response
+
+
+def backend_rpc(function_name: str, body: dict[str, object]):
+    """Call a database function reserved for the backend."""
+    service_key = settings.supabase_service_role_key
+    if service_key is None or not service_key.get_secret_value():
+        raise HTTPException(503, "Backend database credentials are missing")
+
+    key = service_key.get_secret_value()
+    base_url = str(settings.supabase_url).rstrip("/")
+
+    try:
+        response = httpx.post(
+            f"{base_url}/rest/v1/rpc/{function_name}",
+            json=body,
+            headers={
+                "apikey": key,
+                "Authorization": f"Bearer {key}",
+            },
+            timeout=15.0,
+        )
+        if response.status_code == 403:
+            raise HTTPException(403, "Workspace operation denied")
+        response.raise_for_status()
+        return response.json()
+    except (httpx.HTTPError, ValueError):
+        raise HTTPException(502, "Backend database request failed") from None

@@ -1,6 +1,6 @@
 # Local setup plan
 
-This scaffold does not run yet. Huzaifa will add tested commands and pinned versions here on Day 4.
+For Day 2 uploads and search, install the backend and AI dependencies with `python -m pip install -r backend/requirements.txt`. Start local Supabase and apply migrations through 009 with `npx.cmd supabase migration up --local`. Set `SUPABASE_SERVICE_ROLE_KEY` to the local service-role JWT on one line in the ignored root `.env`. Restart FastAPI after editing the file.
 
 1. Check Python, Node.js, Git, Docker, Supabase CLI and internet connectivity on the demo laptop. Confirm adequate space and RAM before downloading models.
 2. Copy .env.example to .env and frontend/.env.example to frontend/.env. Use the local project URL and publishable key. Keep privileged keys out of the browser and Git.
