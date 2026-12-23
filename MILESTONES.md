@@ -2,7 +2,7 @@
 
 ## AI progress
 
-Mudassir completed AI-01 through AI-04. The [task list](ISSUES.md) tracks individual contributions. The checkboxes below track the integrated team demo.
+Mudassir completed AI-01 through AI-05. The [task list](ISSUES.md) tracks individual contributions. The checkboxes below track the integrated team demo.
 
 | AI task | Verified result |
 |---|---|
@@ -10,6 +10,7 @@ Mudassir completed AI-01 through AI-04. The [task list](ISSUES.md) tracks indivi
 | AI-02 · Complete | Four local searches returned the correct store and page. |
 | AI-03 · Complete | Gemini and Groq selected the correct return windows. Simulated outages exercised the fallback. |
 | AI-04 · Complete | [All ten cases passed](docs/day4-performance.pdf). No retrieval changes were needed. |
+| AI-05 · Complete | [Release verification](docs/evaluation.md#ai-05-release-verification) preserved six correct citations and four safe escalations on `0610ed5`. |
 
 ## Team verification
 

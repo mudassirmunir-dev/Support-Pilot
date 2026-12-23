@@ -32,8 +32,10 @@ Pass at most three relevant passages and the question to the selected API. Treat
 
 Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Use [GroqCloud Free](https://console.groq.com/docs/rate-limits) as the second provider. Check model quotas before testing. Select one provider per request. Never switch automatically to a paid service. On quota exhaustion or timeout show a cited excerpt or offer a ticket. Use fictional data only.
 
-## AI decisions through Day 4
+## AI decisions through Day 5
 
 The [chat route](backend/app/routes/chat.py) checks customer access, calls [answer_question](backend/app/ai_service.py) and saves the result through `save_chat`. MiniLM embeds 200-token page windows with 30 tokens of overlap. The search adapter returns at most three candidates. The [pipeline](ai/pipeline.py) keeps scores of at least 0.40 and checks for conflicting return or shipping deadlines.
 
 One provider selects an exact sentence. The server verifies the sentence and attaches the original file and page. On an outage, a clear timing question can receive a labelled deadline excerpt. Otherwise the service offers escalation. The [Day 4 results](docs/evaluation.md) cover local retrieval and live generation.
+
+The [Day 5 regression run](docs/evaluation.md#ai-05-release-verification) exercised the same pipeline through LocalSearch on revision `0610ed5`. The six cited answers and four escalation decisions matched Day 4. The database adapter has separate [integration evidence](docs/isolation.md).

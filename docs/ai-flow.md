@@ -1,6 +1,6 @@
 # SupportPilot AI workflow
 
-Mudassir Munir | AI and integration lead | Days 1–4
+Mudassir Munir | AI and integration lead | Days 1–5
 
 The same question can have different answers at different stores. The search
 adapter checks membership and restricts results to one workspace before the
@@ -77,3 +77,7 @@ See the [evaluation log](evaluation.md) for commands and results.
 | Local deadline conflict | 09–10 | Both cases escalated before generation |
 
 The [report](day4-performance.pdf) records 833 ms median latency across all ten cases. The [initial results](day4-initial.jsonl) retain each score and citation.
+
+## Day 5 · Release verification
+
+The [repeat run](day5-release.jsonl) followed the same decision paths as Day 4. Six answers retained their exact citations, three cases escalated locally and Gemini escalated one. See the [timing comparison](evaluation.md#ai-05-release-verification).
