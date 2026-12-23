@@ -28,6 +28,6 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 
 ## Day 5
 
-- [ ] **AI-05 · Mudassir Munir** — Verify the release revision, retest any regressions and coordinate the release pull request. No Day 4 cases failed.
+- [x] **AI-05 · Mudassir Munir** — Verified `0610ed5` against all ten cases. All passed. Prepared the [AI release evidence](docs/evaluation.md#ai-05-release-verification) for review into `develop`.
 - [ ] **BE-05 · Muhammad Huzaifa** — Rebuild on the demo laptop. Check persistence and inspect tracked files for private data.
 - [ ] **UI-05 · Syed Zohaib Shah** — Rehearse both journeys with the team, prepare backup screenshots and verify submission links.

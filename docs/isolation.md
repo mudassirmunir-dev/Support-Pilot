@@ -80,3 +80,7 @@ Tested backend revision 4ee2373 with migrations through 010 and the BE-04 local 
 Direct PostgreSQL assertions passed and rolled back. The [UI rehearsal](demo.md) covered logout and account switching with simulated responses. Live browser verification remains open. The [AI evaluation](evaluation.md) used a local index and did not exercise database permissions.
 
 Rehearsal from a clean Git export with the BE-04 requirements and test added passed 68 backend and AI tests plus one local integration test. The run reused the existing Python environment, cached weights and running Supabase database. A fresh demo-laptop installation is scheduled for Day 5.
+
+## Day 5 coverage
+
+Both simulated Chrome suites passed on `0610ed5`, including account changes and reloads. Docker Desktop was offline and the local database keys were unset. Keep live logout and account switching open until tested with real local sessions. The [ten AI cases](evaluation.md#ai-05-release-verification) used local search.

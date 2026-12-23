@@ -22,3 +22,7 @@ Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier proje
 ## Day 4 evidence
 
 Mudassir completed the AI tasks through [AI-04](ISSUES.md#day-4). The [evaluation](docs/evaluation.md) measured ten fictional cases using local retrieval. Seven required live generation requests and three were resolved locally. See the separate [access checks](docs/isolation.md) for database and session coverage.
+
+## Day 5 release boundary
+
+[AI-05](docs/evaluation.md#ai-05-release-verification) verified the existing pipeline without changing the feature set. The demo-laptop rebuild, live session checks and final team rehearsal remain separate [release tasks](ISSUES.md#day-5).

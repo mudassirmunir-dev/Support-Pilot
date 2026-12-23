@@ -51,7 +51,7 @@ Backup — [South answer and citation on mobile](screenshots/ui04/south.png).
 
 Show the [simulated quota fallback](screenshots/ui04/fallback.png). Point to **Policy excerpt** and the citation. Say “This example simulates a provider limit. When there is enough evidence, we can still show a passage. Otherwise the customer can ask a person.”
 
-Show [Mudassir’s Day 4 report](day4-performance.pdf). The [evaluation](evaluation.md) used seven live requests and three local decisions. Six supported cases had correct citations and four unsupported cases escalated correctly. The median was 833 ms across those ten cases. These figures describe the small AI evaluation, not browser timing or a production guarantee.
+Show [Mudassir’s Day 4 report](day4-performance.pdf) alongside the [Day 5 verification](evaluation.md#ai-05-release-verification). The [evaluation](evaluation.md) used seven live requests and three local decisions. Six supported cases had correct citations and four unsupported cases escalated correctly. The median was 833 ms across those ten cases. These figures describe the small AI evaluation, not browser timing or a production guarantee.
 
 ## Rehearsal checks
 
@@ -60,3 +60,7 @@ From `frontend/` with Chrome installed, run `npm ci`, `npm run test:ui03` and `n
 - **Layout** — Check horizontal overflow at 320, 390, 768 and 1280 CSS pixels on landing, registration, login, dashboard, history, confirmation, upload error, owner queue and customer tracking.
 - **Recovery** — Retry workspace and history failures. Check empty and rejected PDFs. Verify unsent questions and owner replies survive failed requests.
 - **Sessions** — Reload and reopen a workspace to see saved history and ticket status. Change accounts, sign out, then reload. Confirm no previous draft, citation or ticket remains visible to the next user.
+
+## Day 5 presenter note
+
+The same ten cases passed again with a median of 1,124 ms. Allow time for the first answer. The slowest request took 8.44 seconds. Describe the Chrome rehearsal as simulated and the seven provider calls as live.

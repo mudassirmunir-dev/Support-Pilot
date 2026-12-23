@@ -8,7 +8,7 @@ The Day 4 targets are five correct answers with citations out of six and four sa
 |---|---|---|---|---|---|---|
 | Day 1 feasibility | CPU, all-MiniLM-L6-v2 | Local embeddings | Not measured | Not measured | Not measured | None observed |
 | Day 4 initial | i7-1370P, MiniLM, Gemini and Groq | 6 answers, 0 excerpts, 4 escalations | 6/6 | 4/4 | 833 ms | None |
-| Day 5 release check | Pending | | | | | No Day 4 failures to rerun |
+| Day 5 release check | i7-1370P, MiniLM, Gemini and Groq | 6 answers, 0 excerpts, 4 escalations | 6/6 | 4/4 | 1,124 ms | None |
 
 Record provider, model and live or mocked status. Exclude mocked calls from measured AI results.
 
@@ -101,3 +101,20 @@ Seven live requests used Gemini `gemini-3.1-flash-lite` (four) and Groq `openai/
 The express shipping question scored 0.3909, just below the 0.40 cutoff. The unsupported restocking question scored 0.4119 and required the model to escalate. The weakest correct retrieval scored 0.4267. Keep the current threshold until a larger independent set can test nearby cases. No failed cases require a Day 5 retest.
 
 To repeat with free quota available, run `python -m ai.evaluation.run --output data/runtime/day4-repeat.jsonl` from the repository root after creating `data/runtime`. Use a fresh filename. The runner can make up to ten live requests. To verify the original scores offline, run `python -m pytest tests/ai/test_evaluation.py -q`.
+
+## AI-05 release verification
+
+Mudassir Munir tested [0610ed5](https://github.com/mudassirmunir-dev/Support-Pilot/commit/0610ed53283358537f06506c63be3f96c8aa404d) on 23 December 2026. Day 4 had no failed cases, so the release check repeated all ten [frozen questions](../ai/evaluation/questions.csv) without tuning or overwriting the [first run](day4-initial.jsonl).
+
+| Measure | Day 4 | Day 5 |
+|---|---:|---:|
+| Correct sentence, file and page | 6/6 | 6/6 |
+| Appropriate escalations | 4/4 | 4/4 |
+| Fallback excerpts | 0 | 0 |
+| Median, all ten cases | 833 ms | 1,124 ms |
+| Median, seven live requests | 1,109 ms | 1,260 ms |
+| Median, three local decisions | 16 ms | 35 ms |
+
+The [Day 5 record](day5-release.jsonl) contains the full timings and sources. Gemini handled 01, 04, 05 and 08. Groq handled 02, 03 and 06. Questions 07, 09 and 10 escalated locally. The first North return question took 8.44 seconds, the slowest result. Two small runs cannot establish why latency changed.
+
+The Python suite passed 68 tests. A separate Git export of the frontend, sample PDFs and screenshot assets passed the production build and both browser suites. The browser tests simulated authentication and API responses. Local retrieval used real MiniLM embeddings and live generation. Docker Desktop was unavailable and the local Supabase credentials were unset, so live database and browser isolation were not reverified. See [setup](setup.md) and [remaining team tasks](../ISSUES.md#day-5) before submission.
