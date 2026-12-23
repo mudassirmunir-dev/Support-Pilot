@@ -4,13 +4,13 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 
 ## Day 1
 
-- [ ] **AI-01 · Mudassir Munir** — Create North and South sample policies. Test local embeddings, Gemini free access and GroqCloud free access. Share the vector size with Huzaifa.
-- [ ] **BE-01 · Muhammad Huzaifa** — Start local Supabase and FastAPI. Validate sessions, create owner workspaces and seed two businesses with customer memberships.
-- [ ] **UI-01 · Syed Zohaib Shah** — Build React landing, signup, login and dashboard screens. Connect real authentication and workspace creation.
+- [x] **AI-01 · Mudassir Munir** — Create North and South sample policies. Test local embeddings, Gemini free access and GroqCloud free access. Share the vector size with Huzaifa.
+- [x] **BE-01 · Muhammad Huzaifa** — Start local Supabase and FastAPI. Validate sessions, create owner workspaces and seed two businesses with customer memberships.
+- [x] **UI-01 · Syed Zohaib Shah** — Build React landing, signup, login and dashboard screens. Connect real authentication and workspace creation.
 
 ## Day 2
 
-- [ ] **AI-02 · Mudassir Munir** — Extract PDF pages, chunk and embed them. Check both businesses get only their own passages.
+- [x] **AI-02 · Mudassir Munir** — Extract PDF pages, chunk and embed them. Check both businesses get only their own passages.
 - [ ] **BE-02 · Muhammad Huzaifa** — Implement owner uploads, chunk storage, row policies and scoped vector search. Connect ingestion and reject unreadable files.
 - [ ] **UI-02 · Syed Zohaib Shah** — Connect dashboard, upload and document list. Show upload errors. Render mock chat replies with citations.
 
