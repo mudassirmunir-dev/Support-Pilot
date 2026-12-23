@@ -8,7 +8,7 @@ The Day 4 targets are five correct answers with citations out of six and four sa
 |---|---|---|---|---|---|---|
 | Day 1 feasibility | CPU, all-MiniLM-L6-v2 | Local embeddings | Not measured | Not measured | Not measured | None observed |
 | Day 4 initial | i7-1370P, MiniLM, Gemini and Groq | 6 answers, 0 excerpts, 4 escalations | 6/6 | 4/4 | 833 ms | None |
-| Day 5 retest | Pending | | | | | |
+| Day 5 release check | Pending | | | | | No Day 4 failures to rerun |
 
 Record provider, model and live or mocked status. Exclude mocked calls from measured AI results.
 
@@ -31,7 +31,7 @@ The higher cosine similarity wins.
 | South | Dispatch | 0.246 | 0.500 |
 
 All four comparisons ranked the expected page first. This small check does
-not measure database isolation, generated answers or the reserved questions.
+not measure database isolation, generated answers or the Day 4 questions.
 Gemini and Groq passed mocked success and HTTP 429 checks. Live checks also passed.
 Gemini (`gemini-3.1-flash-lite`) and Groq (`openai/gpt-oss-20b`) each
 returned 14 on one fictional North Store prompt that included the answer.
@@ -87,7 +87,7 @@ The offline AI suite passed all 17 tests. Both stores returned only their own pa
 
 - Run `python -m pytest tests -q` with backend dependencies installed. The Day 3 run passed 58 tests. Provider success, HTTP 429, HTTP 503 and timeout cases use simulated HTTP responses. No automatic retries or provider switching.
 - With free quota available on both accounts, run `python -m ai.evaluation.live` from the repository root. This sends one fictional question per provider using the ignored local configuration. The live run verified Gemini (gemini-3.1-flash-lite) on North and Groq (openai/gpt-oss-20b) on South. Both selected the correct return window and page.
-- The authenticated service uses WorkspaceSearch. Database calls were mocked for this run. No live Supabase credentials were configured. The reserved Day 4 questions were not used.
+- The authenticated service uses WorkspaceSearch. Database calls were mocked for this run. No live Supabase credentials were configured. The Day 3 smoke test was separate from the Day 4 evaluation.
 
 
 ## AI-04 performance on the replacement set

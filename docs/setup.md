@@ -55,3 +55,7 @@ Start FastAPI as described above. Run `npm.cmd run dev -- --port 5173 --strictPo
 Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Use [GroqCloud Free](https://console.groq.com/docs/rate-limits) as the second provider. Check model quotas before testing. Select one provider per request. Never switch automatically to a paid service. On quota exhaustion or timeout show a cited excerpt or offer a ticket. Use fictional data only.
 
 Set GEMINI_API_KEY and GEMINI_MODEL in the root .env. For a GroqCloud Free test set GROQ_API_KEY, GROQ_MODEL and AI_PROVIDER=groq. Keep keys on the backend and out of logs. Restore AI_PROVIDER=gemini after testing.
+
+## Verify the Day 4 AI results
+
+From the repository root, run `.\.venv\Scripts\python.exe -m pytest tests/ai/test_evaluation.py -q` to check the saved results against both PDFs without calling a provider. See the [evaluation instructions](evaluation.md) for a new live run. Use a new output path to preserve the initial scores.

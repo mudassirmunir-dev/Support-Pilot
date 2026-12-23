@@ -1,6 +1,6 @@
 # SupportPilot AI workflow
 
-Mudassir Munir | AI and integration lead | Days 1–3
+Mudassir Munir | AI and integration lead | Days 1–4
 
 The same question can have different answers at different stores. The search
 adapter checks membership and restricts results to one workspace before the
@@ -62,7 +62,7 @@ The provider selects a sentence verbatim. The server supplies file and page
 from retrieval metadata. Exact matching prevents invented quotes but cannot
 prove the sentence answers the question. The provisional cosine cutoff is 0.40.
 The local conflict check covers different return or shipping deadlines in days.
-Other ambiguities rely on the model.
+Other ambiguities rely on the model. Day 4 retained the cutoff after the initial run.
 
 ## How the customer sees each result
 
@@ -71,3 +71,14 @@ The [chat screen](../frontend/src/pages/Chat.jsx) shows the returned text and le
 Compare the [North citation](screenshots/ui04/north.png), [excerpt fallback](screenshots/ui04/fallback.png) and [confirmation](screenshots/ui04/confirm.png). These are simulated UI examples.
 
 See the [evaluation log](evaluation.md) for commands and results.
+
+## Day 4 · Evaluation
+
+| Decision path | Cases | Result |
+|---|---|---|
+| Provider selected a sentence | 01–06 | Six exact answers with correct pages |
+| Retrieval scored below 0.40 | 07 | Express shipping price escalated locally |
+| Provider found no supporting policy | 08 | Gemini escalated the restocking fee question |
+| Local deadline conflict | 09–10 | Both cases escalated before generation |
+
+The [report](day4-performance.pdf) records 833 ms median latency across all ten cases. The [initial results](day4-initial.jsonl) retain each score and citation.

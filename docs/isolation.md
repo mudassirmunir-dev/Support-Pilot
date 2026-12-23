@@ -78,7 +78,7 @@ Tested backend revision 4ee2373 with migrations through 010 and the BE-04 local 
 | Customer reads raw chunks, changes role or invokes privileged search | Deny | 403 for all three |
 | South customer references a North message | Reject | 404 |
 
-Direct PostgreSQL assertions passed and rolled back. The browser checks below exercise the visible session state separately.
+Direct PostgreSQL assertions passed and rolled back. The [UI rehearsal](demo.md) covered logout and account switching with simulated responses. Live browser verification remains open. The [AI evaluation](evaluation.md) used a local index and did not exercise database permissions.
 
 Rehearsal from a clean Git export with the BE-04 requirements and test added passed 68 backend and AI tests plus one local integration test. The run reused the existing Python environment, cached weights and running Supabase database. A fresh demo-laptop installation is scheduled for Day 5.
 

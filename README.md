@@ -2,7 +2,7 @@
 
 Five-day SaaS prototype for AI Engineering. A business owner registers, uploads a policy and manages tickets. Signed-in customers ask questions, inspect citations and track replies in their workspace.
 
-**[AI flow diagram · Days 1–3](docs/ai-flow.md)** shows how policies become cited answers. Both providers passed live checks with local search. The [backend checks](docs/isolation.md) cover chat persistence and ticket resolution. The full browser rehearsal with live services remains open.
+**Mudassir Munir completed [AI-01 through AI-04](ISSUES.md#day-4).** The [AI workflow](docs/ai-flow.md) covers PDF indexing, workspace search, cited answers and evaluation. Chat history and tickets are implemented. Day 5 includes release verification and the [live browser session check](docs/isolation.md).
 
 **[Day 4 performance report](docs/day4-performance.pdf)** · Six verified answers and four safe escalations on the [replacement evaluation set](docs/evaluation.md).
 
@@ -17,7 +17,7 @@ Five-day SaaS prototype for AI Engineering. A business owner registers, uploads 
 1. Find your [role](ROLE-GUIDES.md) and check [local prerequisites](docs/setup.md).
 2. Follow the [planner](PLANNER.md), [tasks](ISSUES.md), [milestones](MILESTONES.md) and [branch workflow](CONTRIBUTING.md).
 3. Review [scope](SCOPE.md), [interfaces](ARCHITECTURE.md) and [access checks](docs/isolation.md).
-4. Record [evaluation results](docs/evaluation.md) and rehearse the [demo](docs/demo.md).
+4. Review [evaluation results](docs/evaluation.md) and rehearse the [demo](docs/demo.md).
 
 ## Frontend through Day 4
 

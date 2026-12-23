@@ -2,6 +2,19 @@
 
 UI-01 through UI-04 are merged. See the [frontend checklist](ISSUES.md) and [verification results](docs/evaluation.md#frontend-verification-through-ui-04). The milestones below track the whole team.
 
+## AI progress
+
+Mudassir completed AI-01 through AI-04. The [task list](ISSUES.md) tracks individual contributions. The checkboxes below track the integrated team demo.
+
+| AI task | Verified result |
+|---|---|
+| AI-01 · Complete | Both providers responded and MiniLM produced 384 values per vector. |
+| AI-02 · Complete | Four local searches returned the correct store and page. |
+| AI-03 · Complete | Gemini and Groq selected the correct return windows. Simulated outages exercised the fallback. |
+| AI-04 · Complete | [All ten cases passed](docs/day4-performance.pdf). No retrieval changes were needed. |
+
+## Team verification
+
 Check each item on the integrated branch. Record blockers against the [task ID](ISSUES.md).
 
 - [ ] **Day 1 · Prove the stack** — Create a workspace, sign in and deny a second account access. Confirm model and database feasibility.

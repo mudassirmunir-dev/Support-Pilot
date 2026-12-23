@@ -1,12 +1,12 @@
 # Five-day SaaS planner
 
-Sync develop each morning. Agree on payloads before coding, integrate by mid-afternoon and reserve the last hour for the daily check. Day 1 also includes a shared task for Huzaifa and Zohaib to reserve the [evaluation set](docs/evaluation.md). Check the [local environment](docs/setup.md) early. Cut visual polish before access controls.
+Sync develop each morning. Agree on payloads before coding, integrate by mid-afternoon and reserve the last hour for the daily check. The original question file was empty. Mudassir approved a [replacement set](ai/evaluation/questions.csv) before testing. Use the [local setup](docs/setup.md) early. Cut visual polish before access controls.
 
 ## Day 1
 
 **Prove the stack**
 
-- **AI-01 · Mudassir Munir** — Create North and South sample policies. Test local embeddings, Gemini free access and GroqCloud free access. Share the vector size with Huzaifa.
+- [x] **AI-01 · Mudassir Munir** — Created North and South policies, verified 384-dimensional MiniLM embeddings and tested Gemini and Groq live.
 - **BE-01 · Muhammad Huzaifa** — Start local Supabase and FastAPI. Validate sessions, create owner workspaces and seed two businesses with customer memberships.
 - [x] **UI-01 · Syed Zohaib Shah** — Build React landing, signup, login and dashboard screens. Connect real authentication and workspace creation. The [dashboard](frontend/src/pages/Dashboard.jsx) lists memberships after sign-in.
 
@@ -16,7 +16,7 @@ Sync develop each morning. Agree on payloads before coding, integrate by mid-aft
 
 **Upload and retrieve**
 
-- **AI-02 · Mudassir Munir** — Extract PDF pages, chunk and embed them. Check both businesses get only their own passages.
+- [x] **AI-02 · Mudassir Munir** — Indexed page-level passages with 200-token windows and 30-token overlap. Both stores returned their own evidence in four local searches.
 - **BE-02 · Muhammad Huzaifa** — Implement owner uploads, chunk storage, row policies and scoped vector search. Connect ingestion and reject unreadable files.
 - [x] **UI-02 · Syed Zohaib Shah** — Connect dashboard, upload and document list. Show upload errors. Render mock chat replies with citations. The [upload form](frontend/src/components/UploadForm.jsx) validates a single PDF up to 5 MB.
 
@@ -26,7 +26,7 @@ Sync develop each morning. Agree on payloads before coding, integrate by mid-aft
 
 **Complete both journeys**
 
-- **AI-03 · Mudassir Munir** — Connect Gemini and Groq adapters. Test both free tiers and simulate quota errors. Handle conflicts, missing evidence and API failures. Lead integration.
+- [x] **AI-03 · Mudassir Munir** — Connected both providers to workspace search, verified cited sentences and tested escalation and quota fallback.
 - **BE-03 · Muhammad Huzaifa** — Connect chat, private history, ticket creation and owner replies. Persist status and verify ownership per request.
 - [x] **UI-03 · Syed Zohaib Shah** — Connect chat history, ticket confirmation, customer tracking and owner queue. Clear old data on logout. The [customer and owner test](frontend/tests/ui03.mjs) covers retry, resolution and reload.
 
@@ -36,7 +36,7 @@ Sync develop each morning. Agree on payloads before coding, integrate by mid-aft
 
 **Test and repair**
 
-- **AI-04 · Mudassir Munir** — Run the ten approved replacement questions. Record timings, modes and failures. Fix retrieval issues and retain initial scores.
+- [x] **AI-04 · Mudassir Munir** — Ran the approved replacement set. All six answers cited the correct page and all four unsupported cases escalated. Median latency was 833 ms. [Performance report](docs/day4-performance.pdf)
 - **BE-04 · Muhammad Huzaifa** — Run API and database isolation tests. Fix permission failures and record tested setup commands.
 - [x] **UI-04 · Syed Zohaib Shah** — Check mobile layout, errors, account changes and refresh. Capture fictional screenshots and refine the demo script. The [demo script](docs/demo.md) links all seven labeled screenshots.
 
@@ -46,7 +46,7 @@ Sync develop each morning. Agree on payloads before coding, integrate by mid-aft
 
 **Release and present**
 
-- **AI-05 · Mudassir Munir** — Rerun failed examples and coordinate the release PR. Record the tested commit.
+- [ ] **AI-05 · Mudassir Munir** — Verify the release revision, retest any regressions and coordinate the release pull request. No Day 4 cases failed.
 - **BE-05 · Muhammad Huzaifa** — Rebuild on the demo laptop. Check persistence and inspect tracked files for private data.
 - **UI-05 · Syed Zohaib Shah** — Rehearse both journeys with the team, check the seven existing backup screenshots and verify submission links.
 

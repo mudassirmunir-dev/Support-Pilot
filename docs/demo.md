@@ -53,7 +53,7 @@ Backup — [South answer and citation on mobile](screenshots/ui04/south.png).
 
 Show the [simulated quota fallback](screenshots/ui04/fallback.png). Point to **Policy excerpt** and the citation. Say “This example simulates a provider limit. When there is enough evidence, we can still show a passage. Otherwise the customer can ask a person.”
 
-Close with the [team’s recorded Day 4 evaluation](evaluation.md). Six supported cases had correct citations and four unsupported cases escalated correctly. The median was 833 ms across those ten cases. These figures describe the small AI evaluation, not browser timing or a production guarantee.
+Show [Mudassir’s Day 4 report](day4-performance.pdf). The [evaluation](evaluation.md) used seven live requests and three local decisions. Six supported cases had correct citations and four unsupported cases escalated correctly. The median was 833 ms across those ten cases. These figures describe the small AI evaluation, not browser timing or a production guarantee.
 
 ## Rehearsal checks
 

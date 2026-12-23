@@ -14,12 +14,12 @@ git fetch origin
 git merge origin/develop
 ```
 
-Start with the first unfinished ID in [Issues](ISSUES.md). Stage only the files you changed. Example for AI-01 after recording the retrieval test:
+Start with the first unfinished ID in [Issues](ISSUES.md). Stage only the files you changed. For AI-05, preserve the [Day 4 baseline](docs/day4-initial.jsonl) and record the tested revision in a separate entry. Example after verification:
 
 ```sh
 git add docs/evaluation.md
 git diff --cached
-git commit -m "AI-01 Record retrieval feasibility"
+git commit -m "AI-05 Record release verification"
 git push -u origin HEAD
 ```
 
