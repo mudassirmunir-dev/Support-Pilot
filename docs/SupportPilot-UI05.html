@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SupportPilot | Offline rehearsal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10243b;color:#f5f9fe;font:16px/1.5 system-ui}
+main{max-width:1400px;margin:auto;padding:2vh 4vw}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-weight:700;color:#b3d6ff}section{display:grid;grid-template-columns:25% 1fr;gap:4vw;align-items:center;min-height:78vh}
+figure{margin:0;text-align:center}img{max-width:100%;max-height:74vh;border-radius:8px;vertical-align:middle}
+small{color:#7ee1cc;font-weight:700;letter-spacing:.1em;text-transform:uppercase}h1{font-size:clamp(24px,2.8vw,48px);line-height:1.1;margin:.5em 0}
+p{color:#cddbed}button,select{background:#223f60;color:white;font:inherit;border:1px solid #6281a7;border-radius:8px;padding:9px 14px;cursor:pointer}button:last-child{background:#8aead8;color:#11293f}button:disabled{opacity:.45}select{max-width:100%}
+@media(max-width:760px){section{display:block;min-height:0;margin:16px 0}img{max-height:52vh}h1{margin:6px 0}p{margin-top:6px}}
+</style>
+<main><header>SupportPilot · Day 5 <span>Fictional accounts · Simulated API</span></header>
+<section><div aria-live="polite"><small id="role"></small><h1></h1><p></p></div><figure><a target="_blank"><img></a></figure></section>
+<footer><button id="back">← Previous</button><select aria-label="Choose scene"></select><button id="next">Next →</button></footer></main>
+<script>
+const data=[["Owner", "Create a workspace", "Show North Store in the owner dashboard.", "screenshots/ui05/workspace.png"], ["Owner", "Index the policy", "Check the filename and indexing status before taking questions.", "screenshots/ui05/indexed.png"], ["Customer", "Check North\u2019s return window", "Expand the page 1 citation. North allows 14 days from delivery.", "screenshots/ui04/north.png"], ["Customer", "Confirm the handoff", "The policy does not settle a gift exception. Ask the customer to confirm.", "screenshots/ui04/confirm.png"], ["Customer", "Track the request", "Find ticket 1042 under My tickets and check the Open status.", "screenshots/ui05/open.png"], ["Owner", "Review the question", "Show the reply draft. The owner sees the submitted question.", "screenshots/ui05/queue.png"], ["Owner", "Resolve the ticket", "Point out the saved reply and Resolved status.", "screenshots/ui04/owner.png"], ["Customer", "Read the reply", "Return to the customer account and match the ticket number.", "screenshots/ui04/resolved.png"], ["Customer", "Compare South\u2019s policy", "South allows 30 days. The North ticket is absent.", "screenshots/ui04/south.png"], ["Recovery", "Show a policy excerpt", "This simulated outage illustrates a cited excerpt when generation is unavailable.", "screenshots/ui04/fallback.png"], ["Recovery", "Recover from an upload error", "Choose a readable text PDF and retry the upload.", "screenshots/ui04/upload-error.png"]];
+const el=s=>document.querySelector(s);
+let i=0;
+data.forEach((row,n)=>el('select').add(new Option((n+1)+' · '+row[1],n)));
+function show(n){
+ i=Math.max(0,Math.min(data.length-1,n));
+ const [role,title,note,pic]=data[i];
+ el('#role').textContent=role+'  /  '+(i+1)+' of '+data.length;
+ el('h1').textContent=title;el('p').textContent=note;el('img').alt=title;el('img').src=pic;
+ el('a').href=pic;
+ el('select').selectedIndex=i;el('#back').disabled=i===0;el('#next').disabled=i===data.length-1;
+}
+el('select').onchange=e=>show(+e.target.value);
+el('#back').onclick=()=>show(i-1);el('#next').onclick=()=>show(i+1);
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)};
+show(0);
+</script></html>

@@ -6,6 +6,8 @@
 
 **Opening line** — “Two stores use the same support portal. Watch what happens when their customers ask the same question, then when one customer needs a person to step in.”
 
+See the [Day 5 handoffs, backup sequence and submission links](ui05.md).
+
 ## Before presenting
 
 - Follow [local setup](setup.md). Use a clean browser profile, fictional accounts and the two sample PDFs. Keep keys and passwords off screen.
