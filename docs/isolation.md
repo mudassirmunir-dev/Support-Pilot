@@ -45,3 +45,18 @@ The first run returned HTTP 502 for uploads and searches because the local servi
 | Both customers | Search the other workspace by ID | Deny access | HTTP 403 in both directions |
 
 The temporary workspaces were removed after testing. The 16 automated Day 2 tests use mocked service calls and embeddings to check application behavior. The live results above came from separate local integration checks. Chat citations, ticket permissions and frontend session changes remain pending.
+
+
+## Day 3 chat and ticket isolation
+
+| Test | Expected | Actual |
+|---|---|---|
+| Customer asks question | Message saved | Pending |
+| Customer retrieves history | Own messages only | Pending |
+| Another customer reads history | Private messages hidden | Pending |
+| Customer creates ticket | Open | Pending |
+| Duplicate ticket request | Same ticket returned | Pending |
+| Customer attempts reply | 403 | Pending |
+| Owner resolves ticket | Resolved | Pending |
+| Other workspace owner attempts reply | Access denied | Pending |
+| Customer reloads tickets | Reply persists | Pending |

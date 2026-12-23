@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
-from .routes import documents, users, workspaces
+from .routes import chat, documents, tickets, users, workspaces
 from .supabase_client import check_supabase_api
 
 app = FastAPI(
@@ -15,12 +15,14 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["Authorization", "Content-Type"],
 )
 app.include_router(users.router)
 app.include_router(workspaces.router)
 app.include_router(documents.router)
+app.include_router(chat.router)
+app.include_router(tickets.router)
 
 
 @app.get("/")
