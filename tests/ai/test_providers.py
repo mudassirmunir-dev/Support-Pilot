@@ -7,6 +7,7 @@ from ai.check_provider import probe
 @pytest.mark.parametrize("provider", ["gemini", "groq"])
 @pytest.mark.parametrize("status", [200, 429])
 def test_probe(monkeypatch, provider, status):
+    monkeypatch.setattr("ai.generate.dotenv_values", lambda path: {})
     monkeypatch.setenv(provider.upper() + "_API_KEY", "test-only")
     monkeypatch.setenv(provider.upper() + "_MODEL", "demo")
     calls = []

@@ -16,7 +16,7 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 
 ## Day 3
 
-- [ ] **AI-03 · Mudassir Munir** — Connect Gemini and Groq adapters. Test both free tiers and simulate quota errors. Handle conflicts, missing evidence and API failures. Lead integration.
+- [x] **AI-03 · Mudassir Munir** — Connect Gemini and Groq adapters. Test both free tiers and simulate quota errors. Handle conflicts, missing evidence and API failures. Lead integration.
 - [ ] **BE-03 · Muhammad Huzaifa** — Connect chat, private history, ticket creation and owner replies. Persist status and verify ownership per request.
 - [ ] **UI-03 · Syed Zohaib Shah** — Connect chat history, ticket confirmation, customer tracking and owner queue. Clear old data on logout.
 
