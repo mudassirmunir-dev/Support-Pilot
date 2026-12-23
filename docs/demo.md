@@ -1,9 +1,62 @@
-# Demo rehearsal
+# SupportPilot · Four-minute demo
 
-1. Show owner signup and workspace creation. Switch to the prepared North owner account and upload the fictional 14-day return policy. South has a 30-day policy.
-2. Sign in as a North customer. Ask how long returns are allowed. Verify the answer, page and quotation. Refresh to show saved history.
-3. Ask about an undocumented exception. Confirm ticket creation. Switch to the North owner, reply and resolve. Verify the customer sees the response.
-4. Sign in as a South customer. Repeat the first question and confirm the 30-day answer. Check that North history is absent.
-5. Show measured results and explain limitations. Use labelled backup screenshots if the live demonstration fails.
+**Presenter** — Syed Zohaib Shah, frontend and demo lead
 
-Name the selected API and show the excerpt fallback with a simulated quota error.
+**Opening line** — “Two stores use the same support portal. Watch what happens when their customers ask the same question, then when one customer needs a person to step in.”
+
+## Before presenting
+
+- Follow [local setup](setup.md). Use a clean browser profile, fictional accounts and the two sample PDFs. Keep keys and passwords off screen.
+- Prepare a North owner, a North customer and a South customer with their respective memberships. Index [South’s policy](../data/samples/south/policy.pdf) beforehand. Keep [North’s policy](../data/samples/north/policy.pdf) ready for upload.
+- Verify the active provider with the AI lead. Name Gemini or Groq according to the running configuration. The default is Gemini. Keep the [evaluation record](evaluation.md) open.
+- Open the backup images linked below in advance. If the live system fails, say “I’m switching to a recorded example using fictional accounts and simulated API responses.”
+
+## Presenter cues
+
+### 0:00–0:45 · Set up the business
+
+Show **Create your workspace** and the signup form. With a disposable owner login, enter a new workspace name and choose **Create workspace**. Switch to the prepared North owner for the remaining steps. Check the email in the header, open **North Store**, select the North PDF and click **Upload PDF**. Wait for the document status before continuing. Avoid duplicate uploads on repeat runs.
+
+**Say** — “The owner provides the policy. Customers can ask about it without access to document management.”
+
+If a scan is rejected, show the [upload error](screenshots/ui04/upload-error.png), select the text-based sample and retry. Use **Refresh** beside Documents if necessary.
+
+### 0:45–1:30 · Check a source
+
+Sign out, sign in as the North customer and open **North Store**. Ask **How long do I have to return an item?** Expand the citation and read the sentence on page 1. Reload the browser, reopen North Store from the dashboard and locate the saved question.
+
+**Say** — “North gives customers 14 days from delivery for unused items. You can check the wording directly on page 1.”
+
+Backup — [North answer and citation on mobile](screenshots/ui04/north.png).
+
+### 1:30–2:40 · Hand off to the owner
+
+Ask **Can I return a gift without a receipt?** The policy does not specify a gift exception. Select **Open a ticket** under that answer, review the question, then **Confirm ticket**. Point out **Open** in My tickets. If the model answers directly, manual escalation is still available.
+
+Sign out and switch to the North owner. Open the store and find the question in **Support queue**. Enter “Please bring the gift order number so we can check the purchase.” Choose **Reply and resolve**. Switch back to the customer. Open **My tickets** in the workspace and use **Refresh** to show the saved reply.
+
+**Say** — “The owner sees the submitted question in the queue. The customer can come back later to read the reply.”
+
+Backups — [Confirmation](screenshots/ui04/confirm.png) · [Owner queue](screenshots/ui04/owner.png) · [Customer tracking](screenshots/ui04/resolved.png).
+
+### 2:40–3:20 · Change accounts
+
+Sign out and reload. Confirm that the landing page appears. Sign in as the South customer, verify the email and open **South Store**. Repeat the exact return question. Expand page 1 and check that North’s ticket, draft and 14-day answer are absent.
+
+**Say** — “South allows 30 days. The question stayed the same, but this customer sees South’s policy and their own history.”
+
+Backup — [South answer and citation on mobile](screenshots/ui04/south.png).
+
+### 3:20–4:00 · Explain the fallback and limits
+
+Show the [simulated quota fallback](screenshots/ui04/fallback.png). Point to **Policy excerpt** and the citation. Say “This example simulates a provider limit. When there is enough evidence, we can still show a passage. Otherwise the customer can ask a person.”
+
+Close with the [team’s recorded Day 4 evaluation](evaluation.md). Six supported cases had correct citations and four unsupported cases escalated correctly. The median was 833 ms across those ten cases. These figures describe the small AI evaluation, not browser timing or a production guarantee.
+
+## Rehearsal checks
+
+From `frontend/` with Chrome installed, run `npm ci`, `npm run test:ui03` and `npm run test:ui04`. The last command regenerates the seven labeled images. Tests use simulated auth and API responses. They check browser behavior only. Use the [isolation checklist](isolation.md) for live access controls.
+
+- **Layout** — Check horizontal overflow at 320, 390, 768 and 1280 CSS pixels on landing, registration, login, dashboard, history, confirmation, upload error, owner queue and customer tracking.
+- **Recovery** — Retry workspace and history failures. Check empty and rejected PDFs. Verify unsent questions and owner replies survive failed requests.
+- **Sessions** — Reload and reopen a workspace to see saved history and ticket status. Change accounts, sign out, then reload. Confirm no previous draft, citation or ticket remains visible to the next user.

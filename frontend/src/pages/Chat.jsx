@@ -42,6 +42,7 @@ export default function Chat({ workspaceId, tickets, onCreated }) {
         {history.rows.map((message) => (
           <article key={message.message_id ?? message.id}>
             <p className="question">{message.question}</p>
+            {message.mode === "excerpt" && <strong className="excerpt-label">Policy excerpt</strong>}
             <p>{message.text || "No supporting policy was found. You can open a ticket for help."}</p>
             {message.sources?.map((source, index) => <Citation key={index} source={source} />)}
             <TicketForm workspaceId={workspaceId} message={message} onCreated={onCreated}

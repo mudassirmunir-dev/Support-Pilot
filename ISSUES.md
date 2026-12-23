@@ -24,7 +24,7 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 
 - [x] **AI-04 · Mudassir Munir** — Run ten approved replacement questions. Record timings, modes and failures. Fix retrieval issues and retain initial scores.
 - [x] **BE-04 · Muhammad Huzaifa** — Run API and database isolation tests. Fix permission failures and record tested setup commands.
-- [ ] **UI-04 · Syed Zohaib Shah** — Check mobile layout, errors, account changes and refresh. Capture fictional screenshots and refine the demo script.
+- [x] **UI-04 · Syed Zohaib Shah** — Check mobile layout, errors, account changes and refresh. Capture fictional screenshots and refine the demo script. Chrome checks passed at four widths with simulated authentication and API responses. See the [demo script](docs/demo.md) and [seven screenshots](docs/screenshots/ui04/). Review, merge and live verification pending.
 
 ## Day 5
 
