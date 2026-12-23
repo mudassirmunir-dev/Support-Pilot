@@ -20,7 +20,7 @@ Lead AI integration. Preserve workspace boundaries before ranking passages and v
 - [x] Day 2 · [AI-02](ISSUES.md#day-2) — Indexed page-level passages with 200-token windows and 30-token overlap. Both stores returned their own evidence in four local searches.
 - [x] Day 3 · [AI-03](ISSUES.md#day-3) — Connected both providers to workspace search, verified cited sentences and tested escalation and quota fallback.
 - [x] Day 4 · [AI-04](ISSUES.md#day-4) — Ran the approved replacement set. All six answers cited the correct page and all four unsupported cases escalated. Median latency was 833 ms. [Performance report](docs/day4-performance.pdf)
-- [x] Day 5 · [AI-05](ISSUES.md#day-5) — Verified `0610ed5` against all ten cases. All passed. Prepared the [AI release evidence](docs/evaluation.md#ai-05-release-verification) for review into `develop`.
+- [x] Day 5 · [AI-05](ISSUES.md#day-5) — Verified `0610ed5` against all ten cases. All passed. Merged the [AI release evidence](docs/evaluation.md#ai-05-release-verification) in [PR #24](https://github.com/mudassirmunir-dev/Support-Pilot/pull/24).
 
 The [Day 4 evaluation](docs/evaluation.md) used ten approved replacement questions because the original CSV was empty.
 
@@ -40,14 +40,14 @@ Own authentication, database permissions and API compatibility. Supply the scope
 
 ## Syed Zohaib Shah · Frontend and demo lead
 
-Own customer and business screens. Replace mocks with live calls by Day 3.
+Syed implemented the customer and owner screens in four stages. The running application uses authenticated API calls. The Chrome tests use fictional sessions and responses.
 
-**Owns** — frontend/, docs/demo.md
+**Owns** — [Frontend](frontend/), [demo script](docs/demo.md) and [backup screenshots](docs/screenshots/ui04/)
 
 **Branch** — `feature/frontend-zohaib`
 
-- Day 1 · [UI-01](ISSUES.md#day-1) — Build React landing, signup, login and dashboard screens. Connect real authentication and workspace creation.
-- Day 2 · [UI-02](ISSUES.md#day-2) — Connect dashboard, upload and document list. Show upload errors. Render mock chat replies with citations.
-- Day 3 · [UI-03](ISSUES.md#day-3) — Connect chat history, ticket confirmation, customer tracking and owner queue. Clear old data on logout.
-- Day 4 · [UI-04](ISSUES.md#day-4) — Check mobile layout, errors, account changes and refresh. Capture fictional screenshots and refine the demo script.
-- Day 5 · [UI-05](ISSUES.md#day-5) — Rehearse both journeys with the team, prepare backup screenshots and verify submission links.
+- [x] Day 1 · [UI-01](ISSUES.md#day-1) — Build React landing, signup, login and dashboard screens. Connect real authentication and workspace creation. [`122f23b`](https://github.com/mudassirmunir-dev/Support-Pilot/commit/122f23b)
+- [x] Day 2 · [UI-02](ISSUES.md#day-2) — Connect dashboard, upload and document list. Show upload errors. Render mock chat replies with citations. [`29a4592`](https://github.com/mudassirmunir-dev/Support-Pilot/commit/29a4592)
+- [x] Day 3 · [UI-03](ISSUES.md#day-3) — Connect chat history, ticket confirmation, customer tracking and owner queue. Clear old data on logout. [`15ce6ca`](https://github.com/mudassirmunir-dev/Support-Pilot/commit/15ce6ca)
+- [x] Day 4 · [UI-04](ISSUES.md#day-4) — Check mobile layout, errors, account changes and refresh. Capture fictional screenshots and refine the demo script. [`66505af`](https://github.com/mudassirmunir-dev/Support-Pilot/commit/66505af)
+- [ ] Day 5 · [UI-05](ISSUES.md#day-5) — Rehearse both journeys with the team, check the backup screenshots and verify submission links.

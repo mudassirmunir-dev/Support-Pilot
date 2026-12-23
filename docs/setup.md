@@ -29,6 +29,27 @@ The first run may download all-MiniLM-L6-v2. With cached weights, set `$env:HF_H
 
 For interactive testing run `.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload` and open http://127.0.0.1:8000/docs. Restart after editing .env.
 
+## Frontend
+
+Use Node.js with npm and an installed copy of Google Chrome. The frontend rerun used Node.js 22.17.0. From the repository root, run these commands in a second PowerShell window.
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd run build
+node --test tests/ui02.test.js
+npm.cmd run test:ui03
+npm.cmd run test:ui04
+```
+
+The browser suites start their own Vite server and simulate authentication and API calls. UI-04 regenerates [seven screenshots](screenshots/ui04/). Run in a separate checkout if you want to keep existing images untouched.
+
+### Start the live UI
+
+From `frontend/`, run `if (!(Test-Path .env)) { Copy-Item .env.example .env }`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the same local project's URL and publishable key. Set `VITE_API_URL` to `http://127.0.0.1:8000`. Keep service-role and model keys in the backend environment only.
+
+Start FastAPI as described above. Run `npm.cmd run dev -- --port 5173 --strictPort` and open [the dashboard](http://localhost:5173). The default backend origin is `http://localhost:5173`. Restart Vite after changing its environment. Use prepared customer memberships for the [walkthrough](demo.md). The backend isolation test removes its temporary accounts.
+
 ## API budget and privacy
 
 Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Use [GroqCloud Free](https://console.groq.com/docs/rate-limits) as the second provider. Check model quotas before testing. Select one provider per request. Never switch automatically to a paid service. On quota exhaustion or timeout show a cited excerpt or offer a ticket. Use fictional data only.

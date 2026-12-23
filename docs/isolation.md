@@ -7,7 +7,8 @@ Use fictional North and South owners plus two North customers and one South cust
 - [x] North and South searches return only their own policy and citations.
 - [x] North customers cannot read each other’s messages or tickets, upload files, grant roles or resolve tickets.
 - [x] Owners can reply only within their workspace. Cross-workspace ticket references fail.
-- [ ] Logout and account changes clear previous history and citations.
+- [x] Browser tests clear previous history and citations on logout and account changes using simulated sessions.
+- [ ] Repeat the browser walkthrough with live Supabase accounts and FastAPI.
 
 Record account role, operation, expected result, actual result and tested commit. Any leak blocks the multi-business release.
 
@@ -25,7 +26,7 @@ Tested the local working tree based on `1691da8` with the uncommitted BE-01 chan
 | Three customers | Update own membership role to owner through Supabase REST | Deny the write and keep the customer role | HTTP 403 for all three. FastAPI still reported customer |
 | Temporary owner and customer | Run `supabase/tests/workspace_isolation.sql` directly against PostgreSQL | Create owner membership, restrict reads, deny role changes and block anonymous privileges | All SQL assertions passed and test data rolled back |
 
-Day 4 covers the backend checks below. Frontend session changes require browser verification.
+Day 4 covers the backend checks below. See [browser session checks](#browser-session-checks) for frontend coverage.
 
 ## Day 2 document and search isolation
 
@@ -77,9 +78,22 @@ Tested backend revision 4ee2373 with migrations through 010 and the BE-04 local 
 | Customer reads raw chunks, changes role or invokes privileged search | Deny | 403 for all three |
 | South customer references a North message | Reject | 404 |
 
-Direct PostgreSQL assertions passed and rolled back. The [UI rehearsal](demo.md) covered logout and account switching with simulated responses. Live browser verification remains open. The [AI evaluation](evaluation.md) used a local index and did not exercise database permissions.
+Direct PostgreSQL assertions passed and rolled back. The browser checks below exercise the visible session state separately.
 
 Rehearsal from a clean Git export with the BE-04 requirements and test added passed 68 backend and AI tests plus one local integration test. The run reused the existing Python environment, cached weights and running Supabase database. A fresh demo-laptop installation is scheduled for Day 5.
+
+## Browser session checks
+
+Syed Zohaib Shah’s UI-03 and UI-04 suites passed on a clean frontend export of `596403f`. Chrome used fictional identities and simulated HTTP responses. See [setup](setup.md#frontend) to repeat the checks.
+
+| Action | Expected result | Observed |
+|---|---|---|
+| Switch from North customer to owner | Hide customer history | Owner queue visible, no chat log |
+| Return to the customer after resolution | Show saved reply, discard unsent question | Reply visible, draft empty |
+| Sign out, reload and open South as another customer | Clear North ticket, identity and answer | Landing page after reload, then South’s 30-day policy and an empty ticket list |
+| Change to a second customer in the same store | Clear the prior conversation, citations and drafts | Empty conversation, no citation controls, tickets or draft |
+
+For the live check, repeat these transitions with separate accounts. Stop the demo if any earlier customer’s private data remains visible.
 
 ## Day 5 coverage
 

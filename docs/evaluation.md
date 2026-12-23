@@ -118,3 +118,15 @@ Mudassir Munir tested [0610ed5](https://github.com/mudassirmunir-dev/Support-Pil
 The [Day 5 record](day5-release.jsonl) contains the full timings and sources. Gemini handled 01, 04, 05 and 08. Groq handled 02, 03 and 06. Questions 07, 09 and 10 escalated locally. The first North return question took 8.44 seconds, the slowest result. Two small runs cannot establish why latency changed.
 
 The Python suite passed 68 tests. A separate Git export of the frontend, sample PDFs and screenshot assets passed the production build and both browser suites. The browser tests simulated authentication and API responses. Local retrieval used real MiniLM embeddings and live generation. Docker Desktop was unavailable and the local Supabase credentials were unset, so live database and browser isolation were not reverified. See [setup](setup.md) and [remaining team tasks](../ISSUES.md#day-5) before submission.
+
+## Frontend verification through UI-04
+
+A clean export of `596403f` passed the Vite production build and the checks below. The browser suites use simulated services. Their results are separate from the ten AI cases above.
+
+| Check | Observed result |
+|---|---|
+| [UI-02](../frontend/tests/ui02.test.js) | Four tests passed for file validation, sample citations and unsupported questions |
+| [UI-03](../frontend/tests/ui03.mjs) | History, ticket cancellation and confirmation, retry, resolution, reload and account switching passed |
+| [UI-04](../frontend/tests/ui04.mjs) | Nine screens fit at 320, 390, 768 and 1280 CSS pixels without horizontal overflow. Error recovery and session checks passed |
+
+[Repeat the checks](setup.md#frontend) or inspect the [fictional examples](screenshots/ui04/). The layout assertions measure page width in Chrome emulation. Physical-device coverage and live browser integration remain unverified.

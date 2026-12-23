@@ -49,8 +49,7 @@ flowchart TD
 | South | Groq | Return unused items within 30 days of delivery. | [South policy](../data/samples/south/policy.pdf), page 1 |
 
 Both live calls used local search over the two fictional PDFs. The backend
-service test used simulated membership and database responses. Live Supabase
-chat, stored history and ticket creation remain separate integration checks.
+service test used simulated membership and database responses. The [backend isolation run](isolation.md) later checked persistence with local Supabase and generation disabled.
 
 ## Integration and limits
 
@@ -64,6 +63,12 @@ from retrieval metadata. Exact matching prevents invented quotes but cannot
 prove the sentence answers the question. The provisional cosine cutoff is 0.40.
 The local conflict check covers different return or shipping deadlines in days.
 Other ambiguities rely on the model. Day 4 retained the cutoff after the initial run.
+
+## How the customer sees each result
+
+The [chat screen](../frontend/src/pages/Chat.jsx) shows the returned text and lets the customer expand each source to inspect its filename, page and quotation. An excerpt carries a **Policy excerpt** label. The customer can open a ticket from any saved message and must confirm before the UI submits its ID.
+
+Compare the [North citation](screenshots/ui04/north.png), [excerpt fallback](screenshots/ui04/fallback.png) and [confirmation](screenshots/ui04/confirm.png). These are simulated UI examples.
 
 See the [evaluation log](evaluation.md) for commands and results.
 

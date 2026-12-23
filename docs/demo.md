@@ -2,6 +2,8 @@
 
 **Presenter** — Syed Zohaib Shah, frontend and demo lead
 
+**Day 4 rehearsal materials** — [Mobile North](screenshots/ui04/north.png) · [Mobile South](screenshots/ui04/south.png) · [All seven backups](screenshots/ui04/). Browser checks passed on `596403f` with simulated services. Use the [live UI setup](setup.md#start-the-live-ui) for the team rehearsal.
+
 **Opening line** — “Two stores use the same support portal. Watch what happens when their customers ask the same question, then when one customer needs a person to step in.”
 
 ## Before presenting
@@ -33,7 +35,7 @@ Backup — [North answer and citation on mobile](screenshots/ui04/north.png).
 
 Ask **Can I return a gift without a receipt?** The policy does not specify a gift exception. Select **Open a ticket** under that answer, review the question, then **Confirm ticket**. Point out **Open** in My tickets. If the model answers directly, manual escalation is still available.
 
-Sign out and switch to the North owner. Open the store and find the question in **Support queue**. Enter “Please bring the gift order number so we can check the purchase.” Choose **Reply and resolve**. Switch back to the customer. Open **My tickets** in the workspace and use **Refresh** to show the saved reply.
+Sign out and switch to the North owner. Open the store and find the question in **Support queue**. Enter “Please bring the gift order number so we can check the purchase.” Choose **Reply and resolve**. Switch back to the customer. Find **My tickets** in the workspace and use **Refresh** to show the saved reply.
 
 **Say** — “The owner sees the submitted question in the queue. The customer can come back later to read the reply.”
 
@@ -55,7 +57,7 @@ Show [Mudassir’s Day 4 report](day4-performance.pdf) alongside the [Day 5 veri
 
 ## Rehearsal checks
 
-From `frontend/` with Chrome installed, run `npm ci`, `npm run test:ui03` and `npm run test:ui04`. The last command regenerates the seven labeled images. Tests use simulated auth and API responses. They check browser behavior only. Use the [isolation checklist](isolation.md) for live access controls.
+Follow the [frontend checks](setup.md#frontend) to rebuild and regenerate the seven labeled images. Tests use simulated auth and API responses. They check browser behavior only. Use the [isolation checklist](isolation.md) for live access controls.
 
 - **Layout** — Check horizontal overflow at 320, 390, 768 and 1280 CSS pixels on landing, registration, login, dashboard, history, confirmation, upload error, owner queue and customer tracking.
 - **Recovery** — Retry workspace and history failures. Check empty and rejected PDFs. Verify unsent questions and owner replies survive failed requests.
