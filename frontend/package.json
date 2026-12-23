@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test:ui04": "node tests/ui04.mjs",
+    "test:ui03": "node tests/ui03.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -15,6 +17,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "playwright-core": "^1.55.0",
     "vite": "^6.1.0"
   }
 }

@@ -11,10 +11,13 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    let changed = false;
     readSession()
-      .then((nextSession) => active && setSession(nextSession))
-      .catch(() => active && setSession(null));
+      .then((nextSession) => active && !changed && setSession(nextSession))
+      .catch(() => active && !changed && setSession(null));
     const unsubscribe = onSessionChange((nextSession) => {
+      if (!active) return;
+      changed = true;
       setSession(nextSession);
       setPage(nextSession ? "dashboard" : "landing");
     });

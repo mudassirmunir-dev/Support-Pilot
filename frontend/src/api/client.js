@@ -9,6 +9,7 @@ async function request(path, options = {}) {
   let response;
   try {
     response = await fetch(`${apiUrl}${path}`, {
+      cache: "no-store",
       ...options,
       headers: {
         Authorization: `Bearer ${session.access_token}`,
@@ -50,4 +51,34 @@ export function uploadDocument(id, file) {
   const body = new FormData();
   body.append("file", file);
   return request(documentsPath(id), { method: "POST", body });
+}
+
+function workspacePath(id, resource) {
+  return "/workspaces/" + encodeURIComponent(id) + "/" + resource;
+}
+
+export function listMessages(id, signal) {
+  return request(workspacePath(id, "chat"), { signal });
+}
+
+export function askQuestion(id, question) {
+  return request(workspacePath(id, "chat"), {
+    method: "POST", body: JSON.stringify({ question }),
+  });
+}
+
+export function listTickets(id, signal) {
+  return request(workspacePath(id, "tickets"), { signal });
+}
+
+export function createTicket(id, messageId) {
+  return request(workspacePath(id, "tickets"), {
+    method: "POST", body: JSON.stringify({ message_id: messageId }),
+  });
+}
+
+export function resolveTicket(id, ticketId, reply) {
+  return request(workspacePath(id, "tickets/" + encodeURIComponent(ticketId)), {
+    method: "PATCH", body: JSON.stringify({ reply }),
+  });
 }

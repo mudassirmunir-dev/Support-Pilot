@@ -1,5 +1,6 @@
 import Documents from "./Documents";
-import Chat from "./Chat";
+import { CustomerSupport } from "./Tickets";
+import StaffQueue from "./StaffQueue";
 import { useEffect, useState } from "react";
 import { listWorkspaces, createWorkspace } from "../api/client";
 import { signOut } from "../api/auth";
@@ -14,19 +15,23 @@ export default function Dashboard({ session }) {
   const [workspaces, setWorkspaces] = useState([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setLoadError("");
     listWorkspaces()
       .then((data) => {
         if (active) setWorkspaces(Array.isArray(data) ? data : data.workspaces || []);
       })
-      .catch((err) => { if (active) setError(err.message); })
+      .catch((err) => { if (active) setLoadError(err.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [revision]);
 
   async function submit(event) {
     event.preventDefault();
@@ -57,8 +62,15 @@ export default function Dashboard({ session }) {
           <button className="text-button" onClick={() => setSelected(null)}>Back to workspaces</button>
           <h1>{selected.name}</h1>
           <div className="workspace-tools">
-            {selected.role === "owner" && <Documents workspaceId={selected.id} />}
-            <Chat workspaceName={selected.name} />
+            {selected.role === "owner" && (
+              <>
+                <Documents workspaceId={selected.id} />
+                <StaffQueue workspaceId={selected.id} />
+              </>
+            )}
+            {selected.role === "customer" && (
+              <CustomerSupport workspaceId={selected.id} />
+            )}
           </div>
         </section>
       ) : (
@@ -73,13 +85,17 @@ export default function Dashboard({ session }) {
             <form className="inline-form" onSubmit={submit}>
               <label className="sr-only" htmlFor="workspace-name">Workspace name</label>
               <input id="workspace-name" placeholder="e.g. North Store" value={name} onChange={(event) => setName(event.target.value)} minLength="2" maxLength="80" required />
-              <button className="button primary" disabled={pending || loading}>{pending ? "Creating…" : "Create workspace"}</button>
+              <button className="button primary" disabled={pending || loading || !!loadError}>{pending ? "Creating…" : "Create workspace"}</button>
             </form>
             {notice && <p className="notice success" role="status">{notice}</p>}
           </section>
           <section aria-labelledby="workspace-list-heading">
             <h2 id="workspace-list-heading">Your workspaces</h2>
-            {loading ? <p role="status">Loading workspaces...</p> : workspaces.length ? <ul className="workspace-list">{workspaces.map((workspace, index) => (
+            {loadError ? (
+              <div className="notice error" role="alert">
+                {loadError} <button className="text-button" onClick={() => setRevision((n) => n + 1)}>Retry workspaces</button>
+              </div>
+            ) : loading ? <p role="status">Loading workspaces...</p> : workspaces.length ? <ul className="workspace-list">{workspaces.map((workspace, index) => (
               <li key={workspace.id || index}>
                 <button className="workspace-open" onClick={() => setSelected(workspace)}>
                   <strong>{workspaceName(workspace)}</strong><span>Open workspace &rarr;</span>

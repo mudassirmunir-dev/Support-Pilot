@@ -1,44 +1,63 @@
 import { useState } from "react";
-import { mockReply, sampleFor } from "../api/mock";
+import { askQuestion, listMessages } from "../api/client";
+import useRecords from "../api/useRecords";
 import Citation from "../components/Citation";
+import TicketForm from "../components/TicketForm";
 
-export default function Chat({ workspaceName }) {
-  const sample = sampleFor(workspaceName);
+export default function Chat({ workspaceId, tickets, onCreated }) {
+  const ticketed = new Set(tickets.map((ticket) => ticket.message_id));
+  const history = useRecords(listMessages, workspaceId);
   const [draft, setDraft] = useState("");
-  const [messages, setMessages] = useState([]);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
-  function ask(question) {
-    const text = question.trim();
-    if (!text) return;
-    setMessages((current) => [...current, { question: text, reply: mockReply(text, sample) }]);
-    setDraft("");
+  async function ask(event) {
+    event.preventDefault();
+    const question = draft.trim();
+    if (!question || pending) return;
+    setPending(true);
+    setError("");
+    try {
+      const answer = await askQuestion(workspaceId, question);
+      history.setRows((rows) => [...rows, { ...answer, question }]);
+      setDraft("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
     <section className="panel">
-      <h2>Policy chat <span className="demo">Demo</span></h2>
-      <p>Mock replies use the {sample} Store sample policy only. Uploaded files are excluded.</p>
-      {!messages.length && (
-        <div className="suggestions">
-          {["Can I return an item?", "When will my order ship?"].map((question) => (
-            <button key={question} className="button secondary" onClick={() => ask(question)}>{question}</button>
-          ))}
-        </div>
+      <h2>Policy chat</h2>
+      {history.loading && <p role="status">Loading your conversation...</p>}
+      {history.error && (
+        <p role="alert" className="notice error">
+          {history.error} <button className="text-button" onClick={history.refresh}>Retry history</button>
+        </p>
       )}
+      {!history.loading && !history.error && !history.rows.length && <p>Ask a question about this business’s policies.</p>}
       <div role="log" aria-label="Policy conversation">
-        {messages.map(({ question, reply }, index) => (
-          <article key={index}>
-            <p className="question">{question}</p>
-            <p>{reply.text}</p>
-            {reply.sources.map((source) => <Citation key={source.page} source={source} />)}
+        {history.rows.map((message) => (
+          <article key={message.message_id ?? message.id}>
+            <p className="question">{message.question}</p>
+            {message.mode === "excerpt" && <strong className="excerpt-label">Policy excerpt</strong>}
+            <p>{message.text || "No supporting policy was found. You can open a ticket for help."}</p>
+            {message.sources?.map((source, index) => <Citation key={index} source={source} />)}
+            <TicketForm workspaceId={workspaceId} message={message} onCreated={onCreated}
+              hasTicket={ticketed.has(message.message_id)} />
           </article>
         ))}
       </div>
-      <form className="inline-form" onSubmit={(event) => { event.preventDefault(); ask(draft); }}>
-        <input aria-label="Policy question" placeholder="Ask about the sample policy" maxLength={500}
-          value={draft} onChange={(event) => setDraft(event.target.value)} />
-        <button className="button primary" disabled={!draft.trim()}>Send</button>
+      <form className="inline-form" onSubmit={ask}>
+        <input aria-label="Policy question" placeholder="Ask about a policy" maxLength={500}
+          disabled={pending} value={draft} onChange={(event) => setDraft(event.target.value)} />
+        <button className="button primary" disabled={history.loading || !!history.error || pending || !draft.trim()}>
+          {pending ? "Sending..." : "Send"}
+        </button>
       </form>
+      {error && <p className="notice error" role="alert">{error}</p>}
     </section>
   );
 }
