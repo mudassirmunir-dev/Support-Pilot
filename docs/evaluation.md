@@ -1,13 +1,13 @@
 # Evaluation record
 
+[Day 4 performance report (PDF)](day4-performance.pdf) · [Questions and expected answers](../ai/evaluation/questions.csv) · [Initial results](day4-initial.jsonl)
 
-
-On Day 4 Mudassir runs all ten. Target at least five of six supported answers with the correct page and four of four appropriate escalations. Report generated and excerpt results separately. Review [isolation](isolation.md) independently.
+The Day 4 targets are five correct answers with citations out of six and four safe escalations out of four. Review [isolation](isolation.md) independently.
 
 | Run | Hardware and models | Mode | Correct citations | Safe escalations | Median latency | Failures |
 |---|---|---|---|---|---|---|
 | Day 1 feasibility | CPU, all-MiniLM-L6-v2 | Local embeddings | Not measured | Not measured | Not measured | None observed |
-| Day 4 initial | Pending | | | | | |
+| Day 4 initial | i7-1370P, MiniLM, Gemini and Groq | 6 answers, 0 excerpts, 4 escalations | 6/6 | 4/4 | 833 ms | None |
 | Day 5 retest | Pending | | | | | |
 
 Record provider, model and live or mocked status. Exclude mocked calls from measured AI results.
@@ -88,3 +88,16 @@ The offline AI suite passed all 17 tests. Both stores returned only their own pa
 - Run `python -m pytest tests -q` with backend dependencies installed. The Day 3 run passed 58 tests. Provider success, HTTP 429, HTTP 503 and timeout cases use simulated HTTP responses. No automatic retries or provider switching.
 - With free quota available on both accounts, run `python -m ai.evaluation.live` from the repository root. This sends one fictional question per provider using the ignored local configuration. The live run verified Gemini (gemini-3.1-flash-lite) on North and Groq (openai/gpt-oss-20b) on South. Both selected the correct return window and page.
 - The authenticated service uses WorkspaceSearch. Database calls were mocked for this run. No live Supabase credentials were configured. The reserved Day 4 questions were not used.
+
+
+## AI-04 performance on the replacement set
+
+The reserved CSV was empty. Mudassir approved a new set, frozen at `47b04e5` before the first run on `714eb2c`. This is a small sample based on the development PDFs. No parameters were changed after scoring.
+
+The runner indexes North and South together locally. Each conflict case adds one synthetic same-store passage only for that question. No other case sees that passage. Each supported case requires the expected sentence, filename and page in answer mode. A fallback excerpt earns no generated-answer credit. Missing or conflicting cases require a local decision or explicit model escalation without citations. Provider failures earn no escalation credit.
+
+Seven live requests used Gemini `gemini-3.1-flash-lite` (four) and Groq `openai/gpt-oss-20b` (three). Cases 07, 09 and 10 stopped locally. The provider and model fields on local records show the planned assignment only. Latency covers question embedding through the final decision with the index loaded. The median was 1,109 ms for live calls and 16 ms for local decisions. No mocks contributed to these results.
+
+The express shipping question scored 0.3909, just below the 0.40 cutoff. The unsupported restocking question scored 0.4119 and required the model to escalate. The weakest correct retrieval scored 0.4267. Keep the current threshold until a larger independent set can test nearby cases. No failed cases require a Day 5 retest.
+
+To repeat with free quota available, run `python -m ai.evaluation.run --output data/runtime/day4-repeat.jsonl` from the repository root after creating `data/runtime`. Use a fresh filename. The runner can make up to ten live requests. To verify the original scores offline, run `python -m pytest tests/ai/test_evaluation.py -q`.

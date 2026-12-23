@@ -4,6 +4,8 @@ Five-day SaaS prototype for AI Engineering. A business owner registers, uploads 
 
 **[AI flow diagram · Days 1–3](docs/ai-flow.md)** shows how policies become cited answers. Both providers passed live checks with local search. End-to-end chat persistence and ticket creation remain pending.
 
+**[Day 4 performance report](docs/day4-performance.pdf)** · Six verified answers and four safe escalations on the [replacement evaluation set](docs/evaluation.md).
+
 | Member | Responsibility | Branch |
 |---|---|---|
 | Mudassir Munir | AI and integration lead | `feature/ai-mudassir` |
