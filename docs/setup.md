@@ -1,14 +1,33 @@
-# Local setup plan
+# Local backend setup and Day 4 checks
 
-For Day 2 uploads and search, install the backend and AI dependencies with `python -m pip install -r backend/requirements.txt`. Start local Supabase and apply migrations through 009 with `npx.cmd supabase migration up --local`. Set `SUPABASE_SERVICE_ROLE_KEY` to the local service-role JWT on one line in the ignored root `.env`. Restart FastAPI after editing the file.
+Run PowerShell from the repository root. The tested environment used Python 3.14.6, Node 24.21.0, Docker 29.10.1, Supabase CLI 3.8.0, and PostgreSQL 17.12. The backend requirements include the AI packages.
 
-1. Check Python, Node.js, Git, Docker, Supabase CLI and internet connectivity on the demo laptop. Confirm adequate space and RAM before downloading models.
-2. Copy .env.example to .env and frontend/.env.example to frontend/.env. Use the local project URL and publishable key. Keep privileged keys out of the browser and Git.
-3. Initialise the local Supabase project, apply completed migrations in order and create fictional accounts. Record the embedding dimension before creating vector columns.
-4. Test both business policies and time a generated answer while the database is running. Test rate limits with mocks. If generation fails, label excerpts explicitly.
-5. If Docker cannot run, try another team laptop or an available no-cost Supabase project with fictional data only. Do not activate paid services. If neither works, report the blocker before claiming a working SaaS demo.
+## First setup
 
-Record the tested startup order, account provisioning, dependency versions and clean checkout result before release.
+Start Docker Desktop. On an existing installation, reuse the virtual environment and keep your current .env.
+
+```powershell
+if (!(Test-Path .venv)) { python -m venv .venv }
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+npx.cmd supabase start
+npx.cmd supabase migration up --local
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Use the local API URL and publishable key for SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. The backend also needs SUPABASE_SERVICE_ROLE_KEY on a single line. Local values are available from `npx.cmd supabase status -o env` under API_URL, PUBLISHABLE_KEY and SERVICE_ROLE_KEY. Keep that output private. Confirm migrations 001 through 010 with `npx.cmd supabase migration list --local`.
+
+## Repeatable checks
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/backend tests/ai -q
+.\.venv\Scripts\python.exe -m pytest tests/backend/local_isolation.py -v
+Get-Content -Raw supabase/tests/workspace_isolation.sql | docker exec -i supabase_db_Support-Pilot psql -U postgres -v ON_ERROR_STOP=1
+```
+
+The first run may download all-MiniLM-L6-v2. With cached weights, set `$env:HF_HUB_OFFLINE='1'` before testing. The explicit local test runs FastAPI in-process, creates five temporary fictional accounts and two stores, assigns customer memberships, uploads both policies, and removes its fixtures on exit. It requires local Supabase on port 54321. It disables generation to exercise citation fallback. The SQL test uses a transaction and ends with ROLLBACK. If the Docker project name differs, find the database container using `docker ps`.
+
+For interactive testing run `.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload` and open http://127.0.0.1:8000/docs. Restart after editing .env.
 
 ## API budget and privacy
 

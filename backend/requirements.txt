@@ -1,6 +1,6 @@
 -r ../ai/requirements.txt
-fastapi
-uvicorn[standard]
-supabase
-pydantic-settings
-python-multipart
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+supabase==2.34.3
+pydantic-settings==2.16.4
+python-multipart==0.0.37

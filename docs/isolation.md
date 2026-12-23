@@ -2,11 +2,11 @@
 
 Use fictional North and South owners plus two North customers and one South customer. Test the API and direct database policies separately.
 
-- [ ] Signed-out requests cannot read private records.
-- [ ] A North account cannot access South documents, searches, messages or tickets even when given a South ID.
-- [ ] North and South searches return only their own policy and citations.
-- [ ] North customers cannot read each other’s messages or tickets, upload files, grant roles or resolve tickets.
-- [ ] Owners can reply only within their workspace. Cross-workspace ticket references fail.
+- [x] Signed-out requests cannot read private records.
+- [x] A North account cannot access South documents, searches, messages or tickets even when given a South ID.
+- [x] North and South searches return only their own policy and citations.
+- [x] North customers cannot read each other’s messages or tickets, upload files, grant roles or resolve tickets.
+- [x] Owners can reply only within their workspace. Cross-workspace ticket references fail.
 - [ ] Logout and account changes clear previous history and citations.
 
 Record account role, operation, expected result, actual result and tested commit. Any leak blocks the multi-business release.
@@ -25,7 +25,7 @@ Tested the local working tree based on `1691da8` with the uncommitted BE-01 chan
 | Three customers | Update own membership role to owner through Supabase REST | Deny the write and keep the customer role | HTTP 403 for all three. FastAPI still reported customer |
 | Temporary owner and customer | Run `supabase/tests/workspace_isolation.sql` directly against PostgreSQL | Create owner membership, restrict reads, deny role changes and block anonymous privileges | All SQL assertions passed and test data rolled back |
 
-The release checklist above remains open for documents, searches, messages, tickets and frontend session changes.
+Day 4 covers the backend checks below. Frontend session changes require browser verification.
 
 ## Day 2 document and search isolation
 
@@ -44,4 +44,39 @@ The first run returned HTTP 502 for uploads and searches because the local servi
 | South customer | Search own store for dispatch timing | South page 2 first | South page 2 ranked first, 5 business days. Both returned passages belonged to South |
 | Both customers | Search the other workspace by ID | Deny access | HTTP 403 in both directions |
 
-The temporary workspaces were removed after testing. The 16 automated Day 2 tests use mocked service calls and embeddings to check application behavior. The live results above came from separate local integration checks. Chat citations, ticket permissions and frontend session changes remain pending.
+The temporary workspaces were removed after testing. The 16 automated Day 2 tests use mocked service calls and embeddings to check application behavior. The live results above came from separate local integration checks. See Day 4 for chat and ticket results.
+
+
+## Day 3 chat and ticket isolation verified on Day 4
+
+| Test | Expected | Actual |
+|---|---|---|
+| Customer asks question | Message saved | Saved and returned in history |
+| Customer retrieves history | Own messages only | Own messages only |
+| Another customer reads history | Private messages hidden | Empty history |
+| Customer creates ticket | Open | Open |
+| Duplicate ticket request | Same ticket returned | Same ticket ID |
+| Customer attempts reply | 403 | 403 |
+| Owner resolves ticket | Resolved | Resolved with reply |
+| Other workspace owner attempts reply | Access denied | 403 across stores, 404 for a foreign ticket ID in own store |
+| Customer reloads tickets | Reply persists | Saved reply and status returned |
+
+## Day 4 backend checks
+
+Tested backend revision 4ee2373 with migrations through 010 and the BE-04 local test. See [setup](setup.md) for reproduction. The API used real local Supabase sessions, PDF indexing and pgvector search. The test disabled generation to check the excerpt fallback.
+
+| Actor and operation | Expected | Observed |
+|---|---|---|
+| Signed-out caller reads documents, chat or tickets | Deny | FastAPI 401 and anonymous REST reads denied |
+| North owner requests South records through FastAPI | Deny | 403 for documents, chat and tickets |
+| Owners request another store's document ID directly | No rows | Empty in both directions |
+| Both customers ask about dispatch | Cite own page 2 | North 3 business days and South 5 business days with correct filenames |
+| Customer asks in the other store | Deny | 403 in both directions |
+| North peer reads private messages or tickets directly | No rows | Empty results |
+| Owner reads customer messages directly | No rows | Empty results |
+| Customer reads raw chunks, changes role or invokes privileged search | Deny | 403 for all three |
+| South customer references a North message | Reject | 404 |
+
+Direct PostgreSQL assertions passed and rolled back. The browser logout and account-switch check remains open for UI review.
+
+Rehearsal from a clean Git export with the BE-04 requirements and test added passed 68 backend and AI tests plus one local integration test. The run reused the existing Python environment, cached weights and running Supabase database. A fresh demo-laptop installation is scheduled for Day 5.
