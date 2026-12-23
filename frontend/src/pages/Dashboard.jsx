@@ -1,5 +1,6 @@
 import Documents from "./Documents";
-import Chat from "./Chat";
+import { CustomerSupport } from "./Tickets";
+import StaffQueue from "./StaffQueue";
 import { useEffect, useState } from "react";
 import { listWorkspaces, createWorkspace } from "../api/client";
 import { signOut } from "../api/auth";
@@ -57,8 +58,15 @@ export default function Dashboard({ session }) {
           <button className="text-button" onClick={() => setSelected(null)}>Back to workspaces</button>
           <h1>{selected.name}</h1>
           <div className="workspace-tools">
-            {selected.role === "owner" && <Documents workspaceId={selected.id} />}
-            <Chat workspaceName={selected.name} />
+            {selected.role === "owner" && (
+              <>
+                <Documents workspaceId={selected.id} />
+                <StaffQueue workspaceId={selected.id} />
+              </>
+            )}
+            {selected.role === "customer" && (
+              <CustomerSupport workspaceId={selected.id} />
+            )}
           </div>
         </section>
       ) : (
