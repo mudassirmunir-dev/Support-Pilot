@@ -2,7 +2,7 @@
 
 Five-day SaaS prototype for AI Engineering. A business owner registers, uploads a policy and manages tickets. Signed-in customers ask questions, inspect citations and track replies in their workspace.
 
-**Mudassir Munir completed [AI-01 through AI-04](ISSUES.md#day-4).** The [AI workflow](docs/ai-flow.md) covers PDF indexing, workspace search, cited answers and evaluation. Chat history and tickets are implemented. Day 5 includes release verification and the [live browser session check](docs/isolation.md).
+**Mudassir Munir completed [AI-01 through AI-05](ISSUES.md#day-5).** The [AI workflow](docs/ai-flow.md) covers PDF indexing, workspace search, cited answers and evaluation. The [backend checks](docs/isolation.md) cover chat persistence and ticket resolution. The [Day 5 verification](docs/evaluation.md#ai-05-release-verification) passed all ten AI cases, 68 Python tests and both simulated browser suites on `0610ed5`. The [live browser session check](docs/isolation.md) remains open.
 
 **[Day 4 performance report](docs/day4-performance.pdf)** · Six verified answers and four safe escalations on the [replacement evaluation set](docs/evaluation.md).
 

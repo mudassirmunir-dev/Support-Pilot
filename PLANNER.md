@@ -1,6 +1,6 @@
 # Five-day SaaS planner
 
-Sync develop each morning. Agree on payloads before coding, integrate by mid-afternoon and reserve the last hour for the daily check. The original question file was empty. Mudassir approved a [replacement set](ai/evaluation/questions.csv) before testing. Use the [local setup](docs/setup.md) early. Cut visual polish before access controls.
+Sync develop each morning. Agree on payloads before coding, integrate by mid-afternoon and reserve the last hour for the daily check. The original question file was empty. Mudassir approved a [replacement set](ai/evaluation/questions.csv) before testing. Use the [local environment](docs/setup.md) early. Cut visual polish before access controls.
 
 ## Day 1
 
@@ -46,7 +46,7 @@ Sync develop each morning. Agree on payloads before coding, integrate by mid-aft
 
 **Release and present**
 
-- [ ] **AI-05 · Mudassir Munir** — Verify the release revision, retest any regressions and coordinate the release pull request. No Day 4 cases failed.
+- [x] **AI-05 · Mudassir Munir** — Verified `0610ed5` against all ten cases. All passed. Merged the [AI release evidence](docs/evaluation.md#ai-05-release-verification) in [PR #24](https://github.com/mudassirmunir-dev/Support-Pilot/pull/24).
 - **BE-05 · Muhammad Huzaifa** — Rebuild on the demo laptop. Check persistence and inspect tracked files for private data.
 - **UI-05 · Syed Zohaib Shah** — Rehearse both journeys with the team, check the seven existing backup screenshots and verify submission links.
 

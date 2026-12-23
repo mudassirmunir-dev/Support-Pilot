@@ -1,4 +1,4 @@
-# Local setup and Day 4 checks
+# Local setup and release checks
 
 Run PowerShell from the repository root. The tested environment used Python 3.14.6, Node 24.21.0, Docker 29.10.1, Supabase CLI 3.8.0, and PostgreSQL 17.12. The backend requirements include the AI packages.
 
@@ -59,3 +59,19 @@ Set GEMINI_API_KEY and GEMINI_MODEL in the root .env. For a GroqCloud Free test 
 ## Verify the Day 4 AI results
 
 From the repository root, run `.\.venv\Scripts\python.exe -m pytest tests/ai/test_evaluation.py -q` to check the saved results against both PDFs without calling a provider. See the [evaluation instructions](evaluation.md) for a new live run. Use a new output path to preserve the initial scores.
+
+## Day 5 verification commands
+
+Run from the repository root with the sample PDFs present. The browser suites need Chrome and simulate authentication and API responses. UI-04 rewrites demo screenshots, so use a disposable checkout for these checks.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests -q
+Push-Location frontend
+npm.cmd ci
+npm.cmd run build
+npm.cmd run test:ui03
+npm.cmd run test:ui04
+Pop-Location
+```
+
+For a fresh live provider run, follow the [evaluation instructions](evaluation.md). Preserve both recorded JSONL files and use a new output path. The explicit Supabase checks above run separately.

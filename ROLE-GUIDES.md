@@ -20,7 +20,7 @@ Lead AI integration. Preserve workspace boundaries before ranking passages and v
 - [x] Day 2 · [AI-02](ISSUES.md#day-2) — Indexed page-level passages with 200-token windows and 30-token overlap. Both stores returned their own evidence in four local searches.
 - [x] Day 3 · [AI-03](ISSUES.md#day-3) — Connected both providers to workspace search, verified cited sentences and tested escalation and quota fallback.
 - [x] Day 4 · [AI-04](ISSUES.md#day-4) — Ran the approved replacement set. All six answers cited the correct page and all four unsupported cases escalated. Median latency was 833 ms. [Performance report](docs/day4-performance.pdf)
-- [ ] Day 5 · [AI-05](ISSUES.md#day-5) — Verify the release revision, retest any regressions and coordinate the release pull request. No Day 4 cases failed.
+- [x] Day 5 · [AI-05](ISSUES.md#day-5) — Verified `0610ed5` against all ten cases. All passed. Merged the [AI release evidence](docs/evaluation.md#ai-05-release-verification) in [PR #24](https://github.com/mudassirmunir-dev/Support-Pilot/pull/24).
 
 The [Day 4 evaluation](docs/evaluation.md) used ten approved replacement questions because the original CSV was empty.
 
@@ -51,5 +51,3 @@ Syed implemented the customer and owner screens in four stages. The running appl
 - [x] Day 3 · [UI-03](ISSUES.md#day-3) — Connect chat history, ticket confirmation, customer tracking and owner queue. Clear old data on logout. [`15ce6ca`](https://github.com/mudassirmunir-dev/Support-Pilot/commit/15ce6ca)
 - [x] Day 4 · [UI-04](ISSUES.md#day-4) — Check mobile layout, errors, account changes and refresh. Capture fictional screenshots and refine the demo script. [`66505af`](https://github.com/mudassirmunir-dev/Support-Pilot/commit/66505af)
 - [ ] Day 5 · [UI-05](ISSUES.md#day-5) — Rehearse both journeys with the team, check the backup screenshots and verify submission links.
-
-Day 1 shared task for Huzaifa and Zohaib — reserve the [evaluation set](docs/evaluation.md).

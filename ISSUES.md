@@ -28,6 +28,9 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 
 ## Day 5
 
-- [ ] **AI-05 · Mudassir Munir** — Verify the release revision, retest any regressions and coordinate the release pull request. No Day 4 cases failed.
+- [x] **AI-05 · Mudassir Munir** — Verified `0610ed5` against all ten cases. All passed. Merged the [AI release evidence](docs/evaluation.md#ai-05-release-verification) in [PR #24](https://github.com/mudassirmunir-dev/Support-Pilot/pull/24).
 - [ ] **BE-05 · Muhammad Huzaifa** — Rebuild on the demo laptop. Check persistence and inspect tracked files for private data.
-- [ ] **UI-05 · Syed Zohaib Shah** — Rehearse both journeys with the team, verify the Day 4 backups and submission links.
+- [ ] **UI-05 · Syed Zohaib Shah** — [Day 5 rehearsal and submission checklist](docs/ui05.md)
+  - [x] Rehearse the owner and customer journeys in Chrome with fictional accounts and simulated API responses.
+  - [x] Verify all 11 backup screenshots in the [offline viewer](docs/SupportPilot-UI05.html) and check nine public GitHub links.
+  - [ ] Rehearse with the team using live services and record the attendees, revision and result.
