@@ -16,11 +16,13 @@ Lead AI integration. Preserve workspace boundaries before ranking passages and v
 
 **Branch** — `feature/ai-mudassir`
 
-- Day 1 · [AI-01](ISSUES.md#day-1) — Create North and South sample policies. Test local embeddings, Gemini free access and GroqCloud free access. Share the vector size with Huzaifa.
-- Day 2 · [AI-02](ISSUES.md#day-2) — Extract PDF pages, chunk and embed them. Check both businesses get only their own passages.
-- Day 3 · [AI-03](ISSUES.md#day-3) — Connect Gemini and Groq adapters. Test both free tiers and simulate quota errors. Handle conflicts, missing evidence and API failures. Lead integration.
-- Day 4 · [AI-04](ISSUES.md#day-4) — Run ten reserved questions. Record timings, modes and failures. Fix retrieval issues and retain initial scores.
-- Day 5 · [AI-05](ISSUES.md#day-5) — Rerun failed examples and coordinate the release PR. Record the tested commit.
+- [x] Day 1 · [AI-01](ISSUES.md#day-1) — Created North and South policies, verified 384-dimensional MiniLM embeddings and tested Gemini and Groq live.
+- [x] Day 2 · [AI-02](ISSUES.md#day-2) — Indexed page-level passages with 200-token windows and 30-token overlap. Both stores returned their own evidence in four local searches.
+- [x] Day 3 · [AI-03](ISSUES.md#day-3) — Connected both providers to workspace search, verified cited sentences and tested escalation and quota fallback.
+- [x] Day 4 · [AI-04](ISSUES.md#day-4) — Ran the approved replacement set. All six answers cited the correct page and all four unsupported cases escalated. Median latency was 833 ms. [Performance report](docs/day4-performance.pdf)
+- [ ] Day 5 · [AI-05](ISSUES.md#day-5) — Verify the release revision, retest any regressions and coordinate the release pull request. No Day 4 cases failed.
+
+The [Day 4 evaluation](docs/evaluation.md) used ten approved replacement questions because the original CSV was empty.
 
 ## Muhammad Huzaifa · Backend and database lead
 
@@ -36,8 +38,6 @@ Own authentication, database permissions and API compatibility. Supply the scope
 - Day 4 · [BE-04](ISSUES.md#day-4) — Run API and database isolation tests. Fix permission failures and record tested setup commands.
 - Day 5 · [BE-05](ISSUES.md#day-5) — Rebuild on the demo laptop. Check persistence and inspect tracked files for private data.
 
-Day 1 shared task for Huzaifa and Zohaib — reserve the [evaluation set](docs/evaluation.md).
-
 ## Syed Zohaib Shah · Frontend and demo lead
 
 Own customer and business screens. Replace mocks with live calls by Day 3.
@@ -51,5 +51,3 @@ Own customer and business screens. Replace mocks with live calls by Day 3.
 - Day 3 · [UI-03](ISSUES.md#day-3) — Connect chat history, ticket confirmation, customer tracking and owner queue. Clear old data on logout.
 - Day 4 · [UI-04](ISSUES.md#day-4) — Check mobile layout, errors, account changes and refresh. Capture fictional screenshots and refine the demo script.
 - Day 5 · [UI-05](ISSUES.md#day-5) — Rehearse both journeys with the team, prepare backup screenshots and verify submission links.
-
-Day 1 shared task for Huzaifa and Zohaib — reserve the [evaluation set](docs/evaluation.md).

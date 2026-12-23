@@ -1,4 +1,4 @@
-# Planned SaaS architecture
+# SupportPilot architecture
 
 React uses local Supabase Auth for signup, login and logout. FastAPI validates each session, checks the requested workspace membership and uses the caller’s token for database operations. Never accept a role or user ID from the browser as proof of access.
 
@@ -31,3 +31,9 @@ Pass at most three relevant passages and the question to the selected API. Treat
 ## API budget and privacy
 
 Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Use [GroqCloud Free](https://console.groq.com/docs/rate-limits) as the second provider. Check model quotas before testing. Select one provider per request. Never switch automatically to a paid service. On quota exhaustion or timeout show a cited excerpt or offer a ticket. Use fictional data only.
+
+## AI decisions through Day 4
+
+The [chat route](backend/app/routes/chat.py) checks customer access, calls [answer_question](backend/app/ai_service.py) and saves the result through `save_chat`. MiniLM embeds 200-token page windows with 30 tokens of overlap. The search adapter returns at most three candidates. The [pipeline](ai/pipeline.py) keeps scores of at least 0.40 and checks for conflicting return or shipping deadlines.
+
+One provider selects an exact sentence. The server verifies the sentence and attaches the original file and page. On an outage, a clear timing question can receive a labelled deadline excerpt. Otherwise the service offers escalation. The [Day 4 results](docs/evaluation.md) cover local retrieval and live generation.

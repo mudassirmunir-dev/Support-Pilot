@@ -18,3 +18,7 @@ Defer public onboarding of customers, invitations, payments, public hosting, OCR
 ## API budget and privacy
 
 Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Use [GroqCloud Free](https://console.groq.com/docs/rate-limits) as the second provider. Check model quotas before testing. Select one provider per request. Never switch automatically to a paid service. On quota exhaustion or timeout show a cited excerpt or offer a ticket. Use fictional data only.
+
+## Day 4 evidence
+
+Mudassir completed the AI tasks through [AI-04](ISSUES.md#day-4). The [evaluation](docs/evaluation.md) measured ten fictional cases using local retrieval. Seven required live generation requests and three were resolved locally. See the separate [access checks](docs/isolation.md) for database and session coverage.
