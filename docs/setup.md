@@ -19,6 +19,8 @@ Use the local API URL and publishable key for SUPABASE_URL and SUPABASE_PUBLISHA
 
 ## Repeatable checks
 
+Run all three commands below for BE-04. The first command runs the regular Python suite. The second runs a separate test against the local database. The third verifies database permissions directly. On revision `dbbd738`, the expected results were 68 passes, one integration pass and a final SQL `ROLLBACK` with no errors.
+
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/backend tests/ai -q
 .\.venv\Scripts\python.exe -m pytest tests/backend/local_isolation.py -v

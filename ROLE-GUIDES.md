@@ -28,14 +28,14 @@ The [Day 4 evaluation](docs/evaluation.md) used ten approved replacement questio
 
 Own authentication, database permissions and API compatibility. Supply the scoped search adapter to Mudassir.
 
-**Owns** — backend/, supabase/, tests/backend/, supabase/, .env.example, docs/setup.md
+**Owns** — backend/, supabase/, tests/backend/, .env.example, docs/setup.md
 
 **Branch** — `feature/backend-huzaifa`
 
-- Day 1 · [BE-01](ISSUES.md#day-1) — Start local Supabase and FastAPI. Validate sessions, create owner workspaces and seed two businesses with customer memberships.
-- Day 2 · [BE-02](ISSUES.md#day-2) — Implement owner uploads, chunk storage, row policies and scoped vector search. Connect ingestion and reject unreadable files.
-- Day 3 · [BE-03](ISSUES.md#day-3) — Connect chat, private history, ticket creation and owner replies. Persist status and verify ownership per request.
-- Day 4 · [BE-04](ISSUES.md#day-4) — Run API and database isolation tests. Fix permission failures and record tested setup commands.
+- Day 1 · [BE-01](ISSUES.md#day-1) · Complete — Verified Supabase sessions, created workspaces with owner memberships and tested five fictional accounts across two stores. [Migration 005](supabase/migrations/005_workspace_memberships.sql)
+- Day 2 · [BE-02](ISSUES.md#day-2) · Complete — Restricted PDF uploads to owners and connected page-level indexing to workspace-filtered pgvector search. [Migration 009](supabase/migrations/009_index_and_search_contract.sql)
+- Day 3 · [BE-03](ISSUES.md#day-3) · Complete — Saved private conversations and citations. Customers can open one ticket per message and owners can reply within their workspace. [Migration 010](supabase/migrations/010_chat_and_tickets.sql)
+- Day 4 · [BE-04](ISSUES.md#day-4) · Complete — Verified API and database permissions, recorded the results and documented the tested setup. [Local integration test](tests/backend/local_isolation.py)
 - Day 5 · [BE-05](ISSUES.md#day-5) — Rebuild on the demo laptop. Check persistence and inspect tracked files for private data.
 
 ## Syed Zohaib Shah · Frontend and demo lead

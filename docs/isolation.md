@@ -30,7 +30,7 @@ Day 4 covers the backend checks below. See [browser session checks](#browser-ses
 
 ## Day 2 document and search isolation
 
-Tested the BE-02 working tree based on `9792464` with migrations 006–008. The live run used FastAPI TestClient, local Supabase Auth and PostgreSQL, two temporary workspaces, and the cached all-MiniLM-L6-v2 model. Each workspace had its own owner and customer.
+The initial BE-02 checks used migrations 006–008. The final integration in `ad06312` used migration 009 for document IDs and similarity scores. The live run used FastAPI TestClient, local Supabase Auth and PostgreSQL, two temporary workspaces, and the cached all-MiniLM-L6-v2 model. Each workspace had its own owner and customer.
 
 The first run returned HTTP 502 for uploads and searches because the local service-role key contained a line break. After correcting the saved local configuration, one run stopped on an unexpected document list response. A fresh run with the cached model loaded before uploads passed all checks below. The backend and AI suites passed all 40 tests.
 
@@ -63,6 +63,8 @@ The temporary workspaces were removed after testing. The 16 automated Day 2 test
 | Customer reloads tickets | Reply persists | Saved reply and status returned |
 
 ## Day 4 backend checks
+
+Muhammad Huzaifa recorded the BE-04 checks in `e37622a`. A repeat run on the integrated code at `dbbd738` passed 68 backend and AI tests, the [local Supabase integration test](../tests/backend/local_isolation.py) and the [PostgreSQL assertions](../supabase/tests/workspace_isolation.sql). The integration test used the cached model and disabled generation. It removed its temporary accounts and workspaces after testing.
 
 Tested backend revision 4ee2373 with migrations through 010 and the BE-04 local test. See [setup](setup.md) for reproduction. The API used real local Supabase sessions, PDF indexing and pgvector search. The test disabled generation to check the excerpt fallback.
 

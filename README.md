@@ -19,6 +19,12 @@ Five-day SaaS prototype for AI Engineering. A business owner registers, uploads 
 3. Review [scope](SCOPE.md), [interfaces](ARCHITECTURE.md) and [access checks](docs/isolation.md).
 4. Review [evaluation results](docs/evaluation.md) and rehearse the [demo](docs/demo.md).
 
+## Backend through Day 4
+
+Muhammad Huzaifa completed BE-01 through BE-04. Owners can index a policy PDF and resolve tickets. Customers can ask questions, revisit their own cited answers and see replies. Each request checks the caller's workspace membership.
+
+The [setup guide](docs/setup.md#repeatable-checks) explains how to rerun the 68 backend and AI tests, the separate local integration test and the SQL checks. The [isolation record](docs/isolation.md#day-4-backend-checks) lists expected and observed results.
+
 ## Frontend through Day 4
 
 Syed Zohaib Shah delivered UI-01 through UI-04. [PR #22](https://github.com/mudassirmunir-dev/Support-Pilot/pull/22) merged the latest screens and demo materials at `596403f`.

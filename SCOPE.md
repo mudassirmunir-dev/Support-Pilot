@@ -9,6 +9,10 @@ Build a local multi-business prototype on existing equipment with no paid APIs o
 - If evidence is missing, offer a ticket. Allow manual escalation on any reply. The owner can respond and resolve it. The customer sees the saved reply after refresh.
 - Demonstrate two isolated businesses. Run the [access checks](docs/isolation.md) before claiming isolation.
 
+## Day 4 backend coverage
+
+The [backend checks](docs/isolation.md#day-4-backend-checks) verified that each customer received the correct store's shipping excerpt, a second customer could see neither the first customer's messages nor tickets, and only the correct owner could resolve the ticket. The local test uses real authentication, retrieval and storage with generation disabled.
+
 ## Day 4 frontend coverage
 
 Owners can upload a text PDF up to 5 MB, check its status and resolve tickets. Customers can reopen a workspace after reload to retrieve private history, expand citations and check replies. Signing out clears the active workspace and unsent drafts.

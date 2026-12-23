@@ -12,6 +12,10 @@ Mudassir completed AI-01 through AI-05. The [task list](ISSUES.md) tracks indivi
 | AI-04 · Complete | [All ten cases passed](docs/day4-performance.pdf). No retrieval changes were needed. |
 | AI-05 · Complete | [Release verification](docs/evaluation.md#ai-05-release-verification) preserved six correct citations and four safe escalations on `0610ed5`. |
 
+## Backend progress
+
+Muhammad Huzaifa completed BE-01 through BE-04. The [integration test](tests/backend/local_isolation.py) creates two temporary stores and five accounts. It checks owner uploads, store-specific page 2 shipping citations, private chat history and the full ticket lifecycle. The [SQL test](supabase/tests/workspace_isolation.sql) checks workspace membership and role permissions directly in PostgreSQL.
+
 ## Frontend progress
 
 UI-01 through UI-04 are merged. See the [frontend checklist](ISSUES.md) and [verification results](docs/evaluation.md#frontend-verification-through-ui-04).

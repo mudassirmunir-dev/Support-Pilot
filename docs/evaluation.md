@@ -119,6 +119,10 @@ The [Day 5 record](day5-release.jsonl) contains the full timings and sources. Ge
 
 The Python suite passed 68 tests. A separate Git export of the frontend, sample PDFs and screenshot assets passed the production build and both browser suites. The browser tests simulated authentication and API responses. Local retrieval used real MiniLM embeddings and live generation. Docker Desktop was unavailable and the local Supabase credentials were unset, so live database and browser isolation were not reverified. See [setup](setup.md) and [remaining team tasks](../ISSUES.md#day-5) before submission.
 
+## Backend verification through BE-04
+
+Muhammad Huzaifa reran the backend checks on `dbbd738`. The 68 Python tests and the separate local integration test passed. PostgreSQL also passed the direct permission checks. With generation disabled, the same shipping question returned North's three-business-day excerpt and South's five-business-day excerpt, each from its own page 2. The [isolation record](isolation.md#day-4-backend-checks) covers access decisions, chat persistence and ticket replies. These results are independent of the ten live AI cases.
+
 ## Frontend verification through UI-04
 
 A clean export of `596403f` passed the Vite production build and the checks below. The browser suites use simulated services. Their results are separate from the ten AI cases above.

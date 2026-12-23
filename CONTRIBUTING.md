@@ -14,6 +14,8 @@ git fetch origin
 git merge origin/develop
 ```
 
+For a backend change, follow the [PowerShell checks](docs/setup.md#repeatable-checks). Run the local Supabase test explicitly because its filename falls outside normal pytest discovery. Record the tested revision and any failed checks in [isolation.md](docs/isolation.md). Stage migration files individually to exclude local Studio snippets.
+
 Start with the first unfinished ID in [Issues](ISSUES.md). Stage only the files you changed. Keep the [Day 4 baseline](docs/day4-initial.jsonl) and [Day 5 run](docs/day5-release.jsonl) unchanged. Record future runs under new filenames and identify the tested commit. Example after verification:
 
 ```sh

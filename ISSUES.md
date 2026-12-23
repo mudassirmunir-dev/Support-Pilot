@@ -5,25 +5,25 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 ## Day 1
 
 - [x] **AI-01 · Mudassir Munir** — Created North and South policies, verified 384-dimensional MiniLM embeddings and tested Gemini and Groq live.
-- [x] **BE-01 · Muhammad Huzaifa** — Start local Supabase and FastAPI. Validate sessions, create owner workspaces and seed two businesses with customer memberships.
+- [x] **BE-01 · Muhammad Huzaifa** — Verified Supabase sessions, created workspaces with owner memberships and tested five fictional accounts across two stores. [Commit a852849](https://github.com/mudassirmunir-dev/Support-Pilot/commit/a852849966dbd7e6d8e3278e583387029ca0cd8e)
 - [x] **UI-01 · Syed Zohaib Shah** — Build React landing, signup, login and dashboard screens. Connect real authentication and workspace creation.
 
 ## Day 2
 
 - [x] **AI-02 · Mudassir Munir** — Indexed page-level passages with 200-token windows and 30-token overlap. Both stores returned their own evidence in four local searches.
-- [x] **BE-02 · Muhammad Huzaifa** — Implement owner uploads, chunk storage, row policies and scoped vector search. Connect ingestion and reject unreadable files.
+- [x] **BE-02 · Muhammad Huzaifa** — Restricted PDF uploads to owners and connected page-level indexing to workspace-filtered pgvector search. [Commit ad06312](https://github.com/mudassirmunir-dev/Support-Pilot/commit/ad063123b95d5281d08d17c957b1a7aef9dfda33)
 - [x] **UI-02 · Syed Zohaib Shah** — Connect dashboard, upload and document list. Show upload errors. Render mock chat replies with citations. UI-03 replaced the demo replies with workspace API calls.
 
 ## Day 3
 
 - [x] **AI-03 · Mudassir Munir** — Connected both providers to workspace search, verified cited sentences and tested escalation and quota fallback.
-- [x] **BE-03 · Muhammad Huzaifa** — Connect chat, private history, ticket creation and owner replies. Persist status and verify ownership per request.
+- [x] **BE-03 · Muhammad Huzaifa** — Saved private conversations and citations. Customers can open one ticket per message and owners can reply within their workspace. [Commit 4ee2373](https://github.com/mudassirmunir-dev/Support-Pilot/commit/4ee237307d6753a89af0a53ab654a9cf4252d8e2)
 - [x] **UI-03 · Syed Zohaib Shah** — Connect chat history, ticket confirmation, customer tracking and owner queue. Clear old data on logout. Merged in [PR #22](https://github.com/mudassirmunir-dev/Support-Pilot/pull/22). See the [browser checks](docs/isolation.md#browser-session-checks).
 
 ## Day 4
 
 - [x] **AI-04 · Mudassir Munir** — Ran the approved replacement set. All six answers cited the correct page and all four unsupported cases escalated. Median latency was 833 ms. [Performance report](docs/day4-performance.pdf)
-- [x] **BE-04 · Muhammad Huzaifa** — Run API and database isolation tests. Fix permission failures and record tested setup commands.
+- [x] **BE-04 · Muhammad Huzaifa** — Verified API and database permissions, recorded the results and documented the tested setup. [Commit e37622a](https://github.com/mudassirmunir-dev/Support-Pilot/commit/e37622a4c6c77c4576112798dffddc3e2d737994)
 - [x] **UI-04 · Syed Zohaib Shah** — Check mobile layout, errors, account changes and refresh. Capture fictional screenshots and refine the demo script. Chrome checks passed at four widths with simulated authentication and API responses. See the [demo script](docs/demo.md) and [seven screenshots](docs/screenshots/ui04/). Merged at `596403f`. The live browser rehearsal remains open.
 
 ## Day 5

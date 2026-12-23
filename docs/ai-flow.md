@@ -53,10 +53,12 @@ service test used simulated membership and database responses. The [backend isol
 
 ## Integration and limits
 
-Call `backend.app.ai_service.answer_question(session, workspace_id, question)`
-from the authenticated chat handler. It returns `mode`, `text` and `sources`.
-The backend owns saving the message and assigning its ID. An escalation offers
-a ticket and leaves creation to the customer.
+The [chat route](../backend/app/routes/chat.py) verifies the customer before calling
+`answer_question`. The [search adapter](../backend/app/workspace_access.py) binds
+each lookup to the session and converts the database rows into ranked matches.
+The backend saves the question, response mode, text and sources in one message.
+When the customer opens a ticket, the database checks ownership of that message
+and copies its question. The owner sees the submitted question and reply.
 
 The provider selects a sentence verbatim. The server supplies file and page
 from retrieval metadata. Exact matching prevents invented quotes but cannot

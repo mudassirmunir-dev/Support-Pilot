@@ -12,6 +12,14 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 
 [Supabase](https://supabase.com) is an open source Postgres development platform.
 
+## Backend migrations through Day 4
+
+- [005](migrations/005_workspace_memberships.sql) creates the workspace and its owner membership together.
+- [006](migrations/006_documents_and_chunks.sql) links chunks to documents in the same workspace. Apply 007 and 008 before 009, which updates both database functions.
+- [010](migrations/010_chat_and_tickets.sql) saves private history, checks message ownership on ticket creation and restricts resolution to workspace owners.
+
+Run the [SQL assertions](tests/workspace_isolation.sql) and the [API integration check](../tests/backend/local_isolation.py) using the [PowerShell commands](../docs/setup.md#repeatable-checks). The SQL test rolls back its fixtures. The API test removes its own accounts and workspaces.
+
 ## Workspace search
 
 The AI encoder produces 384-dimensional vectors. [Migration 009](migrations/009_index_and_search_contract.sql) checks membership and restricts search to indexed documents in the requested workspace before ranking. The [database isolation checks](../docs/isolation.md) and [Day 4 AI evaluation](../docs/evaluation.md) exercise different paths. The AI evaluation used local search.

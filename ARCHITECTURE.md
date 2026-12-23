@@ -1,6 +1,8 @@
 # SupportPilot architecture
 
-React uses local Supabase Auth for signup, login and logout. FastAPI validates each session, checks the requested workspace membership and uses the caller’s token for database operations. Never accept a role or user ID from the browser as proof of access.
+React uses local Supabase Auth for signup, login and logout. FastAPI verifies the session through Supabase Auth. Workspace routes check the authenticated user's membership. The [Supabase client](backend/app/supabase_client.py) sends the caller's token for listing records, creating workspaces and opening or resolving tickets.
+
+Indexing, vector search and chat persistence use backend-only functions with a service-role credential. FastAPI supplies the user ID from the verified session. Each function checks that user's role or membership for the requested workspace before reading or writing data.
 
 ## Browser state and roles
 
@@ -24,7 +26,7 @@ POST /workspaces creates a workspace. GET /workspaces lists memberships. Prefix 
 | GET /documents | Owner sees file names and status. |
 | POST /chat | Accept question. Return message_id, mode, text and sources. Each source contains file, page and excerpt. |
 | GET /chat | Return caller history in this workspace. |
-| POST /tickets | Accept an owned message_id and create one Open ticket. |
+| POST /tickets | Accept an owned message_id. A repeat request returns the existing ticket with its current status. |
 | GET /tickets | Return id, message_id, question, status, reply and created_at. The UI matches message_id to mark existing tickets. |
 | PATCH /tickets/{id} | Owner sends only `{"reply":"…"}`. The server sets the status to Resolved. |
 
