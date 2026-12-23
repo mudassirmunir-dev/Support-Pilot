@@ -12,7 +12,7 @@ async function request(path, options = {}) {
       ...options,
       headers: {
         Authorization: `Bearer ${session.access_token}`,
-        "Content-Type": "application/json",
+        ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
         ...options.headers,
       },
     });
@@ -21,7 +21,12 @@ async function request(path, options = {}) {
   }
 
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(payload.detail || payload.message || "The request could not be completed.");
+  if (!response.ok) {
+    const detail = Array.isArray(payload.detail)
+      ? payload.detail.map((item) => item.msg).join(" ")
+      : payload.detail;
+    throw new Error(detail || payload.message || "The request could not be completed.");
+  }
   return payload;
 }
 
@@ -31,4 +36,18 @@ export function createWorkspace(name) {
 
 export function listWorkspaces() {
   return request("/workspaces");
+}
+
+function documentsPath(id) {
+  return `/workspaces/${encodeURIComponent(id)}/documents`;
+}
+
+export function listDocuments(id) {
+  return request(documentsPath(id));
+}
+
+export function uploadDocument(id, file) {
+  const body = new FormData();
+  body.append("file", file);
+  return request(documentsPath(id), { method: "POST", body });
 }

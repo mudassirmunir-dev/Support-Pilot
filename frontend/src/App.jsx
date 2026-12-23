@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { onSessionChange, readSession } from "./api/auth";
-import SessionGate from "./components/SessionGate";
 import Dashboard from "./pages/Dashboard";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
@@ -30,7 +29,7 @@ export default function App() {
   }
 
   if (session) {
-    return <Dashboard session={session} onNavigate={setPage} />;
+    return <Dashboard key={session.user.id} session={session} />;
   }
 
   if (page === "login") return <Login onNavigate={setPage} />;
