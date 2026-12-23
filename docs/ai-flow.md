@@ -88,3 +88,5 @@ The [report](day4-performance.pdf) records 833 ms median latency across all ten 
 ## Day 5 · Release verification
 
 The [repeat run](day5-release.jsonl) followed the same decision paths as Day 4. Six answers retained their exact citations, three cases escalated locally and Gemini escalated one. See the [timing comparison](evaluation.md#ai-05-release-verification).
+
+The [Day 5 backend verification](isolation.md#day-5-backend-verification) exercised the database search path with generation disabled. Chrome showed the return deadlines as cited excerpts and offered a ticket for the gift question. These checks are separate from the ten scored AI cases.

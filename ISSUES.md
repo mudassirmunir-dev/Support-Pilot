@@ -24,12 +24,12 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 
 - [x] **AI-04 · Mudassir Munir** — Ran the approved replacement set. All six answers cited the correct page and all four unsupported cases escalated. Median latency was 833 ms. [Performance report](docs/day4-performance.pdf)
 - [x] **BE-04 · Muhammad Huzaifa** — Verified API and database permissions, recorded the results and documented the tested setup. [Commit e37622a](https://github.com/mudassirmunir-dev/Support-Pilot/commit/e37622a4c6c77c4576112798dffddc3e2d737994)
-- [x] **UI-04 · Syed Zohaib Shah** — Check mobile layout, errors, account changes and refresh. Capture fictional screenshots and refine the demo script. Chrome checks passed at four widths with simulated authentication and API responses. See the [demo script](docs/demo.md) and [seven screenshots](docs/screenshots/ui04/). Merged at `596403f`. The live browser rehearsal remains open.
+- [x] **UI-04 · Syed Zohaib Shah** — Check mobile layout, errors, account changes and refresh. Capture fictional screenshots and refine the demo script. Chrome checks passed at four widths with simulated authentication and API responses. See the [demo script](docs/demo.md) and [seven screenshots](docs/screenshots/ui04/). Merged at `596403f`. BE-05 covers local browser integration. The group rehearsal is tracked under UI-05.
 
 ## Day 5
 
 - [x] **AI-05 · Mudassir Munir** — Verified `0610ed5` against all ten cases. All passed. Merged the [AI release evidence](docs/evaluation.md#ai-05-release-verification) in [PR #24](https://github.com/mudassirmunir-dev/Support-Pilot/pull/24).
-- [ ] **BE-05 · Muhammad Huzaifa** — Rebuild on the demo laptop. Check persistence and inspect tracked files for private data.
+- [x] **BE-05 · Muhammad Huzaifa** — Rebuilt from `c423d64`, verified saved records after restarting FastAPI and checked tracked files for private data. See the [Day 5 backend verification](docs/isolation.md#day-5-backend-verification).
 - [ ] **UI-05 · Syed Zohaib Shah** — [Day 5 rehearsal and submission checklist](docs/ui05.md)
   - [x] Rehearse the owner and customer journeys in Chrome with fictional accounts and simulated API responses.
   - [x] Verify all 11 backup screenshots in the [offline viewer](docs/SupportPilot-UI05.html) and check nine public GitHub links.

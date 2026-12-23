@@ -34,3 +34,7 @@ Before publishing a frontend change, follow [the frontend checks](docs/setup.md#
 Open a pull request into **develop**. Include the task ID, what changed, how to reproduce the result and any limitations. Ask a teammate to review. Use a merge commit and keep the personal branch for later tasks. Fetch and merge origin/develop before each new task.
 
 Reserve **main** for reviewed releases from develop. Never force-push a shared branch. Keep credentials, real customer data, uploads and model files out of commits.
+
+## Before pushing demo evidence
+
+Review `git status --short`, `git diff --cached` and `git ls-files`. Check reports, PDFs and screenshots for private data as well as source files. Keep local credentials, SQL editor snippets and runtime fixtures out of the commit. Record which services were live and what was restarted, as in the [Day 5 backend verification](docs/isolation.md#day-5-backend-verification).

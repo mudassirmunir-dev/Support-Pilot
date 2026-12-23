@@ -36,7 +36,7 @@ Own authentication, database permissions and API compatibility. Supply the scope
 - Day 2 · [BE-02](ISSUES.md#day-2) · Complete — Restricted PDF uploads to owners and connected page-level indexing to workspace-filtered pgvector search. [Migration 009](supabase/migrations/009_index_and_search_contract.sql)
 - Day 3 · [BE-03](ISSUES.md#day-3) · Complete — Saved private conversations and citations. Customers can open one ticket per message and owners can reply within their workspace. [Migration 010](supabase/migrations/010_chat_and_tickets.sql)
 - Day 4 · [BE-04](ISSUES.md#day-4) · Complete — Verified API and database permissions, recorded the results and documented the tested setup. [Local integration test](tests/backend/local_isolation.py)
-- Day 5 · [BE-05](ISSUES.md#day-5) — Rebuild on the demo laptop. Check persistence and inspect tracked files for private data.
+- Day 5 · [BE-05](ISSUES.md#day-5) · Complete — Rebuilt from `c423d64`, verified saved records after restarting FastAPI and checked tracked files for private data. See the [Day 5 backend verification](docs/isolation.md#day-5-backend-verification).
 
 ## Syed Zohaib Shah · Frontend and demo lead
 

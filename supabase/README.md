@@ -27,3 +27,5 @@ The AI encoder produces 384-dimensional vectors. [Migration 009](migrations/009_
 ## Release verification
 
 The [Day 5 AI run](../docs/evaluation.md#ai-05-release-verification) used an in-memory index. For database verification use the [local setup commands](../docs/setup.md) and [isolation checklist](../docs/isolation.md).
+
+The [BE-05 restart check](../docs/isolation.md#day-5-backend-verification) kept the local database running through a FastAPI restart. Leave the database intact between writing and reading the ticket. Keep local SQL editor snippets out of the release commit.

@@ -17,7 +17,7 @@ The [backend checks](docs/isolation.md#day-4-backend-checks) verified that each 
 
 Owners can upload a text PDF up to 5 MB, check its status and resolve tickets. Customers can reopen a workspace after reload to retrieve private history, expand citations and check replies. Signing out clears the active workspace and unsent drafts.
 
-The [browser checks](docs/isolation.md#browser-session-checks) exercise both roles with simulated services. The [demo script](docs/demo.md) includes the remaining live walkthrough and labeled backup images.
+The [browser checks](docs/isolation.md#browser-session-checks) exercise both roles with simulated services. The [demo script](docs/demo.md) includes the team walkthrough and labeled backup images.
 
 ## Delivery limits
 
@@ -35,4 +35,4 @@ Mudassir completed the AI tasks through [AI-04](ISSUES.md#day-4). The [evaluatio
 
 ## Day 5 release boundary
 
-[AI-05](docs/evaluation.md#ai-05-release-verification) verified the existing pipeline without changing the feature set. The demo-laptop rebuild, live session checks and final team rehearsal remain separate [release tasks](ISSUES.md#day-5).
+[AI-05](docs/evaluation.md#ai-05-release-verification) verified the existing pipeline without changing the feature set. The [Day 5 backend verification](docs/isolation.md#day-5-backend-verification) used pre-created fictional accounts and local services. Registration, workspace creation and a timed presentation still belong in the [team rehearsal](docs/ui05.md).

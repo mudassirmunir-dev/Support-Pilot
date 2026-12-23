@@ -69,4 +69,4 @@ Follow the [frontend checks](setup.md#frontend) to rebuild and regenerate the se
 
 ## Day 5 presenter note
 
-The same ten cases passed again with a median of 1,124 ms. Allow time for the first answer. The slowest request took 8.44 seconds. Describe the Chrome rehearsal as simulated and the seven provider calls as live.
+The same ten cases passed again with a median of 1,124 ms. Allow time for the first answer. The slowest request took 8.44 seconds. Distinguish the simulated UI rehearsal from the seven live evaluation calls and the [Day 5 backend verification](isolation.md#day-5-backend-verification). In the backend run, Chrome used local accounts with generation disabled. After resolving the ticket, sign back in as the original customer and show the saved reply. Switch to the second North customer and check that their conversation and ticket list are empty.

@@ -133,4 +133,4 @@ A clean export of `596403f` passed the Vite production build and the checks belo
 | [UI-03](../frontend/tests/ui03.mjs) | History, ticket cancellation and confirmation, retry, resolution, reload and account switching passed |
 | [UI-04](../frontend/tests/ui04.mjs) | Nine screens fit at 320, 390, 768 and 1280 CSS pixels without horizontal overflow. Error recovery and session checks passed |
 
-[Repeat the checks](setup.md#frontend) or inspect the [fictional examples](screenshots/ui04/). The layout assertions measure page width in Chrome emulation. Physical-device coverage and live browser integration remain unverified.
+[Repeat the checks](setup.md#frontend) or inspect the [fictional examples](screenshots/ui04/). The layout assertions measure page width in Chrome emulation. Physical-device coverage remains unverified. The later [Day 5 backend verification](isolation.md#day-5-backend-verification) used Chrome with local FastAPI and Supabase. Generation was disabled, so those excerpts do not change the AI scores above.

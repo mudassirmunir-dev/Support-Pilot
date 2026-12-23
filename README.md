@@ -2,7 +2,7 @@
 
 Five-day SaaS prototype for AI Engineering. A business owner registers, uploads a policy and manages tickets. Signed-in customers ask questions, inspect citations and track replies in their workspace.
 
-**Mudassir Munir completed [AI-01 through AI-05](ISSUES.md#day-5).** The [AI workflow](docs/ai-flow.md) covers PDF indexing, workspace search, cited answers and evaluation. The [backend checks](docs/isolation.md) cover chat persistence and ticket resolution. The [Day 5 verification](docs/evaluation.md#ai-05-release-verification) passed all ten AI cases, 68 Python tests and both simulated browser suites on `0610ed5`. The [live browser session check](docs/isolation.md) remains open.
+**Mudassir Munir completed [AI-01 through AI-05](ISSUES.md#day-5).** The [AI workflow](docs/ai-flow.md) covers PDF indexing, workspace search, cited answers and evaluation. The [backend checks](docs/isolation.md) cover chat persistence and ticket resolution. The [Day 5 verification](docs/evaluation.md#ai-05-release-verification) passed all ten AI cases, 68 Python tests and both simulated browser suites on `0610ed5`.
 
 **[Day 4 performance report](docs/day4-performance.pdf)** · Six verified answers and four safe escalations on the [replacement evaluation set](docs/evaluation.md).
 
@@ -19,11 +19,11 @@ Five-day SaaS prototype for AI Engineering. A business owner registers, uploads 
 3. Review [scope](SCOPE.md), [interfaces](ARCHITECTURE.md) and [access checks](docs/isolation.md).
 4. Review [evaluation results](docs/evaluation.md) and rehearse the [demo](docs/demo.md).
 
-## Backend through Day 4
+## Backend through Day 5
 
-Muhammad Huzaifa completed BE-01 through BE-04. Owners can index a policy PDF and resolve tickets. Customers can ask questions, revisit their own cited answers and see replies. Each request checks the caller's workspace membership.
+Muhammad Huzaifa completed BE-01 through BE-05. Owners can index a policy PDF and resolve tickets. Customers can ask questions, revisit their own cited answers and see replies. Each request checks the caller's workspace membership.
 
-The [setup guide](docs/setup.md#repeatable-checks) explains how to rerun the 68 backend and AI tests, the separate local integration test and the SQL checks. The [isolation record](docs/isolation.md#day-4-backend-checks) lists expected and observed results.
+The [setup guide](docs/setup.md#repeatable-checks) explains how to rerun the 68 backend and AI tests, the separate local integration test and the SQL checks. The [isolation record](docs/isolation.md#day-4-backend-checks) lists expected and observed results. The [Day 5 backend verification](docs/isolation.md#day-5-backend-verification) covers a clean rebuild, Chrome with local Supabase, saved replies after a FastAPI restart and the tracked-file review.
 
 ## Frontend through Day 4
 

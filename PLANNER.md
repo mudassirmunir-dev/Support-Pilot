@@ -47,7 +47,7 @@ Sync develop each morning. Agree on payloads before coding, integrate by mid-aft
 **Release and present**
 
 - [x] **AI-05 · Mudassir Munir** — Verified `0610ed5` against all ten cases. All passed. Merged the [AI release evidence](docs/evaluation.md#ai-05-release-verification) in [PR #24](https://github.com/mudassirmunir-dev/Support-Pilot/pull/24).
-- **BE-05 · Muhammad Huzaifa** — Rebuild on the demo laptop. Check persistence and inspect tracked files for private data.
+- [x] **BE-05 · Muhammad Huzaifa** — Rebuilt from `c423d64`, verified saved records after restarting FastAPI and checked tracked files for private data. See the [Day 5 backend verification](docs/isolation.md#day-5-backend-verification).
 - **UI-05 · Syed Zohaib Shah** — Rehearse both journeys with the team, check the seven existing backup screenshots and verify submission links.
 
 **Check** — Submit the tested revision, setup guide, evaluation and demo. Disclose incomplete features.

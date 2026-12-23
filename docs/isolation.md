@@ -8,7 +8,7 @@ Use fictional North and South owners plus two North customers and one South cust
 - [x] North customers cannot read each other’s messages or tickets, upload files, grant roles or resolve tickets.
 - [x] Owners can reply only within their workspace. Cross-workspace ticket references fail.
 - [x] Browser tests clear previous history and citations on logout and account changes using simulated sessions.
-- [ ] Repeat the browser walkthrough with live Supabase accounts and FastAPI.
+- [x] Repeat the browser walkthrough with live Supabase accounts and FastAPI.
 
 Record account role, operation, expected result, actual result and tested commit. Any leak blocks the multi-business release.
 
@@ -82,7 +82,7 @@ Tested backend revision 4ee2373 with migrations through 010 and the BE-04 local 
 
 Direct PostgreSQL assertions passed and rolled back. The browser checks below exercise the visible session state separately.
 
-Rehearsal from a clean Git export with the BE-04 requirements and test added passed 68 backend and AI tests plus one local integration test. The run reused the existing Python environment, cached weights and running Supabase database. A fresh demo-laptop installation is scheduled for Day 5.
+Rehearsal from a clean Git export with the BE-04 requirements and test added passed 68 backend and AI tests plus one local integration test. The run reused the existing Python environment, cached weights and running Supabase database. The Day 5 rebuild is recorded below.
 
 ## Browser session checks
 
@@ -99,4 +99,23 @@ For the live check, repeat these transitions with separate accounts. Stop the de
 
 ## Day 5 coverage
 
-Both simulated Chrome suites passed on `0610ed5`, including account changes and reloads. Docker Desktop was offline and the local database keys were unset. Keep live logout and account switching open until tested with real local sessions. The [ten AI cases](evaluation.md#ai-05-release-verification) used local search.
+Both simulated Chrome suites passed on `0610ed5`, including account changes and reloads. Docker Desktop was offline and the local database keys were unset. The later BE-05 run below used live local sessions. The [ten AI cases](evaluation.md#ai-05-release-verification) used local search.
+
+## Day 5 backend verification
+
+Muhammad Huzaifa · BE-05 · 23 December 2026 · `feature/backend-huzaifa` at `c423d64`
+
+The local Windows machine served as the demo machine. A fresh clone used a new Python environment and `npm ci`. The run reused cached MiniLM weights and the local Supabase database through migration 010. PostgreSQL stayed online throughout.
+
+| Check | Result |
+|---|---|
+| Python and database | `pip check` found no broken dependencies. All 68 regular tests and the separate Supabase integration test passed. SQL assertions completed with `ROLLBACK`. |
+| Frontend | Production build, four upload tests and both simulated Chrome suites passed. |
+| Owner uploads | Each owner uploaded the matching sample PDF and saw indexed status. |
+| Customer citations | The same return question showed 14 days for North and 30 for South, both on page 1. North retained its citation after reload. |
+| Ticket handoff | A North customer confirmed a gift ticket. The owner replied and resolved it. The South customer saw no North ticket. |
+| FastAPI restart | In a fresh Chrome session, the original customer saw the saved reply, resolved status and citation. The owner saw the document and resolved ticket. A second North customer saw an empty conversation, no citations and no tickets. |
+
+The browser run used five temporary accounts, two workspaces, local authentication, FastAPI and pgvector. It removed the fixtures on exit. Generation was disabled to test excerpt fallback. The [AI evaluation](evaluation.md) and [timed team rehearsal](ui05.md) are separate.
+
+The tracked-file scan checked 136 paths, file contents and extracted PDF text against local credentials, common token patterns and private filenames. The email flag in the Supabase configuration was a commented example. A text recognition scan of all 11 screenshots found no credential warnings. No matching secrets were found. Local SQL snippets stayed outside the commit. See [how to repeat the restart check](setup.md#repeat-the-backend-restart-check).
