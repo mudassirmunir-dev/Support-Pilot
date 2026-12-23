@@ -23,6 +23,12 @@ git commit -m "AI-01 Record retrieval feasibility"
 git push -u origin HEAD
 ```
 
+## Frontend review
+
+Before publishing a frontend change, follow [the frontend checks](docs/setup.md#frontend). Record the tested revision and identify simulated responses. The Day 4 test rewrites seven PNG files, so inspect the screenshot diff before staging. Use [the demo script](docs/demo.md) to check that control names and links still match the screens.
+
+## Integration
+
 Open a pull request into **develop**. Include the task ID, what changed, how to reproduce the result and any limitations. Ask a teammate to review. Use a merge commit and keep the personal branch for later tasks. Fetch and merge origin/develop before each new task.
 
 Reserve **main** for reviewed releases from develop. Never force-push a shared branch. Keep credentials, real customer data, uploads and model files out of commits.

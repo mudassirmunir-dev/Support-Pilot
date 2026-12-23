@@ -1,6 +1,12 @@
-# Planned SaaS architecture
+# SupportPilot architecture
 
 React uses local Supabase Auth for signup, login and logout. FastAPI validates each session, checks the requested workspace membership and uses the caller’s token for database operations. Never accept a role or user ID from the browser as proof of access.
+
+## Browser state and roles
+
+[App](frontend/src/App.jsx) restores the session and listens for authentication changes. A newer event takes precedence over a pending session lookup. Changing users remounts the dashboard. Opening a different workspace remounts its screens, and the [list hook](frontend/src/api/useRecords.js) cancels pending history and ticket reads on unmount.
+
+Owners see documents and the support queue. Customers see chat and their tickets. The [API client](frontend/src/api/client.js) sends the session bearer token and requests uncached responses. Reloading returns the user to the workspace list. Reopening a workspace fetches saved records again.
 
 ## Database contract
 
@@ -14,13 +20,13 @@ POST /workspaces creates a workspace. GET /workspaces lists memberships. Prefix 
 
 | Route | Input and result |
 |---|---|
-| POST /documents | Owner uploads one text PDF up to 5 MB. Return document ID and indexing status. |
+| POST /documents | Owner submits one text PDF up to 5 MB as multipart field `file`. Return document ID and indexing status. |
 | GET /documents | Owner sees file names and status. |
 | POST /chat | Accept question. Return message_id, mode, text and sources. Each source contains file, page and excerpt. |
 | GET /chat | Return caller history in this workspace. |
 | POST /tickets | Accept an owned message_id and create one Open ticket. |
-| GET /tickets | Return permitted tickets with id, question, status and reply. |
-| PATCH /tickets/{id} | Owner submits reply and changes status to Resolved. |
+| GET /tickets | Return id, message_id, question, status, reply and created_at. The UI matches message_id to mark existing tickets. |
+| PATCH /tickets/{id} | Owner sends only `{"reply":"…"}`. The server sets the status to Resolved. |
 
 ## Retrieval contract
 

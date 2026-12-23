@@ -1,4 +1,4 @@
-# Local backend setup and Day 4 checks
+# Local setup and Day 4 checks
 
 Run PowerShell from the repository root. The tested environment used Python 3.14.6, Node 24.21.0, Docker 29.10.1, Supabase CLI 3.8.0, and PostgreSQL 17.12. The backend requirements include the AI packages.
 
@@ -28,6 +28,27 @@ Get-Content -Raw supabase/tests/workspace_isolation.sql | docker exec -i supabas
 The first run may download all-MiniLM-L6-v2. With cached weights, set `$env:HF_HUB_OFFLINE='1'` before testing. The explicit local test runs FastAPI in-process, creates five temporary fictional accounts and two stores, assigns customer memberships, uploads both policies, and removes its fixtures on exit. It requires local Supabase on port 54321. It disables generation to exercise citation fallback. The SQL test uses a transaction and ends with ROLLBACK. If the Docker project name differs, find the database container using `docker ps`.
 
 For interactive testing run `.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload` and open http://127.0.0.1:8000/docs. Restart after editing .env.
+
+## Frontend
+
+Use Node.js with npm and an installed copy of Google Chrome. The frontend rerun used Node.js 22.17.0. From the repository root, run these commands in a second PowerShell window.
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd run build
+node --test tests/ui02.test.js
+npm.cmd run test:ui03
+npm.cmd run test:ui04
+```
+
+The browser suites start their own Vite server and simulate authentication and API calls. UI-04 regenerates [seven screenshots](screenshots/ui04/). Run in a separate checkout if you want to keep existing images untouched.
+
+### Start the live UI
+
+From `frontend/`, run `if (!(Test-Path .env)) { Copy-Item .env.example .env }`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the same local project's URL and publishable key. Set `VITE_API_URL` to `http://127.0.0.1:8000`. Keep service-role and model keys in the backend environment only.
+
+Start FastAPI as described above. Run `npm.cmd run dev -- --port 5173 --strictPort` and open [the dashboard](http://localhost:5173). The default backend origin is `http://localhost:5173`. Restart Vite after changing its environment. Use prepared customer memberships for the [walkthrough](demo.md). The backend isolation test removes its temporary accounts.
 
 ## API budget and privacy
 

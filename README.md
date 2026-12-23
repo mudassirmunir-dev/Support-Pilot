@@ -2,7 +2,7 @@
 
 Five-day SaaS prototype for AI Engineering. A business owner registers, uploads a policy and manages tickets. Signed-in customers ask questions, inspect citations and track replies in their workspace.
 
-**[AI flow diagram · Days 1–3](docs/ai-flow.md)** shows how policies become cited answers. Both providers passed live checks with local search. End-to-end chat persistence and ticket creation remain pending.
+**[AI flow diagram · Days 1–3](docs/ai-flow.md)** shows how policies become cited answers. Both providers passed live checks with local search. The [backend checks](docs/isolation.md) cover chat persistence and ticket resolution. The full browser rehearsal with live services remains open.
 
 **[Day 4 performance report](docs/day4-performance.pdf)** · Six verified answers and four safe escalations on the [replacement evaluation set](docs/evaluation.md).
 
@@ -19,7 +19,20 @@ Five-day SaaS prototype for AI Engineering. A business owner registers, uploads 
 3. Review [scope](SCOPE.md), [interfaces](ARCHITECTURE.md) and [access checks](docs/isolation.md).
 4. Record [evaluation results](docs/evaluation.md) and rehearse the [demo](docs/demo.md).
 
-## Planned stack
+## Frontend through Day 4
+
+Syed Zohaib Shah delivered UI-01 through UI-04. [PR #22](https://github.com/mudassirmunir-dev/Support-Pilot/pull/22) merged the latest screens and demo materials at `596403f`.
+
+| Day | What you can do | Evidence |
+|---|---|---|
+| 1 | Register, sign in, restore a session and create a workspace | [Dashboard](frontend/src/pages/Dashboard.jsx) |
+| 2 | Upload a text PDF, handle errors and inspect indexing status | [Upload form](frontend/src/components/UploadForm.jsx) |
+| 3 | Read cited chat history, confirm a ticket and follow the owner's reply | [Customer view](docs/screenshots/ui04/resolved.png) · [Owner queue](docs/screenshots/ui04/owner.png) |
+| 4 | Retry failed requests, identify the active account on mobile and rehearse the handoff | [Four-minute demo](docs/demo.md) · [Seven fictional screenshots](docs/screenshots/ui04/) |
+
+Start with the [frontend setup and tests](docs/setup.md#frontend). The browser tests simulate authentication and API responses. Day 5 covers the team rehearsal and submission checks.
+
+## Local stack
 
 Run locally on existing hardware for PKR 0. Use React and Vite in frontend/, FastAPI in backend/, local Supabase Auth and PostgreSQL with pgvector in supabase/, and local embeddings plus Gemini and Groq API adapters in ai/. Python checks live in tests/ and browser checks in frontend/tests/. Use fictional PDFs in data/samples/.
 

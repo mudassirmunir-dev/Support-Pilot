@@ -40,16 +40,16 @@ Day 1 shared task for Huzaifa and Zohaib — reserve the [evaluation set](docs/e
 
 ## Syed Zohaib Shah · Frontend and demo lead
 
-Own customer and business screens. Replace mocks with live calls by Day 3.
+Syed implemented the customer and owner screens in four stages. The running application uses authenticated API calls. The Chrome tests use fictional sessions and responses.
 
-**Owns** — frontend/, docs/demo.md
+**Owns** — [Frontend](frontend/), [demo script](docs/demo.md) and [backup screenshots](docs/screenshots/ui04/)
 
 **Branch** — `feature/frontend-zohaib`
 
-- Day 1 · [UI-01](ISSUES.md#day-1) — Build React landing, signup, login and dashboard screens. Connect real authentication and workspace creation.
-- Day 2 · [UI-02](ISSUES.md#day-2) — Connect dashboard, upload and document list. Show upload errors. Render mock chat replies with citations.
-- Day 3 · [UI-03](ISSUES.md#day-3) — Connect chat history, ticket confirmation, customer tracking and owner queue. Clear old data on logout.
-- Day 4 · [UI-04](ISSUES.md#day-4) — Check mobile layout, errors, account changes and refresh. Capture fictional screenshots and refine the demo script.
-- Day 5 · [UI-05](ISSUES.md#day-5) — Rehearse both journeys with the team, prepare backup screenshots and verify submission links.
+- [x] Day 1 · [UI-01](ISSUES.md#day-1) — Build React landing, signup, login and dashboard screens. Connect real authentication and workspace creation. [`122f23b`](https://github.com/mudassirmunir-dev/Support-Pilot/commit/122f23b)
+- [x] Day 2 · [UI-02](ISSUES.md#day-2) — Connect dashboard, upload and document list. Show upload errors. Render mock chat replies with citations. [`29a4592`](https://github.com/mudassirmunir-dev/Support-Pilot/commit/29a4592)
+- [x] Day 3 · [UI-03](ISSUES.md#day-3) — Connect chat history, ticket confirmation, customer tracking and owner queue. Clear old data on logout. [`15ce6ca`](https://github.com/mudassirmunir-dev/Support-Pilot/commit/15ce6ca)
+- [x] Day 4 · [UI-04](ISSUES.md#day-4) — Check mobile layout, errors, account changes and refresh. Capture fictional screenshots and refine the demo script. [`66505af`](https://github.com/mudassirmunir-dev/Support-Pilot/commit/66505af)
+- [ ] Day 5 · [UI-05](ISSUES.md#day-5) — Rehearse both journeys with the team, check the backup screenshots and verify submission links.
 
 Day 1 shared task for Huzaifa and Zohaib — reserve the [evaluation set](docs/evaluation.md).

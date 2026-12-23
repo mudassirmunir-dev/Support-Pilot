@@ -1,15 +1,21 @@
 # Five daily milestones
 
+UI-01 through UI-04 are merged. See the [frontend checklist](ISSUES.md) and [verification results](docs/evaluation.md#frontend-verification-through-ui-04). The milestones below track the whole team.
+
 Check each item on the integrated branch. Record blockers against the [task ID](ISSUES.md).
 
 - [ ] **Day 1 · Prove the stack** — Create a workspace, sign in and deny a second account access. Confirm model and database feasibility.
 
-- [ ] **Day 2 · Upload and retrieve** — Upload one policy per business and confirm the same query returns different correct pages.
+- [ ] **Day 2 · Upload and retrieve** — Upload one policy per business and confirm the same query returns each store’s own page 1 return window (North 14 days, South 30 days).
 
 - [ ] **Day 3 · Complete both journeys** — Answer a question, escalate another and resolve a ticket. Reload and check persistence. Freeze features.
 
 - [ ] **Day 4 · Test and repair** — Review actual scores and access tests. Rehearse from a clean checkout and record limitations.
 
 - [ ] **Day 5 · Release and present** — Submit the tested revision, setup guide, evaluation and demo. Disclose incomplete features.
+
+## Day 4 handoff
+
+The [backend record](docs/isolation.md) covers local database access, stored replies and ticket ownership. A clean frontend export passed the build and Chrome checks with simulated services. The remaining team check is to run both [demo journeys](docs/demo.md) in a browser connected to the local backend and database.
 
 Day 1 requires a free-access check for Gemini and Groq. Day 3 includes a simulated quota failure without a paid retry.

@@ -5,9 +5,15 @@ Build a local multi-business prototype on existing equipment with no paid APIs o
 ## Required by Day 3
 
 - An owner signs up, signs in, creates a workspace and uploads a PDF from the dashboard.
-- A pre-enrolled customer signs in, asks a question and sees a API-generated answer with file, page and supporting text. Keep private chat history.
+- A pre-enrolled customer signs in, asks a question and sees an API-generated answer with file, page and supporting text. Keep private chat history.
 - If evidence is missing, offer a ticket. Allow manual escalation on any reply. The owner can respond and resolve it. The customer sees the saved reply after refresh.
 - Demonstrate two isolated businesses. Run the [access checks](docs/isolation.md) before claiming isolation.
+
+## Day 4 frontend coverage
+
+Owners can upload a text PDF up to 5 MB, check its status and resolve tickets. Customers can reopen a workspace after reload to retrieve private history, expand citations and check replies. Signing out clears the active workspace and unsent drafts.
+
+The [browser checks](docs/isolation.md#browser-session-checks) exercise both roles with simulated services. The [demo script](docs/demo.md) includes the remaining live walkthrough and labeled backup images.
 
 ## Delivery limits
 

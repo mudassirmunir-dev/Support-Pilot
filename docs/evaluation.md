@@ -101,3 +101,15 @@ Seven live requests used Gemini `gemini-3.1-flash-lite` (four) and Groq `openai/
 The express shipping question scored 0.3909, just below the 0.40 cutoff. The unsupported restocking question scored 0.4119 and required the model to escalate. The weakest correct retrieval scored 0.4267. Keep the current threshold until a larger independent set can test nearby cases. No failed cases require a Day 5 retest.
 
 To repeat with free quota available, run `python -m ai.evaluation.run --output data/runtime/day4-repeat.jsonl` from the repository root after creating `data/runtime`. Use a fresh filename. The runner can make up to ten live requests. To verify the original scores offline, run `python -m pytest tests/ai/test_evaluation.py -q`.
+
+## Frontend verification through UI-04
+
+A clean export of `596403f` passed the Vite production build and the checks below. The browser suites use simulated services. Their results are separate from the ten AI cases above.
+
+| Check | Observed result |
+|---|---|
+| [UI-02](../frontend/tests/ui02.test.js) | Four tests passed for file validation, sample citations and unsupported questions |
+| [UI-03](../frontend/tests/ui03.mjs) | History, ticket cancellation and confirmation, retry, resolution, reload and account switching passed |
+| [UI-04](../frontend/tests/ui04.mjs) | Nine screens fit at 320, 390, 768 and 1280 CSS pixels without horizontal overflow. Error recovery and session checks passed |
+
+[Repeat the checks](setup.md#frontend) or inspect the [fictional examples](screenshots/ui04/). The layout assertions measure page width in Chrome emulation. Physical-device coverage and live browser integration remain unverified.
