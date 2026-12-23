@@ -1,0 +1,11 @@
+id,workspace,provider,kind,question,page,expected,additional_policy
+01,north,gemini,answer,What is the return window for an unused item after delivery?,1,Return unused items within 14 days of delivery.,
+02,south,groq,answer,What is the return window for an unused item after delivery?,1,Return unused items within 30 days of delivery.,
+03,north,groq,answer,How many business days after payment will you dispatch my order?,2,We ship orders within 3 business days of payment.,
+04,south,gemini,answer,How many business days after payment will you dispatch my order?,2,We ship orders within 5 business days of payment.,
+05,north,gemini,answer,What should I bring when returning an item to the store?,1,Bring the original receipt and packaging.,
+06,south,groq,answer,How do I change my shipping address before dispatch?,2,Contact support before dispatch to change your address.,
+07,north,groq,missing,How much does express shipping cost?,,,
+08,south,gemini,missing,Is there a restocking fee for returns?,,,
+09,north,gemini,conflict,How many days do I have to return unused items after delivery?,,,Return unused items within 21 days of delivery.
+10,south,groq,conflict,How many business days does shipping dispatch take after payment?,,,We ship orders within 8 business days of payment.
