@@ -12,6 +12,10 @@ Mudassir completed AI-01 through AI-05. The [task list](ISSUES.md) tracks indivi
 | AI-04 · Complete | [All ten cases passed](docs/day4-performance.pdf). No retrieval changes were needed. |
 | AI-05 · Complete | [Release verification](docs/evaluation.md#ai-05-release-verification) preserved six correct citations and four safe escalations on `0610ed5`. |
 
+## Backend progress
+
+Muhammad Huzaifa completed BE-01 through BE-04. The [integration test](tests/backend/local_isolation.py) creates two temporary stores and five accounts. It checks owner uploads, store-specific page 2 shipping citations, private chat history and the full ticket lifecycle. The [SQL test](supabase/tests/workspace_isolation.sql) checks workspace membership and role permissions directly in PostgreSQL.
+
 ## Frontend progress
 
 UI-01 through UI-04 are merged. See the [frontend checklist](ISSUES.md) and [verification results](docs/evaluation.md#frontend-verification-through-ui-04).
@@ -30,8 +34,8 @@ Check each item on the integrated branch. Record blockers against the [task ID](
 
 - [ ] **Day 5 · Release and present** — Submit the tested revision, setup guide, evaluation and demo. Disclose incomplete features.
 
-## Day 4 handoff
+## Day 4 and Day 5 handoff
 
-The [backend record](docs/isolation.md) covers local database access, stored replies and ticket ownership. A clean frontend export passed the build and Chrome checks with simulated services. The remaining team check is to run both [demo journeys](docs/demo.md) in a browser connected to the local backend and database.
+The [backend record](docs/isolation.md) covers local database access, stored replies and ticket ownership. A clean frontend export passed the build and Chrome checks with simulated services. The [Day 5 backend verification](docs/isolation.md#day-5-backend-verification) also exercised both roles with real local sessions and confirmed persistence after a server restart. The team still needs to time both [demo journeys](docs/demo.md) together and record the submission revision.
 
 Day 1 requires a free-access check for Gemini and Groq. Day 3 includes a simulated quota failure without a paid retry.

@@ -15,6 +15,8 @@ See the [Day 5 handoffs, backup sequence and submission links](ui05.md).
 - Verify the active provider with the AI lead. Name Gemini or Groq according to the running configuration. The default is Gemini. Keep the [evaluation record](evaluation.md) open.
 - Open the backup images linked below in advance. If the live system fails, say “I’m switching to a recorded example using fictional accounts and simulated API responses.”
 
+Before the ticket handoff, Huzaifa should confirm that the North owner can see the submitted question. After resolving it, reopen the customer account and match the saved reply to that ticket. The [backend checks](isolation.md#day-4-backend-checks) provide the expected access results.
+
 ## Presenter cues
 
 ### 0:00–0:45 · Set up the business
@@ -67,4 +69,4 @@ Follow the [frontend checks](setup.md#frontend) to rebuild and regenerate the se
 
 ## Day 5 presenter note
 
-The same ten cases passed again with a median of 1,124 ms. Allow time for the first answer. The slowest request took 8.44 seconds. Describe the Chrome rehearsal as simulated and the seven provider calls as live.
+The same ten cases passed again with a median of 1,124 ms. Allow time for the first answer. The slowest request took 8.44 seconds. Distinguish the simulated UI rehearsal from the seven live evaluation calls and the [Day 5 backend verification](isolation.md#day-5-backend-verification). In the backend run, Chrome used local accounts with generation disabled. After resolving the ticket, sign back in as the original customer and show the saved reply. Switch to the second North customer and check that their conversation and ticket list are empty.

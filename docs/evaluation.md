@@ -119,6 +119,10 @@ The [Day 5 record](day5-release.jsonl) contains the full timings and sources. Ge
 
 The Python suite passed 68 tests. A separate Git export of the frontend, sample PDFs and screenshot assets passed the production build and both browser suites. The browser tests simulated authentication and API responses. Local retrieval used real MiniLM embeddings and live generation. Docker Desktop was unavailable and the local Supabase credentials were unset, so live database and browser isolation were not reverified. See [setup](setup.md) and [remaining team tasks](../ISSUES.md#day-5) before submission.
 
+## Backend verification through BE-04
+
+Muhammad Huzaifa reran the backend checks on `dbbd738`. The 68 Python tests and the separate local integration test passed. PostgreSQL also passed the direct permission checks. With generation disabled, the same shipping question returned North's three-business-day excerpt and South's five-business-day excerpt, each from its own page 2. The [isolation record](isolation.md#day-4-backend-checks) covers access decisions, chat persistence and ticket replies. These results are independent of the ten live AI cases.
+
 ## Frontend verification through UI-04
 
 A clean export of `596403f` passed the Vite production build and the checks below. The browser suites use simulated services. Their results are separate from the ten AI cases above.
@@ -129,4 +133,4 @@ A clean export of `596403f` passed the Vite production build and the checks belo
 | [UI-03](../frontend/tests/ui03.mjs) | History, ticket cancellation and confirmation, retry, resolution, reload and account switching passed |
 | [UI-04](../frontend/tests/ui04.mjs) | Nine screens fit at 320, 390, 768 and 1280 CSS pixels without horizontal overflow. Error recovery and session checks passed |
 
-[Repeat the checks](setup.md#frontend) or inspect the [fictional examples](screenshots/ui04/). The layout assertions measure page width in Chrome emulation. Physical-device coverage and live browser integration remain unverified.
+[Repeat the checks](setup.md#frontend) or inspect the [fictional examples](screenshots/ui04/). The layout assertions measure page width in Chrome emulation. Physical-device coverage remains unverified. The later [Day 5 backend verification](isolation.md#day-5-backend-verification) used Chrome with local FastAPI and Supabase. Generation was disabled, so those excerpts do not change the AI scores above.

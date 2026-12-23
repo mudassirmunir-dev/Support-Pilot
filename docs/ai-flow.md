@@ -53,10 +53,12 @@ service test used simulated membership and database responses. The [backend isol
 
 ## Integration and limits
 
-Call `backend.app.ai_service.answer_question(session, workspace_id, question)`
-from the authenticated chat handler. It returns `mode`, `text` and `sources`.
-The backend owns saving the message and assigning its ID. An escalation offers
-a ticket and leaves creation to the customer.
+The [chat route](../backend/app/routes/chat.py) verifies the customer before calling
+`answer_question`. The [search adapter](../backend/app/workspace_access.py) binds
+each lookup to the session and converts the database rows into ranked matches.
+The backend saves the question, response mode, text and sources in one message.
+When the customer opens a ticket, the database checks ownership of that message
+and copies its question. The owner sees the submitted question and reply.
 
 The provider selects a sentence verbatim. The server supplies file and page
 from retrieval metadata. Exact matching prevents invented quotes but cannot
@@ -86,3 +88,5 @@ The [report](day4-performance.pdf) records 833 ms median latency across all ten 
 ## Day 5 · Release verification
 
 The [repeat run](day5-release.jsonl) followed the same decision paths as Day 4. Six answers retained their exact citations, three cases escalated locally and Gemini escalated one. See the [timing comparison](evaluation.md#ai-05-release-verification).
+
+The [Day 5 backend verification](isolation.md#day-5-backend-verification) exercised the database search path with generation disabled. Chrome showed the return deadlines as cited excerpts and offered a ticket for the gift question. These checks are separate from the ten scored AI cases.

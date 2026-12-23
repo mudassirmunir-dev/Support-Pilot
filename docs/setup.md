@@ -19,6 +19,8 @@ Use the local API URL and publishable key for SUPABASE_URL and SUPABASE_PUBLISHA
 
 ## Repeatable checks
 
+Run all three commands below for BE-04. The first command runs the regular Python suite. The second runs a separate test against the local database. The third verifies database permissions directly. On revision `dbbd738`, the expected results were 68 passes, one integration pass and a final SQL `ROLLBACK` with no errors.
+
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/backend tests/ai -q
 .\.venv\Scripts\python.exe -m pytest tests/backend/local_isolation.py -v
@@ -75,3 +77,11 @@ Pop-Location
 ```
 
 For a fresh live provider run, follow the [evaluation instructions](evaluation.md). Preserve both recorded JSONL files and use a new output path. The explicit Supabase checks above run separately.
+
+## Repeat the backend restart check
+
+1. Use a fresh checkout of the revision under test. Follow [First setup](#first-setup), [Repeatable checks](#repeatable-checks) and [Frontend](#frontend). Keep credentials in ignored environment files.
+2. Prepare two fictional owners, two North customers and one South customer. Set `AI_PROVIDER=disabled` in the checkout’s ignored root .env before starting FastAPI. This deliberately selects an unknown provider so the app uses excerpt fallback without sending a model request. Follow [Start the live UI](#start-the-live-ui).
+3. Upload each store's PDF as its owner. Follow the [demo](demo.md) to check both return windows and resolve the North gift ticket.
+4. Stop FastAPI with Ctrl+C and restart it with the same settings. Keep Supabase running. Open a fresh browser session, sign in again and compare the results with the [Day 5 backend verification](isolation.md#day-5-backend-verification).
+5. Remove only the temporary test records you created. Restore your previous provider setting before testing generation.
