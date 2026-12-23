@@ -12,6 +12,7 @@ class Settings(BaseSettings):
 
     supabase_url: AnyHttpUrl
     supabase_publishable_key: SecretStr
+    supabase_service_role_key: SecretStr | None = None
     frontend_origin: str = "http://localhost:5173"
 
 

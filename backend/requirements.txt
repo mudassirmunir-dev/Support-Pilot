@@ -1,7 +1,6 @@
+-r ../ai/requirements.txt
 fastapi
 uvicorn[standard]
 supabase
-python-dotenv
 pydantic-settings
-pytest
-httpx
+python-multipart
