@@ -1,0 +1,68 @@
+# SupportPilot AI workflow
+
+Mudassir Munir | AI and integration lead | Days 1–3
+
+The same question can have different answers at different stores. The search
+adapter checks membership and restricts results to one workspace before the
+selected model sees any policy text.
+
+```mermaid
+flowchart TD
+    subgraph foundations["Day 1 · Model and sample policies"]
+        PDFs["North and South policy PDFs"]
+        Model["Local MiniLM encoder · 384 dimensions"]
+        APIs["Gemini and Groq connectivity checks"]
+    end
+    subgraph retrieval["Day 2 · Indexing and search"]
+        PDFs --> Pages["Extract text with page numbers"]
+        Pages --> Chunks["Split each page into 200-token windows with 30-token overlap"]
+        Model --> Index["Embed passages and keep file, page and workspace"]
+        Chunks --> Index
+        Session["Customer question and authenticated session"] --> Allowed{"Workspace member?"}
+        Allowed -->|No| Denied["Deny access"]
+        Allowed -->|Yes| Query["Embed question"]
+        Model --> Query
+        Query --> Search["Filter by workspace and rank by cosine similarity"]
+        Index --> Search
+    end
+    subgraph responses["Day 3 · Answer and cite"]
+        Search --> Evidence{"Relevant evidence without conflicting deadlines?"}
+        Evidence -->|No| Ticket["Escalate · offer a support ticket"]
+        Evidence -->|Yes| Request["Send up to three passages to one provider"]
+        APIs -.-> Request
+        Request -->|Response| Check{"Exact sentence from the selected passage?"}
+        Check -->|Yes| Answer["Answer · cite original file, page and sentence"]
+        Check -->|No or uncertain| Ticket
+        Request -->|Quota, timeout or service failure| Fallback{"Clear deadline for a timing question?"}
+        Fallback -->|Yes| Quote["Excerpt · label and cite the policy sentence"]
+        Fallback -->|No| Ticket
+    end
+```
+
+## Same question, two workspaces
+
+“How long can I return a purchase?”
+
+| Workspace | Live provider | Verified answer | Source |
+|---|---|---|---|
+| North | Gemini | Return unused items within 14 days of delivery. | [North policy](../data/samples/north/policy.pdf), page 1 |
+| South | Groq | Return unused items within 30 days of delivery. | [South policy](../data/samples/south/policy.pdf), page 1 |
+
+Both live calls used local search over the two fictional PDFs. The backend
+service test used simulated membership and database responses. Live Supabase
+chat, stored history and ticket creation remain separate integration checks.
+
+## Integration and limits
+
+Call `backend.app.ai_service.answer_question(session, workspace_id, question)`
+from the authenticated chat handler. It returns `mode`, `text` and `sources`.
+The backend owns saving the message and assigning its ID. An escalation offers
+a ticket and leaves creation to the customer.
+
+The provider selects a sentence verbatim. The server supplies file and page
+from retrieval metadata. Exact matching prevents invented quotes but cannot
+prove the sentence answers the question. The provisional cosine cutoff is 0.40.
+The local conflict check covers different return or shipping deadlines in days.
+Other ambiguities rely on the model. Evaluate these decisions on Day 4.
+
+See the [evaluation log](evaluation.md) for commands and results.

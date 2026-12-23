@@ -80,3 +80,11 @@ two passages, with the expected file, document ID and page on the top hit.
 LocalSearch is a test double with in-memory rows. Database persistence, API authorization
 and Supabase row policies require separate integration tests.
 The offline AI suite passed all 17 tests. Both stores returned only their own passages in all four local searches. A North session requesting South was denied and a mixed backend response was rejected.
+
+## AI-03 generation and integration
+
+[Days 1–3 flow diagram](ai-flow.md)
+
+- Run `python -m pytest tests -q` with backend dependencies installed. The Day 3 run passed 58 tests. Provider success, HTTP 429, HTTP 503 and timeout cases use simulated HTTP responses. No automatic retries or provider switching.
+- With free quota available on both accounts, run `python -m ai.evaluation.live` from the repository root. This sends one fictional question per provider using the ignored local configuration. The live run verified Gemini (gemini-3.1-flash-lite) on North and Groq (openai/gpt-oss-20b) on South. Both selected the correct return window and page.
+- The authenticated service uses WorkspaceSearch. Database calls were mocked for this run. No live Supabase credentials were configured. The reserved Day 4 questions were not used.

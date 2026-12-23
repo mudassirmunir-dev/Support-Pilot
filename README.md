@@ -2,7 +2,7 @@
 
 Five-day SaaS prototype for AI Engineering. A business owner registers, uploads a policy and manages tickets. Signed-in customers ask questions, inspect citations and track replies in their workspace.
 
-**AI feasibility** — [Day 1 checks](docs/evaluation.md) cover sample PDFs and local embeddings. The full service and workspace isolation are pending.
+**[AI flow diagram · Days 1–3](docs/ai-flow.md)** shows how policies become cited answers. Both providers passed live checks with local search. End-to-end chat persistence and ticket creation remain pending.
 
 | Member | Responsibility | Branch |
 |---|---|---|
