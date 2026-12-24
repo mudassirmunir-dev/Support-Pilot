@@ -9,7 +9,11 @@ const output = process.env.UI_SCREENSHOTS || "../docs/screenshots/ui04";
 await mkdir(output, { recursive: true });
 const server = await createServer({
   server: { host: "127.0.0.1", port: 5188, hmr: false },
-  define: { "import.meta.env.VITE_API_URL": JSON.stringify("http://127.0.0.1:8000") },
+  define: {
+    "import.meta.env.VITE_API_URL": JSON.stringify("http://127.0.0.1:8000"),
+    "import.meta.env.VITE_MEMBERS": JSON.stringify("false"),
+    "import.meta.env.VITE_UPDATES": JSON.stringify("false"),
+  },
 });
 await server.listen();
 let browser;
@@ -40,11 +44,12 @@ try {
   const reply = "Please bring the gift order number so we can check the purchase.";
   const policy = days => ({
     message_id:"returns", question, mode:"answer", text:"You can return unused items within " + days + " days of delivery.",
-    sources:[{file:"policy.pdf", page:1, excerpt:"Return unused items within " + days + " days of delivery."}],
+    sources:[{file:"policy.pdf", version:"d1", page:1, excerpt:"Return unused items within " + days + " days of delivery."}],
   });
   const history = [policy(14)];
   const tickets = [];
   const docs = [];
+  let replacements = 0, deletions = 0;
   let failWorkspaces = true, failChat = true, failQuestion = true, failUpload = true, failReply = true;
   await page.route(/\/workspaces(\/|$)/, async route => {
     const req = route.request();
@@ -65,6 +70,18 @@ try {
       if (failUpload) { failUpload=false; return send({detail:"Upload a readable text PDF with a filename"},422); }
       docs.push({id:"d1",filename:"policy.pdf",status:"indexed"});
       return send(docs[0],201);
+    }
+    if (owner && path === prefix + "/documents/d1" && method === "PUT") {
+      assert.match(req.headers()["content-type"], /^multipart\/form-data; boundary=/);
+      assert.ok(req.postDataBuffer().includes('name="file"'));
+      if (++replacements === 1) return send({detail:"Policy changed or already exists. Refresh and retry."},409);
+      docs[0] = {id:"d2",filename:"policy.pdf",status:"indexed"};
+      return send(docs[0]);
+    }
+    if (owner && method === "DELETE" && path === prefix + "/documents/d2") {
+      docs.length = 0;
+      deletions++;
+      return send({removed:false});
     }
     if (!owner && path === prefix+"/chat") {
       if (failChat) { return send({detail:"History is temporarily unavailable."},503); }
@@ -135,6 +152,7 @@ try {
   await see(question);
   await page.locator("summary").click();
   await see(policy(14).sources[0].excerpt);
+  await see("Cited version d1");
   await fit("history");
   await shot("north");
   const draft = page.getByLabel("Policy question");
@@ -181,6 +199,25 @@ try {
   await see(reply);
   await fit("owner queue");
   await shot("owner",1280);
+  assert.equal(await page.locator("#members").count(),0);
+  const replacement = page.getByLabel("Replace policy.pdf");
+  const confirm = () => page.once("dialog", dlg => dlg.accept());
+  confirm();
+  await replacement.setInputFiles("../data/samples/south/policy.pdf");
+  await see("Policy changed or already exists. Refresh and retry.");
+  await see("Version d1");
+  confirm();
+  await replacement.setInputFiles("../data/samples/south/policy.pdf");
+  await see("Version d2");
+  await see("Policy replaced.");
+  page.once("dialog", dlg => dlg.dismiss());
+  await click("Delete policy");
+  assert.equal(deletions,0);
+  confirm();
+  await click("Delete policy");
+  await see("This version is no longer available. Check the refreshed list.");
+  await see("No policies uploaded yet.");
+  assert.equal(deletions,1);
   await account("north.customer");
   await open("North Store");
   await see(reply);

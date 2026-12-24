@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { validateUpload } from "../api/validateUpload";
-import { changeDocument, updatesEnabled, listDocuments } from "../api/client";
+import { changeDocument, listDocuments } from "../api/client";
 import UploadForm from "../components/UploadForm";
 
 export default function Documents({ workspaceId }) {
@@ -9,21 +9,35 @@ export default function Documents({ workspaceId }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
   const [notice, setNotice] = useState("");
   async function change(doc, file) {
+    if (busy || loading) return;
     setProblem("");
     setNotice("");
     if (file && validateUpload(file)) return setProblem(validateUpload(file));
-    if (!window.confirm((file ? "Replace " : "Permanently delete ") + doc.filename + "?")) return;
-    setBusy(true);
+    const confirmation = file
+      ? "Replace " + doc.filename + " with " + file.name + "?"
+      : "Permanently delete " + doc.filename + "? Saved chat citations will remain.";
+    if (!window.confirm(confirmation)) return;
+    setBusy(file ? "Indexing replacement…" : "Deleting policy…");
     try {
-      await changeDocument(workspaceId, doc.id, file);
-      setNotice(file ? "Replacement submitted." : "Document deleted.");
+      const result = await changeDocument(workspaceId, doc.id, file);
+      if (file) {
+        if (!result.id) throw new Error("Could not verify replacement. Check the refreshed list.");
+        setNotice(result.id === doc.id ? "This version is already current." : "Policy replaced.");
+      } else if (result.removed === true) {
+        setNotice("Document deleted.");
+      } else {
+        setProblem("This version is no longer available. Check the refreshed list.");
+      }
+    } catch (err) {
+      setProblem(err.message);
+    } finally {
+      setBusy("");
       refresh();
-    } catch (err) { setProblem(err.message); }
-    finally { setBusy(false); }
+    }
   }
 
   function refresh() {
@@ -47,11 +61,14 @@ export default function Documents({ workspaceId }) {
   return (
     <section id="policies" tabIndex={-1} className="panel">
       <h2>Policy documents</h2>
-      <UploadForm workspaceId={workspaceId} onUploaded={refresh} />
+      <UploadForm workspaceId={workspaceId} disabled={!!busy}
+        onStart={() => { setProblem(""); setNotice(""); }}
+        onUploaded={name => { setNotice(name + " uploaded."); refresh(); }} />
       <div className="list-heading">
         <h3>Documents</h3>
-        <button className="text-button" disabled={loading} onClick={refresh}>Refresh</button>
+        <button className="text-button" disabled={loading || !!busy} onClick={refresh}>Refresh</button>
       </div>
+      {busy && <p role="status">{busy}</p>}
       {problem && <p role="alert" className="notice error">{problem}</p>}
       {notice && <p role="status" className="notice success">{notice}</p>}
       {!loading && !error && <p className="hint">{documents.length} total · {documents.filter(d => d.status.toLowerCase() === "indexed").length} indexed</p>}
@@ -61,17 +78,18 @@ export default function Documents({ workspaceId }) {
           <ul className="documents">
             {documents.map(doc => (
               <li key={doc.id}>
-                <div>
-                  <span>{doc.filename}</span> {doc.version != null && <span>v{doc.version}</span>}
+                <div className="policy-record">
+                  <strong>{doc.filename}</strong>
+                  <p className="hint" title={doc.id}>Version {doc.id.slice(0, 8)}</p>
                   {doc.status.toLowerCase() === "failed" && <p className="notice error">{doc.error || "Indexing failed. Check that the PDF has readable text."}</p>}
-                  {updatesEnabled && <div className="form">
-                    <label>Replace {doc.filename}<input type="file" accept=".pdf" disabled={busy} onChange={event => {
+                  <div className="policy-actions">
+                    <label>Replace {doc.filename}<input type="file" accept=".pdf" disabled={!!busy} onChange={event => {
                       const file = event.target.files[0];
                       event.target.value = "";
                       if (file) change(doc, file);
                     }} /></label>
-                    <button disabled={busy} className="text-button" onClick={() => change(doc)}>Delete policy</button>
-                  </div>}
+                    <button disabled={!!busy} className="text-button" onClick={() => change(doc)}>Delete policy</button>
+                  </div>
                 </div>
                 <strong className="badge">{doc.status}</strong>
               </li>
