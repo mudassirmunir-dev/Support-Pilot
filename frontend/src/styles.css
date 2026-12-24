@@ -175,3 +175,11 @@ input::file-selector-button { font: inherit; cursor: pointer; background: var(--
 #members form { flex-wrap: wrap; }
 #members input { min-width: min(100%, 14rem); }
 @media(max-width: 620px) { .account { gap: .5rem; } .account span { width: 100%; } }
+
+.documents li { align-items: flex-start; flex-wrap: wrap; }
+.policy-record { flex: 1 1 13rem; }
+.policy-actions { display: grid; gap: .5rem; margin-top: .8rem; }
+.policy-actions input { max-width: 100%; }
+.policy-actions label { min-width: 0; font-size: var(--small); }
+.policy-actions .text-button { color: #8e1824; justify-self: start; }
+.citation .hint { margin-bottom: .5rem; }

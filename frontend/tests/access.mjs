@@ -40,7 +40,7 @@ try {
   }));
   let revoked = false, expired = false, invited = false, accepted = false;
   const ticket = {id:"42",message_id:"m",question:"Gift return",status:"Resolved",reply:"Bring your receipt.",events:[]};
-  const doc = {id:"p",filename:"returns.pdf",status:"indexed",version:1};
+  const doc = {id:"p",filename:"returns.pdf",status:"indexed"};
   let documents = [doc];
   await page.route("http://127.0.0.1:8000/**", route => {
     const req = route.request();
@@ -72,10 +72,13 @@ try {
     if(owner && path.endsWith("/invitations")) {invited=true;return send({token:"fictional"});}
     if(owner && path.endsWith("/revoke")) {invited=false;return send({});}
     if(owner && path.endsWith("/documents")) return send(documents);
-    if(owner && path.endsWith("/documents/p")) {
-      if(req.method()==="DELETE") documents=[];
-      else doc.version++;
-      return send({});
+    if (owner && path.endsWith("/documents/p") && req.method() === "PUT") {
+      documents = [{ ...doc, id: "p2" }];
+      return send(documents[0]);
+    }
+    if (owner && path.endsWith("/documents/p2") && req.method() === "DELETE") {
+      documents = [];
+      return send({removed:true});
     }
     errors.push(path);
     return send({},404);
@@ -137,7 +140,7 @@ try {
   await click("Revoke");
   await see("Invite your first customer above.");
   await page.getByLabel("Replace returns.pdf").setInputFiles("../data/samples/north/policy.pdf");
-  await see("v2");
+  await see("Version p2");
   await click("Delete policy");
   await see("No policies uploaded yet.");
   expired=true;

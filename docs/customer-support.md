@@ -4,14 +4,15 @@
 
 The UI uses the existing Supabase client for registration, confirmation resend, recovery email, password changes and profile updates. The workspace URL is a navigation hint. The client first loads the signed-in user's workspace list and opens only an authorized match. Returning to the tab checks membership again. A forbidden workspace request clears that view, and HTTP 401 leads to sign-in.
 
-Chat history searches the loaded questions, answers and source filenames. The queue filters the loaded tickets by status. Document and ticket totals come from the current API lists. Newer policy and membership operations require the server changes below.
+Chat history searches the loaded questions, answers and source filenames. The queue filters the loaded tickets by status. Document and ticket totals come from the current API lists. Owners can replace and delete indexed policies with the API in [PR #39](https://github.com/mudassirmunir-dev/Support-Pilot/pull/39). The server requires [migration 011](../supabase/migrations/011_policy_versions.sql). Membership management, archiving and ticket conversations are still missing from the merged API.
 
 ## Owner onboarding
 
 1. Choose **Create your workspace**, register, confirm the email if prompted and sign in. Create a business workspace and open it.
 2. Upload one text-based PDF of up to 5 MB. Check indexing status and refresh the list. For a failed index, check that the PDF contains readable text.
-3. When membership support is enabled, open **Customers**. Invite the customer's email. Share a fresh link only with the intended recipient. Resend or revoke a pending invitation, or remove a member to end access.
-4. Filter the **Support queue** by open tickets. Enter a reply and choose **Reply and resolve**. With conversation updates enabled, use **Reply without closing** to keep the ticket open.
+3. Use **Replace** to select a text PDF and confirm both names. For a conflict, review the refreshed list before retrying. **Delete policy** requires confirmation. Existing chat citations remain available. Document and citation labels show the first eight characters of the immutable version ID. Older citations may have no version.
+4. When membership support is enabled, open **Customers**. Invite the customer's email. Share a fresh link only with the intended recipient. Resend or revoke a pending invitation, or remove a member to end access.
+5. Filter the **Support queue** by open tickets. Enter a reply and choose **Reply and resolve**. With conversation updates enabled, use **Reply without closing** to keep the ticket open.
 
 ## Customer onboarding
 
@@ -31,9 +32,9 @@ Both switches default to false. The current backend does not implement these pro
 - Authenticated `POST /invitations/preview` and `POST /invitations/accept` take a JSON `token`. Preview returns `workspace_name`. Acceptance returns `workspace_id`. The server must verify the account and expiry and make acceptance atomic and customer-only.
 - Under `/workspaces/{id}`, `GET /members` returns an array of `id`, `email` and `status` (active or pending). POST an email to `/invitations`. POST to `/invitations/{id}/resend`, `/invitations/{id}/revoke` or `/members/{id}/remove`. Creation and resend can return a one-time `token` for copying. Return a safe error detail on failure.
 
-### #32 and #33 · VITE_UPDATES
+### #32 and #33 · VITE_UPDATES for ticket events only
 
-- Under the same workspace prefix, document rows may include `version` and a customer-safe `error`. PUT a multipart `file` to `/documents/{id}` for replacement. DELETE the same path after confirmation. The server must keep the last usable version on failure.
+- Policy operations are independent of this switch. Under the workspace prefix, PUT a multipart `file` to `/documents/{id}` and DELETE the same path. The document ID identifies the current version. A successful DELETE with `removed: false` means the old version is already absent.
 - POST `action`, `text` and `request_id` to `/tickets/{id}/events`. Actions are `reply`, `follow_up` and `reopen`. Deduplicate retries server-side. Ticket lists should include ordered `events` with id, author_role, created_at, action and text. The existing reply-and-resolve PATCH still sends only `reply`.
 
 ## Reproduce the review

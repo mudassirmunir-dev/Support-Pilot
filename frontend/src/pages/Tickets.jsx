@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ticketEvent, updatesEnabled, listTickets } from "../api/client";
+import { ticketEvent, ticketEventsEnabled, listTickets } from "../api/client";
 import useRecords from "../api/useRecords";
 
 import Chat from "./Chat";
@@ -58,7 +58,7 @@ function TicketList({ workspaceId, rows, loading, error, refresh, renderAction }
             </p>
           ))}
           {!ticket.events?.length && ticket.reply && <p className="ticket-reply"><b>Owner reply</b><span>{ticket.reply}</span></p>}
-          {updatesEnabled && <FollowUp workspaceId={workspaceId} ticket={ticket} owner={!!renderAction}
+          {ticketEventsEnabled && <FollowUp workspaceId={workspaceId} ticket={ticket} owner={!!renderAction}
             onChange={() => { setFilter("All"); refresh(); }} />}
           {ticket.status === "Open" && (renderAction
             ? renderAction(ticket, refresh)

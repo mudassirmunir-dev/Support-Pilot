@@ -90,7 +90,7 @@ export function resolveTicket(id, ticketId, reply) {
 
 // Opt in only when the API implements the contracts in docs/customer-support.md.
 export const membersEnabled = import.meta.env.VITE_MEMBERS === "true";
-export const updatesEnabled = import.meta.env.VITE_UPDATES === "true";
+export const ticketEventsEnabled = import.meta.env.VITE_UPDATES === "true";
 
 const post = (path, values) => request(path, { method: "POST", body: JSON.stringify(values) });
 export const invitation = (token, action) => post("/invitations/" + action, { token });
