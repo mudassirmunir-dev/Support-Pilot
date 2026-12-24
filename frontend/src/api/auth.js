@@ -25,12 +25,12 @@ export async function readSession() {
 
 export function onSessionChange(callback) {
   if (!supabase) return () => {};
-  const { data } = supabase.auth.onAuthStateChange((_event, session) => callback(session));
+  const { data } = supabase.auth.onAuthStateChange((event, session) => callback(session, event));
   return () => data.subscription.unsubscribe();
 }
 
 export async function signUp({ email, password }) {
-  const { data, error } = await client().auth.signUp({ email, password });
+  const { data, error } = await client().auth.signUp({ email, password, options: { emailRedirectTo: location.origin + "/" } });
   if (error) throw new Error(normaliseError(error));
   return data;
 }
@@ -44,4 +44,19 @@ export async function signIn({ email, password }) {
 export async function signOut() {
   const { error } = await client().auth.signOut();
   if (error) throw new Error(normaliseError(error));
+}
+
+export async function recover(email) {
+  const { error } = await client().auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/" });
+  if (error) throw error;
+}
+
+export async function resend(email) {
+  const { error } = await client().auth.resend({ type: "signup", email, options: { emailRedirectTo: location.origin + "/" } });
+  if (error) throw error;
+}
+
+export async function updateAccount(values) {
+  const { error } = await client().auth.updateUser(values);
+  if (error) throw error;
 }
