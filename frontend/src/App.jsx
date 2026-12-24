@@ -27,8 +27,12 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    document.querySelector("h1")?.focus();
+  }, [page, session?.user.id]);
+
   if (session === undefined) {
-    return <main className="app-shell centered"><p>Restoring your secure session…</p></main>;
+    return <main className="app-shell centered"><p role="status">Restoring your secure session…</p></main>;
   }
 
   if (session) {
