@@ -138,7 +138,7 @@ def test_local_isolation():
         new_pdf = Path("data/samples/south/policy.pdf").read_bytes()
 
         def replace(content):
-            return api.post(n + "/documents", params={"replace_id": old}, headers=north_owner,
+            return api.put(n + "/documents/" + old, headers=north_owner,
                             files={"file": ("north.pdf", content, "application/pdf")})
 
         assert replace(b"invalid").status_code == 422
@@ -146,7 +146,7 @@ def test_local_isolation():
         assert before["sources"][0]["version"] == old
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(replace, [new_pdf, new_pdf]))
-        assert all(r.status_code == 201 for r in results)
+        assert all(r.status_code == 200 for r in results)
         current = results[0].json()["id"]
         assert current != old and current == results[1].json()["id"]
         assert len(api.get(n + "/documents", headers=north_owner).json()) == 1

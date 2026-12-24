@@ -37,8 +37,17 @@ def upload_document(
     workspace_id: UUID,
     session: CurrentSession,
     file: UploadFile = File(...),
-    replace_id: UUID | None = None,
 ):
+    return _publish(workspace_id, session, file, None)
+
+
+@router.put("/{document_id}")
+def replace_document(workspace_id: UUID, document_id: UUID, session: CurrentSession,
+                     file: UploadFile = File(...)):
+    return _publish(workspace_id, session, file, document_id)
+
+
+def _publish(workspace_id: UUID, session: CurrentSession, file: UploadFile, replace_id: UUID | None):
     require_workspace_owner(session, workspace_id)
 
     pdf_bytes = file.file.read(MAX_BYTES + 1)
