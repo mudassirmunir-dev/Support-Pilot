@@ -27,7 +27,7 @@ export default function Documents({ workspaceId }) {
   }, [workspaceId, revision]);
 
   return (
-    <section className="panel">
+    <section id="policies" tabIndex={-1} className="panel">
       <h2>Policy documents</h2>
       <UploadForm workspaceId={workspaceId} onUploaded={refresh} />
       <div className="list-heading">
@@ -39,7 +39,7 @@ export default function Documents({ workspaceId }) {
         : documents.length ? (
           <ul className="documents">
             {documents.map(({ id, filename, status }) => (
-              <li key={id}><span>{filename}</span><strong>{status}</strong></li>
+              <li key={id}><span>{filename}</span><strong className="badge">{status}</strong></li>
             ))}
           </ul>
         ) : <p>No policies uploaded yet.</p>}

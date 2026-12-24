@@ -5,7 +5,7 @@ import { createServer } from "vite";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 
-const output = "../docs/screenshots/ui04";
+const output = process.env.UI_SCREENSHOTS || "../docs/screenshots/ui04";
 await mkdir(output, { recursive: true });
 const server = await createServer({
   server: { host: "127.0.0.1", port: 5188, hmr: false },

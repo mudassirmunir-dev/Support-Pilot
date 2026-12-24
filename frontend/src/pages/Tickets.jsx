@@ -23,11 +23,14 @@ function TicketList({ rows, loading, error, refresh, renderAction }) {
   const others = rows.filter((ticket) => ticket.status !== "Open");
 
   return (
-    <section className="panel tickets">
+    <section id="tickets" tabIndex={-1} className="panel tickets">
       <div className="queue-heading">
         <h2>{renderAction ? "Support queue" : "My tickets"}</h2>
         <button className="text-button" disabled={loading} onClick={refresh}>Refresh</button>
       </div>
+      {!loading && !error && rows.length > 0 && (
+        <p className="hint">{open.length} open · {others.length} resolved</p>
+      )}
       {loading && <p role="status">Loading tickets...</p>}
       {error && <p role="alert" className="notice error">{error}</p>}
       {!loading && !error && !rows.length && <p>No tickets yet.</p>}
@@ -35,7 +38,7 @@ function TicketList({ rows, loading, error, refresh, renderAction }) {
         <article key={ticket.id}>
           <div className="ticket-meta">
             <span>Ticket #{ticket.id}</span>
-            <strong className={ticket.status === "Resolved" ? "resolved" : ""}>{ticket.status}</strong>
+            <strong className={ticket.status === "Resolved" ? "badge resolved" : "badge"}>{ticket.status}</strong>
           </div>
           <h3>{ticket.question}</h3>
           {ticket.reply && <p className="ticket-reply"><b>Owner reply</b><span>{ticket.reply}</span></p>}

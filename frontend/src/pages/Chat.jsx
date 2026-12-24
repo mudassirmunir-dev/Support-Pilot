@@ -29,7 +29,7 @@ export default function Chat({ workspaceId, tickets, onCreated }) {
   }
 
   return (
-    <section className="panel">
+    <section className="panel" id="chat" tabIndex={-1}>
       <h2>Policy chat</h2>
       {history.loading && <p role="status">Loading your conversation...</p>}
       {history.error && (
@@ -38,6 +38,7 @@ export default function Chat({ workspaceId, tickets, onCreated }) {
         </p>
       )}
       {!history.loading && !history.error && !history.rows.length && <p>Ask a question about this business’s policies.</p>}
+      <h3 id="history" tabIndex={-1}>Chat history</h3>
       <div role="log" aria-label="Policy conversation">
         {history.rows.map((message) => (
           <article key={message.message_id ?? message.id}>
@@ -50,7 +51,7 @@ export default function Chat({ workspaceId, tickets, onCreated }) {
           </article>
         ))}
       </div>
-      <form className="inline-form" onSubmit={ask}>
+      <form className="inline-form composer" onSubmit={ask}>
         <input aria-label="Policy question" placeholder="Ask about a policy" maxLength={500}
           disabled={pending} value={draft} onChange={(event) => setDraft(event.target.value)} />
         <button className="button primary" disabled={history.loading || !!history.error || pending || !draft.trim()}>

@@ -1,3 +1,4 @@
+import Brand from "../components/Brand";
 import Documents from "./Documents";
 import { CustomerSupport } from "./Tickets";
 import StaffQueue from "./StaffQueue";
@@ -50,17 +51,31 @@ export default function Dashboard({ session }) {
     }
   }
 
+  useEffect(() => {
+    document.querySelector(".dashboard-shell h1")?.focus();
+  }, [selected]);
+
+  const owner = selected?.role === "owner";
+
   return (
     <main className="app-shell dashboard-shell">
       <header className="nav">
-        <span className="brand">SupportPilot</span>
+        <Brand />
         <div className="account"><span>{session.user.email}</span><button className="text-button" onClick={() => signOut().catch((nextError) => setError(nextError.message))}>Sign out</button></div>
       </header>
       {error && <p className="notice error" role="alert">{error}</p>}
       {selected ? (
         <section className="workspace" key={selected.id}>
           <button className="text-button" onClick={() => setSelected(null)}>Back to workspaces</button>
-          <h1>{selected.name}</h1>
+          <div className="workspace-heading">
+            <h1 tabIndex={-1}>{selected.name}</h1>
+            <span className="badge">{owner ? "Owner" : "Customer"}</span>
+          </div>
+          <nav className="jump" aria-label="Workspace sections">
+            <a href={owner ? "#policies" : "#chat"}>{owner ? "Policy documents" : "Policy chat"}</a>
+            {!owner && <a href="#history">Chat history</a>}
+            <a href="#tickets">{owner ? "Support queue" : "My tickets"}</a>
+          </nav>
           <div className="workspace-tools">
             {selected.role === "owner" && (
               <>
@@ -76,9 +91,9 @@ export default function Dashboard({ session }) {
       ) : (
         <>
           <section className="dashboard-header">
-            <p className="eyebrow">Business dashboard</p>
-            <h1>Your support workspaces</h1>
-            <p className="lead">Start by creating one workspace for each business you support.</p>
+            <p className="eyebrow">Dashboard</p>
+            <h1 tabIndex={-1}>Your support workspaces</h1>
+            <p className="lead">Open a workspace to get support or manage your business policies.</p>
           </section>
           <section className="panel" aria-labelledby="create-workspace-heading">
             <h2 id="create-workspace-heading">Create a workspace</h2>
@@ -98,7 +113,7 @@ export default function Dashboard({ session }) {
             ) : loading ? <p role="status">Loading workspaces...</p> : workspaces.length ? <ul className="workspace-list">{workspaces.map((workspace, index) => (
               <li key={workspace.id || index}>
                 <button className="workspace-open" onClick={() => setSelected(workspace)}>
-                  <strong>{workspaceName(workspace)}</strong><span>Open workspace &rarr;</span>
+                  <strong>{workspaceName(workspace)}</strong><span className="badge">{workspace.role}</span><span>Open workspace &rarr;</span>
                 </button>
               </li>
             ))}</ul> : <p className="empty-state">No workspaces yet. Create one above to begin.</p>}
