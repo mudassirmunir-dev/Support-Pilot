@@ -34,3 +34,10 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
   - [x] Rehearse the owner and customer journeys in Chrome with fictional accounts and simulated API responses.
   - [x] Verify all 11 backup screenshots in the [offline viewer](docs/SupportPilot-UI05.html) and check nine public GitHub links.
   - [ ] Rehearse with the team using live services and record the attendees, revision and result.
+
+## Follow-up frontend work
+
+- [x] **UI-06 · #27** — The [redesign](docs/ui-review/README.md) merged in [PR #28](https://github.com/mudassirmunir-dev/Support-Pilot/pull/28).
+- [ ] **UI-07 · #30** — Customer access and invitation controls implemented against a proposed contract. Waiting for #29 and live verification.
+- [ ] **UI-08 · #33** — Recovery, search, filtering and support controls implemented. Document updates and persistent conversation events require #32 and live verification.
+- [ ] **UI-09 · #36** — [Onboarding, test evidence and staging handoff](docs/customer-support.md) prepared. Staging and team rehearsal deferred.

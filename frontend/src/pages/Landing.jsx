@@ -25,6 +25,7 @@ export default function Landing({ onNavigate }) {
             </button>
             <button className="text-button" onClick={() => onNavigate("login")}>Sign in</button>
           </div>
+          <button className="text-button" onClick={() => onNavigate("customer")}>Customer access and invitations →</button>
         </div>
         <section className="preview" aria-label="Example cited answer">
           <div className="sample">
