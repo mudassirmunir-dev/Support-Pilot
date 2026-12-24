@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { validateUpload } from "../api/validateUpload";
 import { changeDocument, listDocuments } from "../api/client";
+import Setup from "./Setup";
 import UploadForm from "../components/UploadForm";
 
-export default function Documents({ workspaceId }) {
+export default function Documents({ workspaceId, business }) {
   const [documents, setDocuments] = useState([]);
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -59,43 +60,46 @@ export default function Documents({ workspaceId }) {
   }, [workspaceId, revision]);
 
   return (
-    <section id="policies" tabIndex={-1} className="panel">
-      <h2>Policy documents</h2>
-      <UploadForm workspaceId={workspaceId} disabled={!!busy}
-        onStart={() => { setProblem(""); setNotice(""); }}
-        onUploaded={name => { setNotice(name + " uploaded."); refresh(); }} />
-      <div className="list-heading">
-        <h3>Documents</h3>
-        <button className="text-button" disabled={loading || !!busy} onClick={refresh}>Refresh</button>
-      </div>
-      {busy && <p role="status">{busy}</p>}
-      {problem && <p role="alert" className="notice error">{problem}</p>}
-      {notice && <p role="status" className="notice success">{notice}</p>}
-      {!loading && !error && <p className="hint">{documents.length} total · {documents.filter(d => d.status.toLowerCase() === "indexed").length} indexed</p>}
-      {loading ? <p role="status">Loading documents...</p>
-        : error ? <p role="alert" className="notice error">{error}</p>
-        : documents.length ? (
-          <ul className="documents">
-            {documents.map(doc => (
-              <li key={doc.id}>
-                <div className="policy-record">
-                  <strong>{doc.filename}</strong>
-                  <p className="hint" title={doc.id}>Version {doc.id.slice(0, 8)}</p>
-                  {doc.status.toLowerCase() === "failed" && <p className="notice error">{doc.error || "Indexing failed. Check that the PDF has readable text."}</p>}
-                  <div className="policy-actions">
-                    <label>Replace {doc.filename}<input type="file" accept=".pdf" disabled={!!busy} onChange={event => {
-                      const file = event.target.files[0];
-                      event.target.value = "";
-                      if (file) change(doc, file);
-                    }} /></label>
-                    <button disabled={!!busy} className="text-button" onClick={() => change(doc)}>Delete policy</button>
+    <div>
+      <section id="policies" tabIndex={-1} className="panel">
+        <h2>Policy documents</h2>
+        <UploadForm workspaceId={workspaceId} disabled={!!busy}
+          onStart={() => { setProblem(""); setNotice(""); }}
+          onUploaded={name => { setNotice(name + " uploaded."); refresh(); }} />
+        <div className="list-heading">
+          <h3>Documents</h3>
+          <button className="text-button" disabled={loading || !!busy} onClick={refresh}>Refresh</button>
+        </div>
+        {busy && <p role="status">{busy}</p>}
+        {problem && <p role="alert" className="notice error">{problem}</p>}
+        {notice && <p role="status" className="notice success">{notice}</p>}
+        {!loading && !error && <p className="hint">{documents.length} total · {documents.filter(d => d.status.toLowerCase() === "indexed").length} indexed</p>}
+        {loading ? <p role="status">Loading documents...</p>
+          : error ? <p role="alert" className="notice error">{error}</p>
+          : documents.length ? (
+            <ul className="documents">
+              {documents.map(doc => (
+                <li key={doc.id}>
+                  <div className="policy-record">
+                    <strong>{doc.filename}</strong>
+                    <p className="hint" title={doc.id}>Version {doc.id.slice(0, 8)}</p>
+                    {doc.status.toLowerCase() === "failed" && <p className="notice error">{doc.error || "Indexing failed. Check that the PDF has readable text."}</p>}
+                    <div className="policy-actions">
+                      <label>Replace {doc.filename}<input type="file" accept=".pdf" disabled={!!busy} onChange={event => {
+                        const file = event.target.files[0];
+                        event.target.value = "";
+                        if (file) change(doc, file);
+                      }} /></label>
+                      <button disabled={!!busy} className="text-button" onClick={() => change(doc)}>Delete policy</button>
+                    </div>
                   </div>
-                </div>
-                <strong className="badge">{doc.status}</strong>
-              </li>
-            ))}
-          </ul>
-        ) : <p>No policies uploaded yet.</p>}
-    </section>
+                  <strong className="badge">{doc.status}</strong>
+                </li>
+              ))}
+            </ul>
+          ) : <p>No policies uploaded yet.</p>}
+      </section>
+      <Setup business={business} workspaceId={workspaceId} documents={loading || error ? null : documents} />
+    </div>
   );
 }

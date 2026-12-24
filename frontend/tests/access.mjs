@@ -105,9 +105,9 @@ try {
   await shot("invitation");
   await click("Accept invitation");
   await see("Gift return");
-  await page.getByRole("searchbox").fill("missing");
+  await page.getByRole("searchbox",{name:"Search chat history"}).fill("missing");
   await see("No matching conversations.");
-  await page.getByRole("searchbox").fill("");
+  await page.getByRole("searchbox",{name:"Search chat history"}).fill("");
   await page.locator(".tickets summary").press("Enter");
   await page.getByLabel("Message",{exact:true}).fill("I found the order number.");
   await click("Send and reopen");

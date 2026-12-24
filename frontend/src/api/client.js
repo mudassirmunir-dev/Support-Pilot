@@ -31,7 +31,9 @@ async function request(path, options = {}) {
     const detail = Array.isArray(payload.detail)
       ? payload.detail.map((item) => item.msg).join(" ")
       : payload.detail;
-    throw new Error(detail || payload.message || "The request could not be completed.");
+    const error = new Error(detail || payload.message || "The request could not be completed.");
+    error.status = response.status;
+    throw error;
   }
   return payload;
 }
@@ -109,3 +111,9 @@ export function changeDocument(id, doc, file) {
 }
 export const ticketEvent = (id, ticket, event) =>
   post(workspacePath(id, "tickets/" + encodeURIComponent(ticket) + "/events"), event);
+
+export const publishPortal = (id, settings) => post(workspacePath(id, "publish"), settings);
+
+export const reportsEnabled = import.meta.env.VITE_REPORTS === "true";
+export const report = (id, view, signal) =>
+  request(id ? workspacePath(id, "reports/" + view) : "/admin/" + view, { signal });

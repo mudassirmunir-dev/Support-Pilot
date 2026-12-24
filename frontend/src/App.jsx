@@ -3,12 +3,14 @@ import { onSessionChange, readSession } from "./api/auth";
 import Account from "./pages/Account";
 import Access from "./pages/Access";
 import Dashboard from "./pages/Dashboard";
+import Information from "./pages/Information";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
 const params = new URLSearchParams(location.hash.slice(1));
 const incoming = params.get("invite");
+const support = new URLSearchParams(location.search).get("support") === "1";
 if (incoming) {
   sessionStorage.setItem("pending-invitation", incoming);
   history.replaceState(null, "", location.pathname + location.search);
@@ -17,8 +19,8 @@ if (incoming) {
 export default function App() {
   const [session, setSession] = useState(undefined);
   const [token, setToken] = useState(() => sessionStorage.getItem("pending-invitation"));
-  const [customer, setCustomer] = useState(Boolean(token));
-  const [page, setPage] = useState(token ? "customer" : "landing");
+  const [customer, setCustomer] = useState(Boolean(token) || support);
+  const [page, setPage] = useState(token ? "customer" : support ? "login" : "landing");
   const [expired, setExpired] = useState(false);
   function navigate(next) {
     if (next === "customer") setCustomer(true);
@@ -50,7 +52,7 @@ export default function App() {
       setSession(nextSession);
       if (event === "PASSWORD_RECOVERY") setPage("reset");
       else if (!nextSession) {
-        setPage(sessionStorage.getItem("pending-invitation") ? "customer" : "landing");
+        setPage(sessionStorage.getItem("pending-invitation") ? "customer" : support && event !== "SIGNED_OUT" ? "login" : "landing");
         if (event === "SIGNED_OUT") {
           history.replaceState(null, "", "/");
           setCustomer(Boolean(sessionStorage.getItem("pending-invitation")));
@@ -81,6 +83,10 @@ export default function App() {
     window.addEventListener("access-denied", denied);
     return () => window.removeEventListener("access-denied", denied);
   }, [session]);
+
+  if (["/privacy", "/terms"].includes(location.pathname)) {
+    return <Information privacy={location.pathname === "/privacy"} />;
+  }
 
   if (session === undefined) {
     return <main className="app-shell centered"><p role="status">Restoring your secure session…</p></main>;

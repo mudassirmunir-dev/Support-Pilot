@@ -21,8 +21,16 @@ export default function Tickets({ workspaceId, renderAction }) {
 
 function TicketList({ workspaceId, rows, loading, error, refresh, renderAction }) {
   const [filter, setFilter] = useState("All");
-  const open = rows.filter((ticket) => ticket.status === "Open");
-  const others = rows.filter((ticket) => ticket.status !== "Open");
+  const [query, setQuery] = useState("");
+  const [date, setDate] = useState("");
+  const visible = rows.filter(ticket => {
+    const timestamp = Date.parse(ticket.created_at);
+    const day = Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10);
+    return (!date || day === date) && [ticket.question, ticket.id, ticket.reply]
+      .join(" ").toLowerCase().includes(query.trim().toLowerCase());
+  });
+  const open = visible.filter((ticket) => ticket.status === "Open");
+  const others = visible.filter((ticket) => ticket.status !== "Open");
 
   return (
     <section id="tickets" tabIndex={-1} className="panel tickets">
@@ -33,6 +41,20 @@ function TicketList({ workspaceId, rows, loading, error, refresh, renderAction }
       {!loading && !error && rows.length > 0 && (
         <p className="hint">{open.length} open · {others.length} resolved</p>
       )}
+      {rows.length > 0 && !error && <>
+        <label>Find a ticket<input type="search" placeholder="Reference, question or reply"
+          value={query} onChange={e => setQuery(e.target.value)} /></label>
+        {renderAction && <details className="record">
+          <summary>Ticket analytics</summary>
+          <label>Opened on (UTC)<input type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+          {visible.length > 0 && <div className="analysis">
+            <strong>{Math.round(100 * others.length / visible.length)}% resolved</strong>
+            <div aria-hidden="true"><span style={{width: 100 * others.length / visible.length + "%"}} /></div>
+            <p>Resolved tickets out of {visible.length} matching tickets, across all statuses.</p>
+          </div>}
+        </details>}
+        {(date || query) && <button className="text-button" onClick={() => { setDate(""); setQuery(""); }}>Clear search and date</button>}
+      </>}
       <label className="filter">Ticket status
         <select value={filter} onChange={event => setFilter(event.target.value)}>
           <option value="All">All tickets</option><option value="Open">Open tickets</option><option value="Resolved">Resolved tickets</option>
@@ -41,7 +63,8 @@ function TicketList({ workspaceId, rows, loading, error, refresh, renderAction }
       {loading && <p role="status">Loading tickets...</p>}
       {error && <p role="alert" className="notice error">{error}</p>}
       {!loading && !error && !rows.length && <p>No tickets yet.</p>}
-      {!loading && !error && rows.length > 0 && filter !== "All" && !rows.some(t => t.status === filter) &&
+      {!loading && !error && rows.length > 0 && !visible.length && <p role="status">No matching tickets.</p>}
+      {!loading && !error && visible.length > 0 && filter !== "All" && !visible.some(t => t.status === filter) &&
         <p role="status">No {filter.toLowerCase()} tickets.</p>}
       {!error && [...open, ...others].filter(t => filter === "All" || t.status === filter).map((ticket) => (
         <article key={ticket.id}>

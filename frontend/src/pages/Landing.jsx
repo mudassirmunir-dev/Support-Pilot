@@ -12,10 +12,13 @@ export default function Landing({ onNavigate }) {
     <main className="app-shell landing-shell">
       <nav className="nav" aria-label="Primary navigation">
         <Brand />
-        <a className="how-link" href="#how">How it works</a>
+        <div className="site-links">
+          <a href="#features">Features</a><a href="#how">How it works</a>
+          <a href="#pricing">Pricing</a><a href="#about">About</a><a href="#contact">Contact</a>
+        </div>
         <button className="button secondary" onClick={() => onNavigate("login")}>Sign in</button>
       </nav>
-      <section className="hero">
+      <section className="hero" id="features">
         <div>
           <h1 tabIndex={-1}>Customer answers.<br /><em>Backed by policy.</em></h1>
           <p className="lead">Upload your business policies. Customers get answers with page citations and can turn unresolved questions into support tickets.</p>
@@ -34,6 +37,7 @@ export default function Landing({ onNavigate }) {
             <p>You can return unused items within <strong>14 days</strong> of delivery.</p>
             <Citation expanded source={{ file: "Returns policy.pdf", page: 1,
               excerpt: "Return unused items within 14 days of delivery." }} />
+            <div className="handoff"><Icon name="ticket" /> Gift without a receipt? Ask the team to review your return.</div>
           </div>
         </section>
       </section>
@@ -42,6 +46,12 @@ export default function Landing({ onNavigate }) {
           <div key={icon}><Icon name={icon} /><h2>{title}</h2><p>{text}</p></div>
         ))}
       </section>
+      <footer className="site-footer">
+        <section id="about"><h2>About</h2><p>SupportPilot helps small teams answer policy questions and keep the exceptions in one shared inbox.</p></section>
+        <section id="pricing"><h2>Pricing</h2><p>Plans and rates are pending approval. Online checkout is unavailable.</p></section>
+        <section id="contact"><h2>Contact</h2><p><a href="https://github.com/mudassirmunir-dev/Support-Pilot/issues/new">Ask the project team on GitHub</a>. Issues are public. Keep private details in your store’s support chat.</p></section>
+        <div className="site-links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+      </footer>
     </main>
   );
 }

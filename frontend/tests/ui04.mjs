@@ -11,6 +11,8 @@ const server = await createServer({
   server: { host: "127.0.0.1", port: 5188, hmr: false },
   define: {
     "import.meta.env.VITE_API_URL": JSON.stringify("http://127.0.0.1:8000"),
+    "import.meta.env.VITE_REPORTS": JSON.stringify("false"),
+    "import.meta.env.VITE_PUBLIC_HELP": JSON.stringify("false"),
     "import.meta.env.VITE_MEMBERS": JSON.stringify("false"),
     "import.meta.env.VITE_UPDATES": JSON.stringify("false"),
   },
@@ -124,13 +126,18 @@ try {
   const shot = async (name,width=390) => {
     await page.setViewportSize({width,height:844});
     await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0,0); });
-    await page.screenshot({path:output+"/"+name+".png",fullPage:true,animations:"disabled",
+    await page.screenshot({path:output+"/"+name+(process.env.UI_JPEG ? ".jpg" : ".png"),quality:process.env.UI_JPEG ? 78 : undefined,fullPage:true,animations:"disabled",
       style:'body::before {content:"SUPPORTPILOT    /    FICTIONAL DEMO    /    SIMULATED API";display:block;background:#172b50;color:white;text-align:center;font:600 11px/1.5 system-ui;letter-spacing:.06em;padding:9px 4px;}'});
   };
 
   await page.goto(server.resolvedUrls.local[0]);
   await see("Create your workspace");
   await fit("landing");
+  await shot("home",1280);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  assert.equal(await page.locator(".sample .question").evaluate(el => getComputedStyle(el).animationName),"none");
+  await page.getByRole("link",{name:"Pricing"}).press("Enter");
+  assert.equal(new URL(page.url()).hash,"#pricing");
   await click("Create your workspace");
   await see("Create your account");
   await fit("registration");
@@ -189,6 +196,12 @@ try {
   await file.setInputFiles("../data/samples/north/policy.pdf");
   await click("Upload PDF");
   await see("indexed");
+  await page.locator("#setup summary").press("Enter");
+  await page.getByLabel("Assistant name").fill("Rae");
+  await see("Rae");
+  assert.ok(await page.getByRole("button",{name:"Publish portal"}).isDisabled());
+  await fit("setup");
+  await page.locator("#setup summary").press("Enter");
   const response = page.getByLabel("Reply to customer");
   await response.fill(reply);
   await click("Reply and resolve");
@@ -196,6 +209,13 @@ try {
   assert.equal(await response.inputValue(),reply);
   await click("Reply and resolve");
   await see("Resolved");
+  await see(reply);
+  await page.getByLabel("Find a ticket").fill("1042");
+  await page.locator(".tickets summary").press("Enter");
+  await see("100% resolved");
+  await page.getByLabel("Opened on").fill("2000-01-01");
+  await see("No matching tickets.");
+  await click("Clear search and date");
   await see(reply);
   await fit("owner queue");
   await shot("owner",1280);
@@ -244,7 +264,7 @@ try {
   await see(reply);
   await shot("fallback",1280);
   assert.deepEqual(errors,[]);
-  console.log("UI-04 passed. Seven fictional screenshots saved in",output);
+  console.log("UI-04 passed. Eight fictional screenshots saved in",output);
 } finally {
   await browser?.close();
   await server.close();
