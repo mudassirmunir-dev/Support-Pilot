@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { signUp } from "../api/auth";
+import * as auth from "../api/auth";
 import SessionGate from "../components/SessionGate";
 
-export default function Register({ onNavigate }) {
+export default function Register({ onNavigate, customer }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -15,7 +15,7 @@ export default function Register({ onNavigate }) {
     setNotice("");
     setPending(true);
     try {
-      const { session } = await signUp({ email, password });
+      const { session } = await auth.signUp({ email, password });
       if (!session) setNotice("Check your email to confirm your account, then return here to sign in.");
     } catch (nextError) {
       setError(nextError.message);
@@ -24,12 +24,16 @@ export default function Register({ onNavigate }) {
     }
   }
 
-  return <SessionGate title="Create your account" footer={<>Already registered? <button className="link-button" onClick={() => onNavigate("login")}>Sign in</button></>}>
+  return <SessionGate title="Create your account" description={customer ? "Use the email your store invited. Confirm your email, then reopen the invitation." : undefined} footer={<>Already registered? <button className="link-button" onClick={() => onNavigate("login")}>Sign in</button></>}>
     <form onSubmit={submit} className="form">
       <label>Email<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
       <label>Password<span className="hint">Use at least 8 characters.</span><input type="password" autoComplete="new-password" minLength="8" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
       {error && <p className="notice error" role="alert">{error}</p>}
       {notice && <p className="notice success" role="status">{notice}</p>}
+      {notice && <button type="button" className="text-button" onClick={async () => {
+        try { await auth.resend(email); setNotice("Confirmation sent. Check your inbox."); }
+        catch (err) { setError(err.message); }
+      }}>Resend confirmation</button>}
       <button className="button primary" disabled={pending}>{pending ? "Creating account…" : "Create account"}</button>
     </form>
   </SessionGate>;

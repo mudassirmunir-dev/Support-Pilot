@@ -7,6 +7,10 @@ import TicketForm from "../components/TicketForm";
 export default function Chat({ workspaceId, tickets, onCreated }) {
   const ticketed = new Set(tickets.map((ticket) => ticket.message_id));
   const history = useRecords(listMessages, workspaceId);
+  const [search, setSearch] = useState("");
+  const matches = history.rows.filter(row =>
+    [row.question, row.text, ...(row.sources || []).map(source => source.file)]
+      .join(" ").toLowerCase().includes(search.trim().toLowerCase()));
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -20,6 +24,7 @@ export default function Chat({ workspaceId, tickets, onCreated }) {
     try {
       const answer = await askQuestion(workspaceId, question);
       history.setRows((rows) => [...rows, { ...answer, question }]);
+      setSearch("");
       setDraft("");
     } catch (err) {
       setError(err.message);
@@ -39,8 +44,11 @@ export default function Chat({ workspaceId, tickets, onCreated }) {
       )}
       {!history.loading && !history.error && !history.rows.length && <p>Ask a question about this business’s policies.</p>}
       <h3 id="history" tabIndex={-1}>Chat history</h3>
+      {history.rows.length > 0 && <input className="search" type="search" aria-label="Search chat history"
+        value={search} onChange={event => setSearch(event.target.value)} placeholder="Search questions, answers or files" />}
+      {search && !matches.length && <p role="status">No matching conversations.</p>}
       <div role="log" aria-label="Policy conversation">
-        {history.rows.map((message) => (
+        {matches.map((message) => (
           <article key={message.message_id ?? message.id}>
             <p className="question">{message.question}</p>
             {message.mode === "excerpt" && <strong className="excerpt-label">Policy excerpt</strong>}

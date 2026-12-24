@@ -163,3 +163,15 @@ input::file-selector-button { font: inherit; cursor: pointer; background: var(--
   .tickets .button { width: 100%; }
   .queue-heading { flex-wrap: wrap; gap: .5rem; }
 }
+
+.account { flex-wrap: wrap; }
+.actions, .filter { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.filter { margin: 1rem 0; justify-content: space-between; }
+.filter select { font: inherit; padding: .55rem; border: 1px solid #788397; background: white; color: var(--ink); border-radius: var(--radius); min-height: 44px; }
+.record { padding: 1rem 0; border-top: 1px solid var(--line); margin-top: 1rem; }
+.record summary { padding: .65rem 0; }
+.documents li > div { min-width: 0; }
+.search { margin: 1rem 0; }
+#members form { flex-wrap: wrap; }
+#members input { min-width: min(100%, 14rem); }
+@media(max-width: 620px) { .account { gap: .5rem; } .account span { width: 100%; } }

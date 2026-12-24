@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "test:ui04": "node tests/ui04.mjs",
+    "test:access": "node tests/access.mjs",
     "test:ui03": "node tests/ui03.mjs",
     "build": "vite build",
     "preview": "vite preview"

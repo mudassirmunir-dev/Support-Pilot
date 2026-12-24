@@ -23,6 +23,11 @@ async function request(path, options = {}) {
 
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      window.dispatchEvent(new CustomEvent("access-denied", {
+        detail: { user: session.user.id, status: response.status, path },
+      }));
+    }
     const detail = Array.isArray(payload.detail)
       ? payload.detail.map((item) => item.msg).join(" ")
       : payload.detail;
@@ -82,3 +87,25 @@ export function resolveTicket(id, ticketId, reply) {
     method: "PATCH", body: JSON.stringify({ reply }),
   });
 }
+
+// Opt in only when the API implements the contracts in docs/customer-support.md.
+export const membersEnabled = import.meta.env.VITE_MEMBERS === "true";
+export const updatesEnabled = import.meta.env.VITE_UPDATES === "true";
+
+const post = (path, values) => request(path, { method: "POST", body: JSON.stringify(values) });
+export const invitation = (token, action) => post("/invitations/" + action, { token });
+export const listMembers = (id, signal) => request(workspacePath(id, "members"), { signal });
+export const invite = (id, email) => post(workspacePath(id, "invitations"), { email });
+export const memberAction = (id, target, action) => {
+  const resource = action === "remove" ? "members/" : "invitations/";
+  return post(workspacePath(id, resource + encodeURIComponent(target) + "/" + action), {});
+};
+export function changeDocument(id, doc, file) {
+  const path = workspacePath(id, "documents/" + encodeURIComponent(doc));
+  if (!file) return request(path, { method: "DELETE" });
+  const body = new FormData();
+  body.append("file", file);
+  return request(path, { method: "PUT", body });
+}
+export const ticketEvent = (id, ticket, event) =>
+  post(workspacePath(id, "tickets/" + encodeURIComponent(ticket) + "/events"), event);
