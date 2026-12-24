@@ -28,3 +28,27 @@ def test_windows_overlap_without_duplicate_tail():
     assert [len(s.split()) for s in chunk_page("day " * 400)] == [200, 200, 60]
     with pytest.raises(ValueError):
         chunk_page("text", 5, 5)
+
+def test_invalid_embeddings_and_deadline(monkeypatch):
+    import numpy as np
+    from ai import index
+
+    monkeypatch.setattr(index, "extract_pages", lambda _: [(1, "Policy")])
+    monkeypatch.setattr(index, "chunk_page", lambda text: [text])
+    params = dict(workspace_id="one", document_id="two", file="file.pdf")
+    for value in (0, np.nan, np.inf):
+        monkeypatch.setattr(index, "embed", lambda _: np.full((1, 384), value))
+        with pytest.raises(ValueError, match="Invalid embedding"):
+            index.index_pdf(b"pdf", **params)
+    monkeypatch.setattr(index, "monotonic", iter([0, 181]).__next__)
+    with pytest.raises(TimeoutError):
+        index.index_pdf(b"pdf", **params)
+
+
+def test_mixed_scan_rejected():
+    with pymupdf.open() as doc:
+        doc.new_page().insert_text((72, 72), "Terms")
+        image = doc[0].get_pixmap().tobytes()
+        doc.new_page().insert_image(pymupdf.Rect(10, 10, 200, 200), stream=image)
+        with pytest.raises(ValueError, match="Page 2 needs OCR"):
+            extract_pages(doc.tobytes())

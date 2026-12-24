@@ -13,7 +13,7 @@ router = APIRouter(prefix="/workspaces/{workspace_id}/chat", tags=["Chat"])
 
 class Question(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
-    question: str = Field(min_length=1)
+    question: str = Field(min_length=1, max_length=500)
 
 
 def require_customer(session: Session, workspace_id: UUID):

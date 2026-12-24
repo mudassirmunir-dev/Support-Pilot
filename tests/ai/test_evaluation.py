@@ -40,3 +40,34 @@ def test_initial_record_matches_policies():
                 "supplement.txt", "policy.pdf"}
     assert sum(r["passed"] for r in records) == 10
     assert round(median(r["ms"] for r in records)) == 833
+
+def test_independent_evidence():
+    cases = load_cases("independent")
+    first = [json.loads(line) for line in (ROOT / "docs/ai06-initial.jsonl").read_text().splitlines()]
+    retry = json.loads((ROOT / "docs/ai06-retest.jsonl").read_text())
+    for case, record in zip(cases, first, strict=True):
+        assert case.items() <= record.items()
+        assert correct(case, record, record["status"]) == record["passed"]
+        if case["kind"] == "answer":
+            pages = dict(extract_pages((ROOT / "data/samples" / case["workspace"] / "policy.pdf").read_bytes()))
+            assert case["expected"] in pages[int(case["page"])]
+    failures = [row["id"] for row in first if not row["passed"]]
+    assert failures == [retry["id"]] == ["16"]
+    assert correct(cases[5], retry, retry["status"])
+
+def test_current_retrieval_on_independent_questions():
+    from ai.index import index_pdf
+    from ai.retrieve import LocalSearch, retrieve
+
+    rows = []
+    for name in ("north", "south"):
+        pdf = ROOT / "data/samples" / name / "policy.pdf"
+        rows.extend(index_pdf(pdf.read_bytes(), workspace_id=name, document_id=name, file=pdf.name))
+    for case in load_cases("independent"):
+        if case["kind"] != "answer":
+            continue
+        store = case["workspace"]
+        matches = retrieve(case["question"], workspace_id=store,
+                           store=LocalSearch(rows, frozenset({store})))
+        assert matches[0].passage.page == int(case["page"])
+        assert case["expected"] in matches[0].passage.text

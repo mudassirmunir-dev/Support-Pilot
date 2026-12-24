@@ -56,6 +56,7 @@ class WorkspaceSearch:
                     file=row["filename"],
                     page=row["page_number"],
                     text=row["content"],
+                    version=row["document_id"],
                 ),
                 score=row["score"],
             )

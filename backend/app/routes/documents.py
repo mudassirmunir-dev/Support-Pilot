@@ -1,3 +1,4 @@
+from hashlib import sha256
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
@@ -36,6 +37,7 @@ def upload_document(
     workspace_id: UUID,
     session: CurrentSession,
     file: UploadFile = File(...),
+    replace_id: UUID | None = None,
 ):
     require_workspace_owner(session, workspace_id)
 
@@ -51,16 +53,20 @@ def upload_document(
         indexed = index_pdf(
             pdf_bytes, workspace_id=str(workspace_id), document_id=document_id, file=filename
         )
-    except ValueError:
-        raise HTTPException(422, "Upload a readable text PDF with a filename") from None
+    except TimeoutError as exc:
+        raise HTTPException(503, str(exc)) from None
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
 
     return backend_rpc(
-        "save_indexed_document",
+        "publish_policy",
         {
             "p_user_id": str(session.user_id),
             "p_workspace_id": str(workspace_id),
             "p_document_id": document_id,
             "p_filename": filename,
+            "p_previous": str(replace_id) if replace_id else None,
+            "p_hash": sha256(pdf_bytes).hexdigest(),
             "p_chunks": [
                 {
                     "page_number": chunk.passage.page,
@@ -71,3 +77,12 @@ def upload_document(
             ],
         },
     )
+
+
+@router.delete("/{document_id}")
+def remove_document(workspace_id: UUID, document_id: UUID, session: CurrentSession):
+    require_workspace_owner(session, workspace_id)
+    return backend_rpc("remove_policy", {
+        "p_user_id": str(session.user_id), "p_workspace_id": str(workspace_id),
+        "p_document_id": str(document_id),
+    })
