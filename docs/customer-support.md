@@ -4,11 +4,11 @@
 
 The UI uses the existing Supabase client for registration, confirmation resend, recovery email, password changes and profile updates. The workspace URL is a navigation hint. The client first loads the signed-in user's workspace list and opens only an authorized match. Returning to the tab checks membership again. A forbidden workspace request clears that view, and HTTP 401 leads to sign-in.
 
-Chat history searches the loaded questions, answers and source filenames. The queue filters the loaded tickets by status. Document and ticket totals come from the current API lists. Owners can replace and delete indexed policies with the API in [PR #39](https://github.com/mudassirmunir-dev/Support-Pilot/pull/39). The server requires [migration 011](../supabase/migrations/011_policy_versions.sql). Membership management, archiving and ticket conversations are still missing from the merged API.
+Chat history searches the loaded questions, answers and source filenames. The queue filters the loaded tickets by status. Document and ticket totals come from the current API lists. Owners can replace and delete indexed policies with the API in [PR #39](https://github.com/mudassirmunir-dev/Support-Pilot/pull/39). The server requires [migration 011](../supabase/migrations/011_policy_versions.sql). Migrations 012–015 add memberships, publishing and ticket conversations. Policy replacement and deletion remove old versions from public selection.
 
 ## Owner onboarding
 
-1. Choose **Create your workspace**, register, confirm the email if prompted and sign in. Create a business workspace and open it.
+1. Choose **Create your workspace**, enter the business name, confirm your email and sign in. Open the automatically created workspace.
 2. Upload one text-based PDF of up to 5 MB. Check indexing status and refresh the list. For a failed index, check that the PDF contains readable text.
 3. Use **Replace** to select a text PDF and confirm both names. For a conflict, review the refreshed list before retrying. **Delete policy** requires confirmation. Existing chat citations remain available. Document and citation labels show the first eight characters of the immutable version ID. Older citations may have no version.
 4. When membership support is enabled, open **Customers**. Invite the customer's email. Share a fresh link only with the intended recipient. Resend or revoke a pending invitation, or remove a member to end access.
@@ -22,9 +22,9 @@ Chat history searches the loaded questions, answers and source filenames. The qu
 4. Open and confirm a ticket under a message. Filter **My tickets** and refresh to see replies. With updates enabled, send a follow-up or reopen a resolved ticket with a new message.
 5. Use **Profile** to update a display name. For a lost password choose **Forgot password?** on the sign-in form and follow the emailed link. Sign out before handing over a shared device.
 
-## Proposed API contracts for backend coordination
+## Membership and support API contracts
 
-Both switches default to false. The current backend does not implement these proposed extensions. Confirm payloads, CORS, authorization, delivery and persistence with the backend lead before enabling either switch. Browser controls do not grant access.
+Both switches default to true. Apply migrations and configure delivery before rollout. See [release operations](business-release.md).
 
 ### #29 and #30 · VITE_MEMBERS
 
@@ -41,7 +41,7 @@ Both switches default to false. The current backend does not implement these pro
 
 From `frontend/` with Node and Chrome installed, run `npm ci`, `npm run build`, `node --test tests/ui02.test.js`, `npm run test:ui03`, `npm run test:ui04` and `npm run test:access`. Set `UI_SCREENSHOTS` to a scratch directory to leave previous evidence unchanged. Set `ACCESS_SHOTS` to a directory to regenerate the new examples.
 
-The browser suites simulate auth and HTTP. The access suite enables the proposed integrations only inside its Vite test server. [Invitation preview](screenshots/access/invitation.png) · [Customer follow-up](screenshots/access/customer.png) · [Owner controls](screenshots/access/members.png)
+The browser suites simulate auth and HTTP. The access suite simulates the API with both switches enabled. [Invitation preview](screenshots/access/invitation.png) · [Customer follow-up](screenshots/access/customer.png) · [Owner controls](screenshots/access/members.png)
 
 ## #36 · Staging handoff
 
