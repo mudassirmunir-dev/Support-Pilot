@@ -1,4 +1,10 @@
-# Five-day SaaS scope
+# SupportPilot scope
+
+## Post-course release
+
+[AI release checks](docs/release-checks.md) cover the updated pipeline, policy replacement and isolation. A new business must be able to invite a customer without database intervention before public launch. Invitation acceptance, recovery emails, hosted deployment and operational approval remain release gates.
+
+## Original five-day scope
 
 Build a local multi-business prototype on existing equipment with no paid APIs or hosting. Use fictional English text PDFs only.
 

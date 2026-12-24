@@ -34,3 +34,9 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
   - [x] Rehearse the owner and customer journeys in Chrome with fictional accounts and simulated API responses.
   - [x] Verify all 11 backup screenshots in the [offline viewer](docs/SupportPilot-UI05.html) and check nine public GitHub links.
   - [ ] Rehearse with the team using live services and record the attendees, revision and result.
+
+## Post-course AI work
+
+- [ ] [AI-06 · #31](https://github.com/mudassirmunir-dev/Support-Pilot/issues/31) · Independent evaluation and provisioned customer checks complete. Invitation acceptance awaits #29 and #30.
+- [x] [AI-07 · #34](https://github.com/mudassirmunir-dev/Support-Pilot/issues/34) · Versioned indexing, scoped replacement and deletion, provider approval and content-free metrics implemented for local staging.
+- [ ] [AI-08 · #37](https://github.com/mudassirmunir-dev/Support-Pilot/issues/37) · CI and local staging checks implemented. See [release evidence and outstanding gates](docs/release-checks.md).

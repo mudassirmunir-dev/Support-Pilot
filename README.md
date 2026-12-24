@@ -1,5 +1,7 @@
 # SupportPilot
 
+[Post-course integration and release status](docs/release-checks.md) · Apply migration 011 and review the provider approval setting before starting the updated API.
+
 Five-day SaaS prototype for AI Engineering. A business owner registers, uploads a policy and manages tickets. Signed-in customers ask questions, inspect citations and track replies in their workspace.
 
 **Mudassir Munir completed [AI-01 through AI-05](ISSUES.md#day-5).** The [AI workflow](docs/ai-flow.md) covers PDF indexing, workspace search, cited answers and evaluation. The [backend checks](docs/isolation.md) cover chat persistence and ticket resolution. The [Day 5 verification](docs/evaluation.md#ai-05-release-verification) passed all ten AI cases, 68 Python tests and both simulated browser suites on `0610ed5`.
