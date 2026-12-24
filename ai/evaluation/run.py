@@ -19,8 +19,8 @@ from ai.retrieve import LocalSearch
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def load_cases():
-    with Path(__file__).with_name("questions.csv").open(encoding="utf-8-sig", newline="") as f:
+def load_cases(dataset='questions'):
+    with Path(__file__).with_name(dataset + ".csv").open(encoding="utf-8-sig", newline="") as f:
         cases = list(csv.DictReader(f))
     if len(cases) != 10 or len({c["id"] for c in cases}) != 10:
         raise ValueError("Expected ten distinct cases.")
@@ -80,8 +80,14 @@ def evaluate(case, rows, config):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--dataset", choices=["questions", "independent"], default="questions")
+    parser.add_argument("--case", help="Retest a single frozen case ID")
     args = parser.parse_args()
-    cases = load_cases()
+    cases = load_cases(args.dataset)
+    if args.case:
+        cases = [case for case in cases if case["id"] == args.case]
+        if not cases:
+            parser.error("Unknown case ID.")
     config = {**os.environ, **dotenv_values(ROOT / ".env")}
     for provider in ("GEMINI", "GROQ"):
         if not all(config.get(provider + suffix) for suffix in ("_API_KEY", "_MODEL")):
@@ -99,7 +105,7 @@ def main():
             print(json.dumps(record), file=f, flush=True)
             print(*(record[k] for k in ("id", "status", "mode", "ms", "passed")), flush=True)
             results.append(record)
-    print("Passed", sum(r["passed"] for r in results), "of 10. Median ms",
+    print("Passed", sum(r["passed"] for r in results), f"of {len(results)}. Median ms",
           median(r["ms"] for r in results))
 
 

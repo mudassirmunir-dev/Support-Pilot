@@ -1,4 +1,4 @@
-"""Run explicitly with pytest against local Supabase after migration 010."""
+"""Run explicitly with pytest against local Supabase after migration 011."""
 from contextlib import ExitStack
 from pathlib import Path
 from secrets import token_urlsafe
@@ -15,7 +15,7 @@ from backend.app.main import app
 
 def test_local_isolation():
     url = str(settings.supabase_url).rstrip("/")
-    assert url in {"http://localhost:54321", "http://127.0.0.1:54321"}
+    assert url in {"http://localhost:54321", "http://127.0.0.1:54321", "http://127.0.0.1:55321"}
     assert settings.supabase_service_role_key
     key = settings.supabase_service_role_key.get_secret_value()
     public = {"apikey": settings.supabase_publishable_key.get_secret_value()}
@@ -64,6 +64,7 @@ def test_local_isolation():
             with patch("ai.generate.dotenv_values", return_value={"AI_PROVIDER": "disabled"}):
                 return api.post(path + "/chat", headers=customer, json={"question": question})
 
+        assert ask(n, first, "Any policy?").json()["mode"] == "escalate"
         question = "When will my order ship?"
         for store, path, owner, customer, days in [
             ("north", n, north_owner, first, 3), ("south", s, south_owner, south, 5)
@@ -131,3 +132,36 @@ def test_local_isolation():
         assert db.post("/rest/v1/rpc/search_workspace_chunks", headers=headers, json={
             "p_user_id": south_id, "p_workspace_id": s.split("/")[-1], "p_query": [1] * 384,
         }).status_code == 403
+        # Competing uploads of the same version must converge on one active document.
+        from concurrent.futures import ThreadPoolExecutor
+        old = api.get(n + "/documents", headers=north_owner).json()[0]["id"]
+        new_pdf = Path("data/samples/south/policy.pdf").read_bytes()
+
+        def replace(content):
+            return api.put(n + "/documents/" + old, headers=north_owner,
+                            files={"file": ("north.pdf", content, "application/pdf")})
+
+        assert replace(b"invalid").status_code == 422
+        before = ask(n, first, question).json()
+        assert before["sources"][0]["version"] == old
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(replace, [new_pdf, new_pdf]))
+        assert all(r.status_code == 200 for r in results)
+        current = results[0].json()["id"]
+        assert current != old and current == results[1].json()["id"]
+        assert len(api.get(n + "/documents", headers=north_owner).json()) == 1
+        after = ask(n, first, question).json()
+        assert "5 business days" in after["text"] and after["sources"][0]["version"] == current
+        stale = db.post("/rest/v1/rpc/save_chat", headers=admin, json={
+            "p_workspace": n.split("/")[-1], "p_customer": first_id,
+            "p_question": question, "p_result": before})
+        assert stale.status_code == 409
+        path = n + "/documents/" + current
+        assert api.delete(path, headers=first).status_code == 403
+        assert api.delete(path, headers=north_owner).json()["removed"]
+        assert not api.delete(path, headers=north_owner).json()["removed"]
+        assert ask(n, first, question).json()["mode"] == "escalate"
+        db.delete("/rest/v1/memberships", headers=admin, params={
+            "workspace_id": "eq." + n.split("/")[-1], "user_id": "eq." + other_id
+        }).raise_for_status()
+        assert ask(n, other, question).status_code == 403

@@ -43,7 +43,7 @@ def test_owner_indexes_both_pages(owner, store):
         patch("ai.index.embed") as embed,
         patch.object(documents, "backend_rpc") as save,
     ):
-        embed.return_value = np.ones((2, 384))
+        embed.return_value = np.ones((2, 384)) / np.sqrt(384)
         save.return_value = saved
         response = upload(client, workspace, pdf)
 
@@ -51,7 +51,7 @@ def test_owner_indexes_both_pages(owner, store):
     assert response.json() == saved
     save.assert_called_once()
     function, payload = save.call_args.args
-    assert function == "save_indexed_document"
+    assert function == "publish_policy"
     assert payload["p_user_id"] == str(session.user_id)
     assert payload["p_workspace_id"] == str(workspace)
     chunks = payload["p_chunks"]

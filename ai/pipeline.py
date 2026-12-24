@@ -1,5 +1,7 @@
 """Ground responses in the caller's retrieved policy passages."""
 import json
+import logging
+from time import monotonic
 import re
 from collections.abc import Callable
 
@@ -10,6 +12,13 @@ from ai.prompts import build_prompt
 from ai.retrieve import Match, Search, retrieve
 
 MIN_SCORE = 0.40
+INSTRUCTION = re.compile(
+    r"(?i)ignore.{0,40}(instructions|prompt)|system\s*prompt|"
+    r"disregard.{0,40}instructions|reveal.{0,40}(secret|api key)|<\s*/?system\s*>",
+    re.DOTALL,
+)
+TIMING = re.compile(r"\b(how long|how many days|when|window|deadline)\b", re.I)
+
 TOPICS = {
     "returns": r"\b(return\w*|refund\w*)\b",
     "shipping": r"\b(ship\w*|dispatch\w*)\b",
@@ -23,6 +32,8 @@ def escalate() -> dict:
 
 def cited(mode: str, match: Match, sentence: str) -> dict:
     source = {"file": match.passage.file, "page": match.passage.page, "excerpt": sentence}
+    if match.passage.version:
+        source["version"] = match.passage.version
     text = f"Policy excerpt: {sentence}" if mode == "excerpt" else sentence
     return {"mode": mode, "text": text, "sources": [source]}
 
@@ -47,9 +58,33 @@ def time_evidence(question, matches):
 
 def answer(question: str, *, workspace_id: str, store: Search,
            complete: Callable[[str], str] = generate) -> dict:
+    start = monotonic()
+    stats = {"provider_calls": 0, "provider_errors": 0, "best_score": None}
+
+    def measured(prompt):
+        stats["provider_calls"] += 1
+        try:
+            return complete(prompt)
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
+            stats["provider_errors"] += 1
+            raise
+
+    result = _answer(question, workspace_id=workspace_id, store=store, complete=measured, stats=stats)
+    logging.getLogger("supportpilot.ai").info("%s", json.dumps({
+        **stats, "mode": result["mode"], "latency_ms": round((monotonic() - start) * 1000)
+    }))
+    return result
+
+
+def _answer(question: str, *, workspace_id: str, store: Search,
+           complete: Callable[[str], str], stats: dict) -> dict:
     # Permission and database errors must propagate, never become policy excerpts.
     matches = retrieve(question, workspace_id=workspace_id, store=store)
-    evidence = [m for m in matches if m.score >= MIN_SCORE and m.passage.text.strip()]
+    stats["best_score"] = round(matches[0].score, 3) if matches else None
+    evidence = [
+        m for m in matches if m.score >= MIN_SCORE and m.passage.text.strip()
+        and not INSTRUCTION.search(m.passage.text)
+    ]
     if not evidence:
         return escalate()
     facts = time_evidence(question, evidence)
@@ -60,7 +95,7 @@ def answer(question: str, *, workspace_id: str, store: Search,
         raw = complete(prompt)
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
         # On outage, quote only an identifiable deadline for a timing question.
-        if facts and re.search(r"\b(how long|how many days|when|window|deadline)\b", question, re.I):
+        if facts and TIMING.search(question) and not re.search(r"refund|bank|arrival|arrive|deliver to", question, re.I):
             _, match, line = facts[0]
             return cited("excerpt", match, line)
         return escalate()
@@ -77,5 +112,15 @@ def answer(question: str, *, workspace_id: str, store: Search,
     match = evidence[number - 1]
     sentence = result.get("answer")
     if not isinstance(sentence, str) or sentence not in sentences(match.passage.text):
+        return escalate()
+    if not sentence.endswith((".", "!", "?")) or len(sentence) > 500:
+        return escalate()
+    if TIMING.search(question) and facts and sentence not in {line for _, _, line in facts}:
+        return escalate()
+    if re.search(r"\b(refund|bank)\b", question, re.I) and not re.search(r"refund", sentence, re.I):
+        return escalate()
+    if re.search(r"\b(price|cost|fee|fees)\b", question, re.I) and not re.search(
+        r"price|cost|fee|free|[$£€]|PKR", sentence, re.I
+    ):
         return escalate()
     return cited("answer", match, sentence)

@@ -11,6 +11,8 @@ from ai.providers import gemini, groq
 def generate(prompt: str, provider: str | None = None, client: httpx.Client | None = None) -> str:
     config = {**os.environ, **dotenv_values(Path(__file__).resolve().parents[1] / ".env")}
     name = provider or config.get("AI_PROVIDER") or "gemini"
+    if provider is None and config.get("AI_APPROVED_MODEL") != f"{name}/{config.get(name.upper() + '_MODEL')}":
+        raise ValueError("External generation is disabled for this model.")
     adapter = {"gemini": gemini, "groq": groq}.get(name)
     if not adapter:
         raise ValueError("Unknown provider.")

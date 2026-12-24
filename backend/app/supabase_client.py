@@ -76,6 +76,8 @@ def backend_rpc(function_name: str, body: dict[str, object]):
         )
         if response.status_code == 403:
             raise HTTPException(403, "Workspace operation denied")
+        if response.status_code == 409:
+            raise HTTPException(409, "Policy changed or already exists. Refresh and retry.")
         response.raise_for_status()
         return response.json()
     except (httpx.HTTPError, ValueError):
