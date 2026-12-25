@@ -1,6 +1,11 @@
 """Explicit local-only acceptance test. Mailpit and migrated Supabase must be running."""
 
+import json
+import os
 import re
+import subprocess
+from threading import Thread
+from time import sleep
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from pathlib import Path
@@ -32,11 +37,13 @@ def test_release(monkeypatch):
         ExitStack() as cleanup,
     ):
 
-        def account(name):
+        def account(name, credentials=None):
             login = {
                 "email": uuid4().hex + "@example.com",
                 "password": token_urlsafe(32),
             }
+            if credentials is not None:
+                credentials.update(login)
             created = db.post(
                 "/auth/v1/admin/users",
                 headers=service,
@@ -78,6 +85,7 @@ def test_release(monkeypatch):
         customer, uid, email, _ = account("")
         assert api.get(north + "/dashboard", headers=other).status_code == 403
         assert api.get("/admin/users", headers=owner).status_code == 403
+        assert api.get("/admin/usage", headers=owner).status_code == 403
         monkeypatch.setattr(settings, "platform_admins", oid)
         assert api.get("/admin/health", headers=owner).json()["database"] == "ok"
 
@@ -171,6 +179,10 @@ def test_release(monkeypatch):
         reply.raise_for_status()
         assert "3 business days" in reply.json()["sources"][0]["excerpt"]
         assert "version" not in reply.text and ".pdf" not in reply.text
+        usage = api.get("/admin/usage", headers=owner)
+        usage.raise_for_status()
+        assert any(row["workspace_id"] == north.split("/")[-1] and row["questions"] == 1
+                   for row in usage.json())
         body = {**guest, "message_id": reply.json()["message_id"], "email": email}
         assert (
             api.post(
@@ -229,3 +241,49 @@ def test_release(monkeypatch):
         tracked = api.post("/track", json={"token": link}).json()
         assert tracked["reference"] == tid and tracked["status"] == "Resolved"
         assert drain() == 0
+
+        # Use a new handle so the preceding session quota test remains independent.
+        if os.getenv("SUPPORTPILOT_BROWSER_TEST") == "1":
+            import uvicorn
+
+            assert settings.frontend_origin == "http://localhost:5173"
+            handle = "browser-" + uuid4().hex
+            login = {}
+            agent, _, _, store = account("Browser Store", login)
+            guest_email = handle + "@example.com"
+            server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=8197))
+            worker = Thread(target=server.run, daemon=True)
+            worker.start()
+            try:
+                for _ in range(100):
+                    if server.started:
+                        break
+                    sleep(0.1)
+                assert server.started
+                def run_browser(payload):
+                    subprocess.run(
+                        ["node", "tests/local-portal.mjs", handle],
+                        cwd="frontend",
+                        input=json.dumps(payload).encode(),
+                        check=True,
+                        timeout=240,
+                        env={k: os.environ[k] for k in ("PATH", "HOME") if k in os.environ},
+                    )
+
+                run_browser({
+                    "login": login, "email": guest_email, "url": url,
+                    "key": settings.supabase_publishable_key.get_secret_value(),
+                })
+                tickets = api.get(store + "/tickets", headers=agent).json()
+                assert len(tickets) == 1 and tickets[0]["status"] == "Resolved"
+                assert drain() >= 1
+                message = next(
+                    m for m in httpx.get(inbox + "/messages").json()["messages"]
+                    if m["To"][0]["Address"] == guest_email and "resolved" in m["Subject"]
+                )
+                text = httpx.get(inbox + "/message/" + message["ID"]).json()["Text"]
+                tracking = re.search(r"#track=([a-f0-9.-]+)", text)[1]
+                run_browser({"tracking": tracking, "reference": tickets[0]["id"]})
+            finally:
+                server.should_exit = True
+                worker.join(timeout=10)

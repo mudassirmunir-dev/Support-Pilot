@@ -31,7 +31,9 @@ async function request(path, options = {}) {
     const detail = Array.isArray(payload.detail)
       ? payload.detail.map((item) => item.msg).join(" ")
       : payload.detail;
-    throw new Error(detail || payload.message || "The request could not be completed.");
+    const error = new Error(detail || payload.message || "The request could not be completed.");
+    error.status = response.status;
+    throw error;
   }
   return payload;
 }
@@ -72,8 +74,14 @@ export function askQuestion(id, question) {
   });
 }
 
-export function listTickets(id, signal) {
-  return request(workspacePath(id, "tickets"), { signal });
+export async function listTickets(id, signal) {
+  const rows = [];
+  for (let offset = 0; ; offset += 100) {
+    const batch = await request(workspacePath(id, "tickets") + (offset ? "?offset=" + offset : ""), { signal });
+    if (!Array.isArray(batch)) throw new Error("Unexpected ticket list.");
+    rows.push(...batch);
+    if (batch.length < 100) return rows;
+  }
 }
 
 export function createTicket(id, messageId) {
@@ -109,3 +117,16 @@ export function changeDocument(id, doc, file) {
 }
 export const ticketEvent = (id, ticket, event) =>
   post(workspacePath(id, "tickets/" + encodeURIComponent(ticket) + "/events"), event);
+
+export const reportsEnabled = import.meta.env.VITE_REPORTS !== "false";
+export function report(id, view, signal, offset) {
+  const path = id ? workspacePath(id, view) : "/admin/" + view;
+  return request(path + (offset ? "?offset=" + offset : ""), { signal });
+}
+export const assistant = (id, settings) => request(workspacePath(id, "assistant"),
+  settings ? { method: "PUT", body: JSON.stringify(settings) } : {});
+export const changeRole = (id, user, role) => request(workspacePath(id, "members/" + encodeURIComponent(user)), {
+  method: "PATCH", body: JSON.stringify({ role }),
+});
+export const billing = (id, action) => post(workspacePath(id, "billing/" + action), {});
+export const pauseBusiness = (id, paused) => post("/admin/businesses/" + encodeURIComponent(id) + (paused ? "/resume" : "/pause"), {});

@@ -6,6 +6,8 @@ import { mkdir } from "node:fs/promises";
 const server = await createServer({
   server: { host: "127.0.0.1", port: 5193, hmr: false },
   define: {
+    "import.meta.env.VITE_REPORTS": JSON.stringify("false"),
+    "import.meta.env.VITE_PUBLIC_HELP": JSON.stringify("true"),
     "import.meta.env.VITE_API_URL": JSON.stringify("http://127.0.0.1:8000"),
     "import.meta.env.VITE_MEMBERS": JSON.stringify("true"),
     "import.meta.env.VITE_UPDATES": JSON.stringify("true"),
@@ -110,9 +112,9 @@ try {
   await shot("invitation");
   await click("Accept invitation");
   await see("Gift return");
-  await page.getByRole("searchbox").fill("missing");
+  await page.getByRole("searchbox",{name:"Search chat history"}).fill("missing");
   await see("No matching conversations.");
-  await page.getByRole("searchbox").fill("");
+  await page.getByRole("searchbox",{name:"Search chat history"}).fill("");
   await page.locator(".tickets summary").press("Enter");
   await page.getByLabel("Message",{exact:true}).fill("I found the order number.");
   await click("Send and reopen");

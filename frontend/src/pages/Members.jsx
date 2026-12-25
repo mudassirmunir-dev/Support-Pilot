@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { invite, listMembers, memberAction } from "../api/client";
+import { changeRole, invite, listMembers, memberAction } from "../api/client";
 import useRecords from "../api/useRecords";
 
 export default function Members({ workspaceId }) {
@@ -12,13 +12,14 @@ export default function Members({ workspaceId }) {
 
   async function run(action, row) {
     if (busy) return;
-    if (["remove", "revoke"].includes(action) && !window.confirm("Confirm " + action + " for " + row.email + "?")) return;
+    if (["remove", "revoke", "owner", "customer"].includes(action) && !window.confirm("Confirm " + action + " for " + row.email + "?")) return;
     setBusy(true);
     setFailure("");
     setNotice("");
     setLink("");
     try {
-      const result = row ? await memberAction(workspaceId, row.id, action) : await invite(workspaceId, email.trim());
+      const result = ["owner", "customer"].includes(action) ? await changeRole(workspaceId, row.id, action)
+        : row ? await memberAction(workspaceId, row.id, action) : await invite(workspaceId, email.trim());
       if (result?.token) setLink(location.origin + "/#invite=" + encodeURIComponent(result.token));
       setEmail("");
       setNotice(row && action !== "resend" ? "Access updated." : "Invitation created. Share the link privately.");
@@ -42,7 +43,11 @@ export default function Members({ workspaceId }) {
     {loading ? <p role="status">Loading customers…</p> : error ? <p role="alert">{error} <button onClick={refresh}>Retry</button></p>
       : !rows.length ? <p>Invite your first customer above.</p> : rows.map(row => (
         <article className="record" key={row.id}>
-          <strong>{row.email}</strong> · {row.status}
+          <strong>{row.email}</strong> · {row.status} {row.role}
+          {row.status === "active" && <button className="text-button" disabled={busy}
+            onClick={() => run(row.role === "owner" ? "customer" : "owner", row)}>
+            {row.role === "owner" ? "Make customer" : "Grant full owner access"}
+          </button>}
           <div className="actions">
             {(row.status === "active" ? ["remove"] : ["resend", "revoke"]).map(action =>
               <button className="text-button" key={action} disabled={busy} onClick={() => run(action, row)}>

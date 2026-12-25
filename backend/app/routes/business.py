@@ -41,6 +41,8 @@ class Portal(Input):
     published: bool
     documents: set[UUID] = Field(max_length=100)
     origins: set[str] = Field(min_length=1, max_length=20)
+    assistant_name: str = Field(default="Support", min_length=1, max_length=60)
+    personality: Literal["friendly", "formal", "concise"] = "friendly"
     greeting: str = Field(default="How can we help?", max_length=300)
     hours: str = Field(default="", max_length=160)
     theme: str = Field(default="#125f50", pattern=r"^#[a-fA-F0-9]{6}$")

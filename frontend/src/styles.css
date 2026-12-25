@@ -183,3 +183,53 @@ input::file-selector-button { font: inherit; cursor: pointer; background: var(--
 .policy-actions label { min-width: 0; font-size: var(--small); }
 .policy-actions .text-button { color: #8e1824; justify-self: start; }
 .citation .hint { margin-bottom: .5rem; }
+
+.site-links, .handoff, .suggestions { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1.1rem; }
+.site-links a { display:inline-flex; align-items:center; min-height:44px; text-decoration:none; }
+.site-links a:hover { text-decoration:underline; }
+.handoff { flex-wrap:nowrap; color:var(--blue); margin-top:1rem; font-weight:600; gap:.65rem; }
+.site-footer { border-top:1px solid var(--line); padding-top:2rem; margin-top:3rem; display:grid; grid-template-columns:repeat(3,1fr); gap:2rem; }
+.site-footer p { color:var(--muted); margin-top:.65rem; }
+.reading { max-width:52rem; }
+.reading > * + * { margin-top:1.4rem; }
+@media (max-width: 860px) {
+  .landing-shell .nav { flex-wrap:wrap; padding-top:1rem; }
+  .landing-shell .site-links { order:3; width:100%; gap:0 .9rem; font-size:.9rem; }
+  .site-footer { grid-template-columns:1fr; }
+}
+@keyframes enter { from { transform:translateY(.6rem); opacity:0; } to { transform:none; opacity:1; } }
+@media (prefers-reduced-motion:no-preference) {
+  .sample > :not(.sample-title), [role=log] article:last-child { animation:enter .32s both; }
+  .sample > :nth-child(3) { animation-delay:.4s; }
+  .sample > :nth-child(4) { animation-delay:.8s; }
+  .sample > :nth-child(5) { animation-delay:1.2s; }
+  .sample:focus-within > :not(.sample-title) { animation:none; }
+}
+
+.portal { max-width:48rem; padding-block:1rem; }
+.portal section > p, .portal h1, .portal .panel { margin-block:1rem; }
+.collapsed { visibility:hidden; opacity:0; transform:translateY(12px); }
+.composer { scroll-margin-bottom:2rem; }
+@media (prefers-reduced-motion:no-preference) {
+  #support { transition:opacity .18s, transform .18s, visibility .18s; }
+}
+
+.workspace-tools > *, .form, .form label { min-width:0; }
+#setup, .analysis, .tickets > label { margin-top:1rem; }
+fieldset.form { padding:0; border:0; }
+.choice { display:flex; align-items:center; }
+.choice input { width:1.3rem; height:1.3rem; flex:none; }
+input[type=color] { height:3rem; padding:.2rem; }
+.analysis > div { background:var(--tint); margin-block:.5rem; }
+.analysis span { display:block; background:var(--blue); height:.6rem; }
+@media (prefers-reduced-motion:no-preference) {
+  .analysis span { transition:width .25s; }
+}
+
+.reports select { padding:.7rem; font:inherit; color:var(--ink); background:white; border-radius:var(--radius); }
+.reports dt { font-weight:600; }
+.reports dd { margin:0 0 .75rem; }
+
+.assistant-greeting { margin-block:1rem; }
+.assistant-greeting strong { font-size:1.15rem; }
+#contact .form { margin:1rem 0; gap:.75rem; }

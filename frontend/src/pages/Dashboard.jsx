@@ -1,11 +1,11 @@
-import { Publishing } from "./Assistant";
+import Reports from "./Reports";
 import Members from "./Members";
 import Brand from "../components/Brand";
 import Documents from "./Documents";
 import { CustomerSupport } from "./Tickets";
 import StaffQueue from "./StaffQueue";
 import { useEffect, useState } from "react";
-import { listWorkspaces, createWorkspace, membersEnabled } from "../api/client";
+import { listWorkspaces, createWorkspace, membersEnabled, reportsEnabled } from "../api/client";
 import { signOut } from "../api/auth";
 
 function workspaceName(workspace) {
@@ -129,15 +129,16 @@ export default function Dashboard({ session, customer, onProfile }) {
             <a href={owner ? "#policies" : "#chat"}>{owner ? "Policy documents" : "Policy chat"}</a>
             {!owner && <a href="#history">Chat history</a>}
             {owner && membersEnabled && <a href="#members">Customers</a>}
+            {owner && <a href="#setup">Assistant setup</a>}
             <a href="#tickets">{owner ? "Support queue" : "My tickets"}</a>
           </nav>
           <div className="workspace-tools">
             {selected.role === "owner" && (
               <>
-                <Documents workspaceId={selected.id} />
-                <Publishing workspaceId={selected.id} />
-                <StaffQueue workspaceId={selected.id} />
+                <Documents workspaceId={selected.id} business={selected.name} />
+                <StaffQueue workspaceId={selected.id} userId={session.user.id} />
                 {membersEnabled && <Members workspaceId={selected.id} />}
+                {reportsEnabled && <Reports workspaceId={selected.id} />}
               </>
             )}
             {selected.role === "customer" && (
@@ -152,6 +153,7 @@ export default function Dashboard({ session, customer, onProfile }) {
             <h1 tabIndex={-1}>Your support workspaces</h1>
             <p className="lead">Open a workspace to get support or manage your business policies.</p>
           </section>
+          {reportsEnabled && new URLSearchParams(location.search).has("admin") && !selected && <Reports />}
           {!customerOnly && !loading && <section className="panel" aria-labelledby="create-workspace-heading">
             <h2 id="create-workspace-heading">Create a workspace</h2>
             <form className="inline-form" onSubmit={submit}>
