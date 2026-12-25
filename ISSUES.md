@@ -56,3 +56,11 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 - #44 — Guest help, citations, escalation and private ticket tracking. Separate-origin embedding still requires #46.
 - #47 — Owner inbox, reports, saved branding and introduction style. Migration 016 adds monthly question counts for platform administrators. Provider telemetry and sandbox payment verification remain open.
 - #50 — See the [walkthrough, browser tests and release dependencies](docs/frontend-sprint.md). Staging and team rehearsal remain deferred.
+
+## Integrated AI sprint · Mudassir
+
+Implemented on feature/ai-mudassir, pending review and merge. See [local release evidence and limitations](docs/release-checks.md).
+
+- [ ] #42 — Guest and member policy answers, scoped follow-ups, handoff and live evaluation.
+- [ ] #46 — Widget loader, origin checks, browser integration, local mail and release decision.
+- [ ] #49 — Atomic plan reservations, retry protection, token counts and owner AI usage reports.

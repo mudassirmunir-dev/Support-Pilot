@@ -33,8 +33,8 @@ def test_chat_saves_verified_identity(account, mode):
         response = client.post(path + "/chat", json={"question": "Shipping?"})
         assert response.status_code == 200
         assert response.json()["mode"] == mode
-        assert save.call_args.args[1]["p_customer"] == str(session.user_id)
-        assert save.call_args.args[1]["p_result"] == result
+        assert save.call_args.args[1]["actor"] == str(session.user_id)
+        assert save.call_args.args[1]["data"]["result"] == result
 
 
 def test_owner_cannot_read_customer_history(account):

@@ -17,7 +17,7 @@ INSTRUCTION = re.compile(
     r"disregard.{0,40}instructions|reveal.{0,40}(secret|api key)|<\s*/?system\s*>",
     re.DOTALL,
 )
-TIMING = re.compile(r"\b(how long|how many days|when|window|deadline)\b", re.I)
+TIMING = re.compile(r"\b(how long|how many (?:business )?days|when(?!\s+\w+ing\b)|window|deadline)\b", re.I)
 
 TOPICS = {
     "returns": r"\b(return\w*|refund\w*)\b",
@@ -57,7 +57,7 @@ def time_evidence(question, matches):
 
 
 def answer(question: str, *, workspace_id: str, store: Search,
-           complete: Callable[[str], str] = generate) -> dict:
+           complete: Callable[[str], str] = generate, metrics=None) -> dict:
     start = monotonic()
     stats = {"provider_calls": 0, "provider_errors": 0, "best_score": None}
 
@@ -70,6 +70,8 @@ def answer(question: str, *, workspace_id: str, store: Search,
             raise
 
     result = _answer(question, workspace_id=workspace_id, store=store, complete=measured, stats=stats)
+    if metrics is not None:
+        metrics.update(stats)
     logging.getLogger("supportpilot.ai").info("%s", json.dumps({
         **stats, "mode": result["mode"], "latency_ms": round((monotonic() - start) * 1000)
     }))

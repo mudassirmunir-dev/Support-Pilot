@@ -23,12 +23,14 @@ from backend.app.main import app
 
 def test_release(monkeypatch):
     url = str(settings.supabase_url).rstrip("/")
-    assert url in ("http://127.0.0.1:54321", "http://localhost:54321")
+    assert url in ("http://127.0.0.1:54321", "http://127.0.0.1:56321", "http://localhost:54321")
     monkeypatch.setattr(settings, "link_secret", SecretStr(token_urlsafe(48)))
     monkeypatch.setattr(settings, "mail_mode", "mailpit")
-    monkeypatch.setattr(
-        "ai.generate.dotenv_values", lambda *args, **kwargs: {"AI_PROVIDER": "disabled"}
-    )
+    monkeypatch.setattr(settings, "guest_origins", "http://127.0.0.1:5198")
+    if os.getenv("SUPPORTPILOT_LIVE") != "fictional":
+        monkeypatch.setattr(
+            "ai.generate.dotenv_values", lambda *args, **kwargs: {"AI_PROVIDER": "disabled"}
+        )
     key = settings.supabase_service_role_key.get_secret_value()
     service = {"apikey": key, "Authorization": "Bearer " + key}
     with (
@@ -103,7 +105,7 @@ def test_release(monkeypatch):
         assert api.post(accept, headers=customer, json=expired).status_code == 403
         token = invite()
         assert drain() >= 1
-        inbox = "http://127.0.0.1:54324/api/v1"
+        inbox = f"http://127.0.0.1:{settings.mailpit_port}/api/v1"
         invitation = next(
             m
             for m in httpx.get(inbox + "/messages").json()["messages"]
@@ -183,6 +185,9 @@ def test_release(monkeypatch):
         usage.raise_for_status()
         assert any(row["workspace_id"] == north.split("/")[-1] and row["questions"] == 1
                    for row in usage.json())
+        assert api.get(north + "/ai-usage", headers=other).status_code == 403
+        counts = api.get(north + "/ai-usage", headers=owner).json()
+        assert counts["requests"] == counts["monthly_questions"] == counts["answers"] == 1
         body = {**guest, "message_id": reply.json()["message_id"], "email": email}
         assert (
             api.post(
@@ -212,6 +217,15 @@ def test_release(monkeypatch):
             api.post(path + "/events", headers=owner, json=event).raise_for_status()
         assert len(api.get(path, headers=owner).json()["events"]) == 2
         api.patch(path, headers=owner, json={"reply": "Done"}).raise_for_status()
+        summary = api.get(north + "/ai-usage", headers=owner).json()
+        assert summary["resolution_rate"] == 1 and summary["resolved"] == 1
+        retry = dict(**guest, question="Where is my order #12345?", request_id=str(uuid4()))
+        with ThreadPoolExecutor(2) as pool:
+            responses = list(pool.map(lambda _: api.post(portal + "/chat", json=retry), range(2)))
+        assert sorted(r.status_code for r in responses) == [200,409]
+        counts = api.get(north + "/ai-usage", headers=owner).json()
+        assert counts["monthly_questions"] == counts["requests"] == 2
+        assert counts["escalations"] == 1 and counts["provider_calls"] == 1
         assert api.get(north + "/analytics", headers=owner).json()["resolved"] == 1
         assert api.post(
             portal + "/contact",
@@ -227,7 +241,7 @@ def test_release(monkeypatch):
             == 403
         )
         assert drain() >= 5
-        inbox = "http://127.0.0.1:54324/api/v1"
+        inbox = f"http://127.0.0.1:{settings.mailpit_port}/api/v1"
         messages = httpx.get(inbox + "/messages").json()["messages"]
         item = next(
             m
@@ -267,7 +281,7 @@ def test_release(monkeypatch):
                         input=json.dumps(payload).encode(),
                         check=True,
                         timeout=240,
-                        env={k: os.environ[k] for k in ("PATH", "HOME") if k in os.environ},
+                        env={k: os.environ[k] for k in ("PATH", "HOME", "USERPROFILE", "LOCALAPPDATA", "SystemRoot", "PROGRAMFILES", "PROGRAMFILES(X86)", "APPDATA", "TEMP", "TMP") if k in os.environ},
                     )
 
                 run_browser({

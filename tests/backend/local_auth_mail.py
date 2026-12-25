@@ -14,13 +14,13 @@ from backend.app.config import settings
 
 def test_confirmation_and_recovery():
     url = str(settings.supabase_url).rstrip("/")
-    assert url in ("http://127.0.0.1:54321", "http://localhost:54321")
+    assert url in ("http://127.0.0.1:54321", "http://127.0.0.1:56321", "http://localhost:54321")
     key = settings.supabase_service_role_key.get_secret_value()
     admin = {"apikey": key, "Authorization": "Bearer " + key}
     public = {"apikey": settings.supabase_publishable_key.get_secret_value()}
     email = uuid4().hex + "@example.com"
     account = {"email": email, "password": token_urlsafe(30)}
-    inbox = "http://127.0.0.1:54324/api/v1"
+    inbox = f"http://127.0.0.1:{settings.mailpit_port}/api/v1"
     with httpx.Client(base_url=url, timeout=15) as client:
 
         def verify(kind):

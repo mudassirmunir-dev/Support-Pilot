@@ -1,5 +1,6 @@
 // Run only through tests/backend/local_release.py against its disposable business.
 import { readFileSync } from "node:fs";
+import { createServer as httpServer } from "node:http";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 import assert from "node:assert/strict";
@@ -47,6 +48,7 @@ try {
     await owner.getByLabel("Public address").fill(slug);
     await owner.getByLabel("Assistant name").fill("Rae");
     await owner.getByLabel("Personality for introductions").selectOption("formal");
+    await owner.getByLabel(/Allowed origins/).fill("http://localhost:5173,http://127.0.0.1:5198");
     await owner.getByLabel("Make policy.pdf public").check();
     owner.once("dialog", dialog => dialog.accept());
     await owner.getByText("Publish selected policies").click();
@@ -55,6 +57,33 @@ try {
     await owner.getByText("Manage publishing").click();
     await owner.getByText("Welcome. Your assistant is Rae.").waitFor();
 
+    for (const port of [5198,5199]) {
+      const host = httpServer((_,res) => {
+        res.setHeader("Content-Type","text/html");
+        res.end('<script async src="'+base+'widget.js" data-slug="'+slug+'"></script>');
+      });
+      await new Promise(resolve => host.listen(port,"127.0.0.1",resolve));
+      const site = await browser.newPage();
+      try {
+        site.setDefaultTimeout(60000);
+        await site.goto("http://127.0.0.1:"+port);
+        const frame = site.frameLocator("iframe");
+        await frame.getByText("Open chat",{exact:true}).click();
+        if (port === 5199) {
+          await frame.getByText("Store unavailable").waitFor();
+          continue;
+        }
+        await frame.getByLabel("Policy question").fill("When will my order ship?");
+        await frame.getByRole("button",{name:"Send",exact:true}).click();
+        await frame.locator(".citation summary").first().click();
+        await frame.locator(".citation blockquote").filter({hasText:"3 business days"}).first().waitFor();
+        await frame.getByLabel("Policy question").press("Escape");
+        await frame.getByText("Open chat",{exact:true}).waitFor();
+      } finally {
+        await site.close();
+        host.close();
+      }
+    }
     const page = await browser.newPage({viewport:{width:390,height:844}});
     page.setDefaultTimeout(45000);
     await page.goto("http://localhost:5173/help/" + slug);

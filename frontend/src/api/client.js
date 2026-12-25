@@ -68,9 +68,9 @@ export function listMessages(id, signal) {
   return request(workspacePath(id, "chat"), { signal });
 }
 
-export function askQuestion(id, question) {
+export function askQuestion(id, question, request_id) {
   return request(workspacePath(id, "chat"), {
-    method: "POST", body: JSON.stringify({ question }),
+    method: "POST", body: JSON.stringify({ question, request_id }),
   });
 }
 

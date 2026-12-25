@@ -42,7 +42,7 @@ def drain(limit=50):
         try:
             if settings.mail_mode == "mailpit":
                 r = httpx.post(
-                    "http://127.0.0.1:54324/api/v1/send",
+                    f"http://127.0.0.1:{settings.mailpit_port}/api/v1/send",
                     json={
                         "From": {"Email": settings.mail_from},
                         "To": [{"Email": job["recipient"]}],
