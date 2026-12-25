@@ -51,6 +51,7 @@ try {
   await staff.getByLabel("Password").fill(owner.password);
   await staff.getByRole("button",{name:"Sign in",exact:true}).click();
   await staff.locator(".workspace-open").filter({hasText:"SupportPilot"}).click();
+  await staff.locator('.jump a[href="#tickets"]').click();
   const ticket = staff.locator("#tickets article").filter({hasText:reference});
   const reply = "Your request was received. We have no published response deadline.";
   await ticket.getByLabel("Reply to customer").fill(reply);

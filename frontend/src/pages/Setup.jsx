@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AssistantGreeting from "../components/AssistantGreeting";
 import { assistant } from "../api/client";
 
@@ -49,6 +49,9 @@ export default function Setup({ business, documents, workspaceId }) {
     } catch (err) { setError(err.message); }
     finally { setPending(false); }
   }
+  useEffect(() => {
+    if (enabled) load();
+  }, [workspaceId]);
   async function save(published) {
     if (!enabled || pending || !documents || (published && !ids.length)) return;
     if (published && !window.confirm("Publish the selected policies? Confirm they contain no private information.")) return;
@@ -70,7 +73,7 @@ export default function Setup({ business, documents, workspaceId }) {
   }
   return <section className="panel" id="setup" tabIndex={-1}>
     <h2>Assistant setup</h2>
-    <p className="hint">Upload a PDF, preview your greeting and choose public policies.</p>
+    <p className="hint">Preview your greeting and select the policies customers can read. <a href="#policies">Manage documents</a></p>
     {enabled && <button className="text-button" disabled={pending} onClick={load}>
       {values ? "Reload settings" : "Manage publishing"}
     </button>}
@@ -90,7 +93,7 @@ export default function Setup({ business, documents, workspaceId }) {
             <option value="concise">Concise</option>
           </select>
         </label>
-        <label>Greeting<input maxLength={300} value={values.greeting} onChange={e => change("greeting", e.target.value)} /></label>
+        <label>Greeting<textarea rows={4} maxLength={300} value={values.greeting} onChange={e => change("greeting", e.target.value)} /></label>
         <label>Support hours<input maxLength={160} value={values.hours} onChange={e => change("hours", e.target.value)} /></label>
         <label>Logo URL (HTTPS)<input type="url" pattern="https://.+" value={values.logo || ""} onChange={e => change("logo", e.target.value)} /></label>
         <label>Accent colour<input type="color" value={values.theme} onChange={e => change("theme", e.target.value)} /></label>
@@ -105,7 +108,7 @@ export default function Setup({ business, documents, workspaceId }) {
           <input type="checkbox" checked={ids.includes(doc.id)} onChange={e =>
             change("documents", e.target.checked ? [...ids, doc.id] : ids.filter(id => id !== doc.id))} />
           Make {doc.filename} public
-        </label>) : <p>No indexed policies available for publication.</p>}
+        </label>) : <p>Upload a policy and wait for indexing before publishing.</p>}
         {!enabled && <p className="hint">Publishing is unavailable. Preview changes are temporary.</p>}
         <button className="button primary" disabled={!enabled || !ids.length}>Publish selected policies</button>
       </fieldset>

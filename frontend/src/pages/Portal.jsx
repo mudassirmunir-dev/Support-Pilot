@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "../components/Brand";
+import "../support.css";
 import sources from "../pilot-sources.json";
 import { publicPost } from "../api/public";
 import AssistantGreeting from "../components/AssistantGreeting";
@@ -55,6 +57,7 @@ function Contact({ token, message }) {
 }
 
 function PublicChat({ store }) {
+  const [logoFailed, setLogoFailed] = useState(false);
   const [rows, setRows] = useState([]);
   async function send(question, request_id) {
     const answer = await publicPost(path + "chat", { token: store.token, question, request_id });
@@ -66,18 +69,26 @@ function PublicChat({ store }) {
       }) };
   }
   return <>
-    {store.logo?.startsWith("https://") && <img src={store.logo} width="48" referrerPolicy="no-referrer" alt="" />}
-    <h1 style={{ borderBottom: "4px solid " + (/^#[0-9a-f]{6}$/i.test(store.theme) ? store.theme : "#0047ab") }}>{store.name}</h1>
-    {slug === "supportpilot" && store.official === true &&
-      <p className="hint">Official SupportPilot support</p>}
-    <AssistantGreeting settings={store} />
-    <p className="hint">Public policies only. Keep personal details private. Refreshing clears this chat.</p>
-    <Conversation history={{ rows, setRows }} send={send} suggestions={store.suggestions ||
+    <header className="store-identity">
+      {!logoFailed && store.logo?.startsWith("https://") ? <img onError={()=>setLogoFailed(true)} src={store.logo} width="42" referrerPolicy="no-referrer" alt="" /> :
+        <span style={{background: /^#[0-9a-f]{6}$/i.test(store.theme) ? store.theme : "#243856"}}><Icon name="chat"/></span>}
+      <div><h1>{store.name}</h1>
+        <small>{store.official ? "Official SupportPilot support" : "Customer support"}</small></div>
+    </header>
+    {!rows.length && <div className="welcome">
+      <div className="pilot-orb" aria-hidden="true"><Icon name="plane"/></div>
+      <h2>How can I help?</h2>
+      <AssistantGreeting settings={store} />
+    </div>}
+    <Conversation guest history={{ rows, setRows }} send={send} suggestions={store.suggestions ||
       (store.official ? ["How many questions can I ask on Free?", "How do I publish a policy?"] : undefined)}
       action={message => store.escalation && <Contact token={store.token} message={message.message_id} />} />
+    <p className="session-note">Keep personal details private. Refreshing clears this chat.</p>
+    <footer className="chat-foot">
     {store.escalation ? <Contact token={store.token} /> : location.hash === "#contact" &&
       <p role="status">Guest contact is unavailable. Sign in for private support.</p>}
-    <a href="/?support=1" target="_blank" rel="noopener noreferrer">Sign in for private support and tickets ↗</a>
+    <a href="/?support=1" target="_blank" rel="noopener noreferrer">Member sign in ↗</a>
+    </footer>
   </>;
 }
 
@@ -127,7 +138,7 @@ export default function Portal() {
     setOpen(false);
     toggle.current?.focus();
   }
-  return <main className="app-shell portal" style={embedded ? { padding: 10, minHeight: 0 } : undefined} onKeyDown={event => {
+  return <main className={"app-shell portal" + (embedded ? " embedded" : "")} style={embedded ? { padding: 10, minHeight: 0 } : undefined} onKeyDown={event => {
     if (widget && event.key === "Escape") close();
   }}>
     {widget && <button className="button primary" ref={toggle} aria-expanded={open} aria-controls="support"

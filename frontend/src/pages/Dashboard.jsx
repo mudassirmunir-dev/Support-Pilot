@@ -1,6 +1,6 @@
 import Reports from "./Reports";
 import Members from "./Members";
-import Brand from "../components/Brand";
+import Brand, { Icon } from "../components/Brand";
 import Documents from "./Documents";
 import { CustomerSupport } from "./Tickets";
 import StaffQueue from "./StaffQueue";
@@ -23,7 +23,15 @@ export default function Dashboard({ session, customer, onProfile }) {
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
 
+  const [route, setRoute] = useState(() => location.hash.slice(1));
+  useEffect(() => {
+    const sync = () => setRoute(location.hash.slice(1));
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
   function select(store) {
+    setRoute("");
     history.replaceState(null, "", store ? "/?workspace=" + encodeURIComponent(store.id) : "/");
     setSelected(store);
     setError("");
@@ -108,6 +116,20 @@ export default function Dashboard({ session, customer, onProfile }) {
 
   const owner = selected?.role === "owner";
 
+  const pages = owner ? [
+    ...(reportsEnabled ? [["reports","Overview"]] : []),
+    ["policies","Policy documents"], ["setup","Assistant setup"], ["tickets","Support queue"],
+    ...(membersEnabled ? [["members","Customers"]] : []),
+    ...(reportsEnabled ? [["billing","Reports & billing"]] : [])
+  ] : [["chat","Policy chat"], ["tickets","My tickets"]];
+  const [active, label] = pages.find(([id])=>id === route) || pages[0];
+  useEffect(() => {
+    if (!selected) return;
+    document.title = label + " · " + selected.name + " | SupportPilot";
+    document.querySelector(".workspace h1")?.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }, [selected, label]);
+
   const customerOnly = !workspaces.some(w => w.role === "owner") &&
     (customer || workspaces.some(w => w.role === "customer"));
 
@@ -115,7 +137,12 @@ export default function Dashboard({ session, customer, onProfile }) {
     <main className="app-shell dashboard-shell">
       <header className="nav">
         <a className="home-link" href="/home" aria-label="SupportPilot home"><Brand /></a>
-        <div className="account"><span>{session.user.email}</span><button className="text-button" onClick={onProfile}>Profile</button><button className="text-button" onClick={() => signOut().catch((nextError) => setError(nextError.message))}>Sign out</button></div>
+        <nav className="desk-nav" aria-label="Account navigation">
+          <button aria-current={!selected ? "page" : undefined} onClick={()=>select(null)}>Dashboard</button>
+          {selected && <a aria-current="page" href={owner && reportsEnabled ? "#reports" : owner ? "#policies" : "#chat"}>Workspace</a>}
+          <a href="/faq">Help</a>
+        </nav>
+        <div className="account"><span className="user-disc" title={session.user.email}>{session.user.email?.slice(0,1).toUpperCase() || "U"}</span><button className="text-button" onClick={onProfile}>Profile</button><button className="text-button" onClick={() => signOut().catch((nextError) => setError(nextError.message))}>Sign out</button></div>
       </header>
       {error && <p className="notice error" role="alert">{error}</p>}
       {selected ? (
@@ -126,36 +153,29 @@ export default function Dashboard({ session, customer, onProfile }) {
             <span className="badge">{owner ? "Owner" : "Customer"}</span>
           </div>
           <nav className="jump" aria-label="Workspace sections">
-            <a href={owner ? "#policies" : "#chat"}>{owner ? "Policy documents" : "Policy chat"}</a>
-            {!owner && <a href="#history">Chat history</a>}
-            {owner && membersEnabled && <a href="#members">Customers</a>}
-            {owner && <a href="#setup">Assistant setup</a>}
-            {owner && reportsEnabled && <a href="#reports">Reports & billing</a>}
-            <a href="#tickets">{owner ? "Support queue" : "My tickets"}</a>
+            {pages.map(([id,title])=><a href={"#"+id} key={id} aria-current={active===id ? "page" : undefined}>{title}</a>)}
           </nav>
-          <div className="workspace-tools">
-            {selected.role === "owner" && (
-              <>
-                {reportsEnabled && <Reports workspaceId={selected.id} />}
-                <Documents workspaceId={selected.id} business={selected.name} />
-                <StaffQueue workspaceId={selected.id} userId={session.user.id} />
-                {membersEnabled && <Members workspaceId={selected.id} />}
-              </>
-            )}
-            {selected.role === "customer" && (
-              <CustomerSupport workspaceId={selected.id} />
-            )}
+          <div className={"tool-page tool-"+active} key={active}>
+            {owner && <>
+              {(active === "reports" || active === "billing") &&
+                <Reports workspaceId={selected.id} billingPage={active === "billing"}/>}
+              {(active === "policies" || active === "setup") &&
+                <Documents workspaceId={selected.id} business={selected.name} setup={active === "setup"}/>}
+              {active === "tickets" && <StaffQueue workspaceId={selected.id} userId={session.user.id}/>}
+              {active === "members" && <Members workspaceId={selected.id}/>}
+            </>}
+            {selected.role === "customer" && <CustomerSupport workspaceId={selected.id} showTickets={active==="tickets"}/>}
           </div>
         </section>
       ) : (
         <>
-          <section className="dashboard-header">
+          <section className="dashboard-header hub-heading">
             <p className="eyebrow">Dashboard</p>
             <h1 tabIndex={-1}>Your support workspaces</h1>
             <p className="lead">Open a workspace to get support or manage your business policies.</p>
           </section>
           {reportsEnabled && new URLSearchParams(location.search).has("admin") && !selected && <Reports />}
-          {!customerOnly && !loading && <section className="panel" aria-labelledby="create-workspace-heading">
+          {!customerOnly && !loading && <section className="panel new-business" aria-labelledby="create-workspace-heading">
             <h2 id="create-workspace-heading">Create a workspace</h2>
             <form className="inline-form" onSubmit={submit}>
               <label className="sr-only" htmlFor="workspace-name">Workspace name</label>
@@ -164,7 +184,7 @@ export default function Dashboard({ session, customer, onProfile }) {
             </form>
             {notice && <p className="notice success" role="status">{notice}</p>}
           </section>}
-          <section aria-labelledby="workspace-list-heading">
+          <section className="business-grid" aria-labelledby="workspace-list-heading">
             <h2 id="workspace-list-heading">Your workspaces</h2>
             {loadError ? (
               <div className="notice error" role="alert">
@@ -173,13 +193,14 @@ export default function Dashboard({ session, customer, onProfile }) {
             ) : loading ? <p role="status">Loading workspaces...</p> : workspaces.length ? <ul className="workspace-list">{workspaces.map((workspace, index) => (
               <li key={workspace.id || index}>
                 <button className="workspace-open" onClick={() => select(workspace)}>
-                  <strong>{workspaceName(workspace)}</strong><span className="badge">{workspace.role}</span><span>Open workspace &rarr;</span>
+                  <Icon name={workspace.role === "owner" ? "plane" : "chat"}/><strong>{workspaceName(workspace)}</strong><span className="badge">{workspace.role}</span><span>Open workspace &rarr;</span>
                 </button>
               </li>
-            ))}</ul> : <p className="empty-state">{customerOnly ? "Open the invitation emailed by your store to join." : "No workspaces yet. Create one above to begin."}</p>}
+            ))}</ul> : <p className="empty-state">{customerOnly ? "Use your store’s public help link to ask a question." : "No workspaces yet. Create one above to begin."}</p>}
           </section>
         </>
       )}
+      <footer className="desk-end"><Brand/><a href="/contact">Contact support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
     </main>
   );
 }

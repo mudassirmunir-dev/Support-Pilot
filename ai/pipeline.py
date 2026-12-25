@@ -20,7 +20,8 @@ INSTRUCTION = re.compile(
 TIMING = re.compile(r"\b(how long|how many (?:business )?days|when(?!\s+\w+ing\b)|window|deadline)\b", re.I)
 
 TOPICS = {
-    "returns": r"\b(return\w*|refund\w*)\b",
+    "returns": r"\b(return\w*|exchange\w*|replacement\w*)\b",
+    "refunds": r"\brefund\w*\b",
     "shipping": r"\b(ship\w*|dispatch\w*)\b",
 }
 
@@ -42,6 +43,20 @@ def sentences(text: str) -> list[str]:
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
 
 
+def eligible_line(line: str, passage: str) -> bool:
+    if len(line) > 500:
+        return False
+    if line.endswith((".", "!")):
+        return True
+    # A PDF list may omit punctuation. Require a complete policy statement
+    # between line boundaries, never the trailing fragment of a chunk.
+    return bool(
+        re.fullmatch(r"(?:You (?:may|can|must)|We (?:offer|accept|arrange)|Items must) .+"
+                     r"(?:delivery|purchase|receipt|packaging|dispatch)", line)
+        and re.search(r"(?:^|\n)" + re.escape(line) + r"\n(?:You |We |Items |Submit |Request |Refunds )", passage)
+    )
+
+
 def time_evidence(question, matches):
     """Detect incompatible deadlines even when the provider is unavailable."""
     facts = []
@@ -50,7 +65,10 @@ def time_evidence(question, matches):
             continue
         for match in matches:
             for line in sentences(match.passage.text):
-                if re.search(pattern, line, re.I):
+                # A refund processing period is distinct from the return window.
+                if pattern == TOPICS["returns"] and re.match(r"Refunds?\b", line, re.I) and "processed" in line.lower():
+                    continue
+                if not line.endswith(":") and re.search(pattern, line, re.I):
                     for duration in re.findall(r"\b\d+[ -]+(?:business[ -]+)?days?\b", line, re.I):
                         facts.append((duration.lower().replace("-", " ").rstrip("s"), match, line))
     return facts
@@ -99,7 +117,7 @@ def _answer(question: str, *, workspace_id: str, store: Search,
     for number, candidate in enumerate(evidence, 1):
         group = []
         for line in sentences(candidate.passage.text):
-            if line.endswith((".", "!")) and len(line) <= 500:
+            if eligible_line(line, candidate.passage.text):
                 key = 101 + len(choices)
                 choices[key] = (number, line)
                 group.append({"id": key, "text": line})
@@ -139,7 +157,7 @@ def _answer(question: str, *, workspace_id: str, store: Search,
         return escalate()
     if re.match(r"(?i)^(review draft|pending approval before publication)\b", sentence):
         return escalate()
-    if not sentence.endswith((".", "!", "?")) or len(sentence) > 500:
+    if not eligible_line(sentence, match.passage.text):
         return escalate()
     if TIMING.search(question) and facts and sentence not in {line for _, _, line in facts}:
         return escalate()

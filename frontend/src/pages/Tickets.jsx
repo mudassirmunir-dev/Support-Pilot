@@ -4,14 +4,10 @@ import useRecords from "../api/useRecords";
 
 import Chat from "./Chat";
 
-export function CustomerSupport({ workspaceId }) {
+export function CustomerSupport({ workspaceId, showTickets }) {
   const tickets = useRecords(listTickets, workspaceId);
-  return (
-    <>
-      <Chat workspaceId={workspaceId} tickets={tickets.rows} onCreated={tickets.refresh} />
-      <TicketList workspaceId={workspaceId} {...tickets} />
-    </>
-  );
+  return showTickets ? <TicketList workspaceId={workspaceId} {...tickets} /> :
+    <Chat workspaceId={workspaceId} tickets={tickets.rows} onCreated={tickets.refresh} />;
 }
 
 export default function Tickets({ workspaceId, renderAction }) {

@@ -4,6 +4,7 @@ import PilotLauncher, { supportUrl } from "../components/PilotLauncher";
 import Information, { Cards, pages, steps } from "./Information";
 
 import "../marketing.css";
+import "../studio.css";
 function Devices() {
   return <div className="devices" role="img" aria-label="Example of a customer asking about returns on a phone alongside the team inbox">
     <div className="tablet">
@@ -48,7 +49,7 @@ function Home({ create, ask }) {
         <h1 tabIndex={-1}>Customer support,<br/><span>on autopilot.</span></h1>
         <p>Turn your policy PDFs into instant answers with page citations. Send the tricky questions to your team.</p>
         {create}
-        <a className="invited" href="/customer">Customer access and invitations →</a>
+        <a className="invited" href="/contact">Get customer support →</a>
       </div>
       <Devices/>
       <a href="#workflow" className="scroll-link">↓　How it works</a>
@@ -117,14 +118,28 @@ export default function Landing({ onNavigate, signedIn }) {
       <button className="menu-toggle" aria-expanded={menu} aria-controls="links" ref={menuButton}
         onClick={() => setMenu(!menu)}>{menu ? "Close" : "Menu"}</button>
       <nav id="links" className={menu ? "shown" : ""} aria-label="Primary">
-        {["/features","/solutions","/pricing","/about","/faq","/contact"].map(link)}
+        {["/","/features","/pricing","/about","/faq","/contact"].map(link)}
       </nav>
-      <button className="button secondary" onClick={() => onNavigate("login")}>{signedIn ? "Dashboard" : "Sign in"}</button>
+      <div className="mast-actions">
+        <button className="button secondary" onClick={() => onNavigate("login")}>{signedIn ? "Dashboard" : "Sign in"}</button>
+        {!signedIn && <button className="button primary" onClick={() => onNavigate("register")}>Get started <Icon name="arrow"/></button>}
+      </div>
     </header>
     <main key={path}>{path === "/" ? <Home create={create} ask={ask}/> :
       <Information path={path} create={create} ask={ask}/>}</main></div>
-    <footer><Brand/><nav aria-label="All pages">{Object.keys(pages).map(link)}</nav>
-      {!signedIn && <button className="text-button" onClick={() => onNavigate("customer")}>Customer access and invitations →</button>}
+    <footer className="site-end">
+      <div className="footer-intro"><Brand/>
+        <p>Give customers answers they can check and a direct line to your team.</p>
+        <button onClick={() => signedIn ? onNavigate("dashboard") : location.assign("/contact")}>
+          {signedIn ? "Open dashboard" : "Get support"} <Icon name="arrow"/>
+        </button>
+      </div>
+      {[["Product", ["/product","/features","/solutions","/how-it-works","/pricing"]],
+        ["Support", ["/","/about","/faq","/contact"]],
+        ["Legal", ["/privacy","/terms","/acceptable-use"]]].map(([title,links]) =>
+        <nav key={title} aria-label={title}><h2>{title}</h2>{links.map(link)}</nav>)}
+      <div className="footer-base"><span>© {new Date().getFullYear()} SupportPilot</span>
+        <button onClick={()=>window.scrollTo({top:0})}>Back to top ↑</button></div>
     </footer>
     {widget && <PilotLauncher control={control}/>}
   </div>;
