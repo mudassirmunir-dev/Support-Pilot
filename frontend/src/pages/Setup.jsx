@@ -1,4 +1,5 @@
 import { useState } from "react";
+import AssistantGreeting from "../components/AssistantGreeting";
 import { assistant } from "../api/client";
 
 function Published({ slug }) {
@@ -23,7 +24,7 @@ function Published({ slug }) {
 
 export default function Setup({ business, documents, workspaceId }) {
   const enabled = import.meta.env.VITE_PUBLIC_HELP !== "false";
-  const defaults = { slug: "", greeting: "How can we help?", hours: "", theme: "#0047ab",
+  const defaults = { assistant_name: "Support", personality: "friendly", slug: "", greeting: "How can we help?", hours: "", theme: "#0047ab",
     logo: "", origins: [location.origin], escalation: true, documents: [], published: false };
   const [values, setValues] = useState(enabled ? null : defaults);
   const [saved, setSaved] = useState(null);
@@ -79,6 +80,15 @@ export default function Setup({ business, documents, workspaceId }) {
           <input required pattern="[a-z0-9]([a-z0-9]|-){1,62}" value={values.slug}
             title="2 to 63 lowercase letters, numbers or hyphens" onChange={e => change("slug", e.target.value)} />
         </label>
+        <label>Assistant name<input required maxLength={60} value={values.assistant_name}
+          onChange={e => change("assistant_name", e.target.value)} /></label>
+        <label className="filter">Personality for introductions
+          <select value={values.personality} onChange={e => change("personality", e.target.value)}>
+            <option value="friendly">Friendly</option>
+            <option value="formal">Formal</option>
+            <option value="concise">Concise</option>
+          </select>
+        </label>
         <label>Greeting<input maxLength={300} value={values.greeting} onChange={e => change("greeting", e.target.value)} /></label>
         <label>Support hours<input maxLength={160} value={values.hours} onChange={e => change("hours", e.target.value)} /></label>
         <label>Logo URL (HTTPS)<input type="url" pattern="https://.+" value={values.logo || ""} onChange={e => change("logo", e.target.value)} /></label>
@@ -88,7 +98,7 @@ export default function Setup({ business, documents, workspaceId }) {
         <div className="sample" style={{ borderTop: "5px solid " + values.theme }}>
           <p className="hint">Preview · {business}</p>
           {values.logo?.startsWith("https://") && <img referrerPolicy="no-referrer" width="48" alt="" src={values.logo} />}
-          <h3>{values.greeting}</h3><p>{values.hours}</p>
+          <AssistantGreeting settings={values} />
         </div>
         {ready.length ? ready.map(doc => <label key={doc.id} className="choice">
           <input type="checkbox" checked={ids.includes(doc.id)} onChange={e =>

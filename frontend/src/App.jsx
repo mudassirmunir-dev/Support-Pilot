@@ -43,7 +43,8 @@ export default function App() {
       .then((nextSession) => active && !changed && setSession(nextSession))
       .catch(() => active && !changed && setSession(null));
     function captureInvite() {
-      if (new URLSearchParams(location.hash.slice(1)).has("invite")) location.reload();
+      const link = new URLSearchParams(location.hash.slice(1));
+      if (link.has("invite") || link.has("track")) location.reload();
     }
     window.addEventListener("hashchange", captureInvite);
     const unsubscribe = onSessionChange((nextSession, event) => {

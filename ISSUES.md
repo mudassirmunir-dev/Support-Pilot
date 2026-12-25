@@ -47,3 +47,12 @@ Tick after review and merge. IDs refer to repository tasks. See [daily checks](M
 - [ ] **UI-07 · #30** — Customer access and invitation controls implemented against a proposed contract. GitHub closed #29, but the merged API at `15fe8ed` lacks invitation and member routes. Live verification remains open.
 - [ ] **UI-08 · #33** — Recovery, search, filtering and support controls implemented. Policy replacement and deletion now use PR #39. Archiving and persistent ticket events are missing from the merged API despite #32 being closed. Live verification remains open.
 - [ ] **UI-09 · #36** — [Onboarding, test evidence and staging handoff](docs/customer-support.md) prepared. Staging and team rehearsal deferred.
+
+## Frontend sprint follow-up
+
+[PR #51](https://github.com/mudassirmunir-dev/Support-Pilot/pull/51) includes the backend from #52. The branch has invitation and ticket event routes. The earlier UI-07 and UI-08 notes describe the previous develop snapshot.
+
+- #43 — Owner setup, assistant publication and store contact routing. Legal review, pricing and the external widget loader remain pending.
+- #44 — Guest help, citations, escalation and private ticket tracking. Separate-origin embedding still requires #46.
+- #47 — Owner inbox, reports, saved branding and introduction style. Migration 016 adds monthly question counts for platform administrators. Provider telemetry and sandbox payment verification remain open.
+- #50 — See the [walkthrough, browser tests and release dependencies](docs/frontend-sprint.md). Staging and team rehearsal remain deferred.

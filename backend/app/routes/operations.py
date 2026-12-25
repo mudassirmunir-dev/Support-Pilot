@@ -45,11 +45,14 @@ def admin(session):
 
 @router.get("/admin/{resource}")
 def platform(
-    resource: Literal["users", "businesses", "subscriptions", "audit", "health"],
+    resource: Literal["users", "businesses", "subscriptions", "audit", "health", "usage"],
     session: CurrentSession,
     offset: int = Query(0, ge=0),
 ):
-    return operation(admin(session), None, "platform." + resource, offset=offset)
+    actor = admin(session)
+    if resource == "usage":
+        return backend_rpc("platform_usage", {"skip_rows": offset})
+    return operation(actor, None, "platform." + resource, offset=offset)
 
 
 @router.post("/admin/businesses/{w}/{action}")

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { publicPost } from "../api/public";
+import AssistantGreeting from "../components/AssistantGreeting";
 import Conversation from "../components/Conversation";
 
 const [, route, slug] = location.pathname.split("/");
@@ -30,7 +31,7 @@ function Contact({ token, message }) {
   if (reference) return <p className="notice success" role="status">
     Ticket {reference} created. Check your email for a private tracking link.
   </p>;
-  return <details className="record">
+  return <details className="record" open={!message && location.hash === "#contact"}>
     <summary>{message ? "Open a ticket" : "Contact support"}</summary>
     <form className="form" onSubmit={submit}>
       {message ? <p>Send this question to the store for review.</p> :
@@ -53,12 +54,12 @@ function PublicChat({ store }) {
   return <>
     {store.logo?.startsWith("https://") && <img src={store.logo} width="48" referrerPolicy="no-referrer" alt="" />}
     <h1 style={{ borderBottom: "4px solid " + (/^#[0-9a-f]{6}$/i.test(store.theme) ? store.theme : "#0047ab") }}>{store.name}</h1>
-    {store.hours && <p>{store.hours}</p>}
-    <p>{store.greeting}</p>
+    <AssistantGreeting settings={store} />
     <p className="hint">Public policies only. Keep personal details private. Refreshing clears this chat.</p>
     <Conversation history={{ rows, setRows }} send={send} suggestions={store.suggestions}
       action={message => store.escalation && <Contact token={store.token} message={message.message_id} />} />
-    {store.escalation && <Contact token={store.token} />}
+    {store.escalation ? <Contact token={store.token} /> : location.hash === "#contact" &&
+      <p role="status">Guest contact is unavailable. Sign in for private support.</p>}
     <a href="/?support=1" target="_blank" rel="noopener noreferrer">Sign in for private support and tickets ↗</a>
   </>;
 }

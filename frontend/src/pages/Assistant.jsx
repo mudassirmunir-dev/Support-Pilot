@@ -14,17 +14,25 @@ export default function Tracking() {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
+    function switchLink() {
+      if (new URLSearchParams(location.hash.slice(1)).has("track")) location.reload();
+    }
+    window.addEventListener("hashchange", switchLink);
+    function cleanup() {
+      controller.abort();
+      window.removeEventListener("hashchange", switchLink);
+    }
     const token = sessionStorage.getItem("support-track");
     if (!token) {
       setError("Open the private link in your email.");
-      return;
+      return cleanup;
     }
     publicPost("/track", { token }, controller.signal).then(data => {
       if (!controller.signal.aborted) setTicket(data);
     }).catch(() => {
       if (!controller.signal.aborted) setError("Tracking unavailable. The link may have expired.");
     });
-    return () => controller.abort();
+    return cleanup;
   }, [attempt]);
   return <main className="app-shell reading">
     <h1>Private ticket tracking</h1>

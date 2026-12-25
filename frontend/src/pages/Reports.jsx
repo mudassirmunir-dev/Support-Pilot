@@ -12,6 +12,7 @@ const platform = {
   businesses: ["name", "created_at", "suspended"],
   users: ["email", "created_at", "email_confirmed_at"],
   subscriptions: ["workspace_id", "status", "paid_until", "ending"],
+  usage: ["month", "name", "workspace_id", "questions"],
   health: ["database", "pending_mail", "failed_mail"],
   audit: ["created_at", "actor", "workspace_id", "action", "target"],
 };
@@ -95,6 +96,7 @@ export default function Reports({ workspaceId }) {
       setResult(null);
       setRevision(n => n + 1);
     }}>Refresh report</button>
+    {view === "usage" && <p className="hint">Accepted question attempts per workspace and UTC month. Retries count separately.</p>}
     {error ? <p role="alert">{error}</p> : !result ? <p role="status">Loading report…</p> :
       !result.length ? <p>No records available.</p> : result.map((row, index) =>
         <dl className="record" key={index}>

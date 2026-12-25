@@ -229,3 +229,7 @@ input[type=color] { height:3rem; padding:.2rem; }
 .reports select { padding:.7rem; font:inherit; color:var(--ink); background:white; border-radius:var(--radius); }
 .reports dt { font-weight:600; }
 .reports dd { margin:0 0 .75rem; }
+
+.assistant-greeting { margin-block:1rem; }
+.assistant-greeting strong { font-size:1.15rem; }
+#contact .form { margin:1rem 0; gap:.75rem; }

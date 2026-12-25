@@ -35,7 +35,7 @@ try {
   await page.route("**/src/api/auth.js*", route => {
     auth = true;
     return route.fulfill({contentType:"text/javascript",body:
-      'export async function readSession(){ return {user:{id:"owner",email:"owner@example.test",app_metadata:{platform_admin:location.search==="?admin"}},access_token:"fixture"} }'+
+      'export async function readSession(){ if (!location.search) return null; return {user:{id:"owner",email:"owner@example.test",app_metadata:{platform_admin:location.search==="?admin"}},access_token:"fixture"} }'+
       'export function onSessionChange(){return ()=>{}} export function signOut(){} export function signUp(){} export function signIn(){}'});
   });
   await page.route("http://127.0.0.1:8000/help/**", route => {
@@ -43,7 +43,7 @@ try {
     if (req.headers().authorization || req.headers().cookie) errors.push("Unexpected credentials");
     if (req.url().includes("missing")) return route.fulfill({status:404,json:{}});
     if (req.url().endsWith("/sessions")) return route.fulfill({json:{
-      name:"North Store", escalation:true, greeting:"What would you like to know?",
+      name:"North Store", assistant_name:"Rae", personality:"formal", escalation:true, greeting:"What would you like to know?",
       token:"public-only", theme:"#0047AB"}});
     assert.equal(req.postDataJSON().token,"public-only");
     if (req.url().endsWith("/tickets")) {
@@ -60,6 +60,7 @@ try {
   await page.goto(base+"help/missing");
   await see("Store unavailable");
   await page.goto(base+"help/north");
+  await see("Welcome. Your assistant is Rae.");
   await page.getByText("What is the return policy?").press("Enter");
   await page.getByLabel("Policy question").press("Enter");
   await see("Within 14 days.");
@@ -90,6 +91,7 @@ try {
   await see("Open chat");
   assert.equal(await page.locator("button:focus").innerText(),"Open chat");
   await page.route("http://127.0.0.1:8000/track", route => {
+    if (route.request().postDataJSON().token === "expired") return route.fulfill({status:403,json:{}});
     assert.equal(route.request().postDataJSON().token,"private-link");
     return route.fulfill({json:{reference:"G104",status:"Resolved",question:"Returns?",
       events:[{id:"1",action:"resolved",author_role:"owner",text:"Bring the receipt."}]}});
@@ -99,7 +101,15 @@ try {
   assert.equal(page.url(),base+"track");
   await page.reload();
   await see("Ticket G104 · Resolved");
+  await page.goto(base+"track#track=expired");
+  await see("Tracking unavailable. The link may have expired.");
+  assert.doesNotMatch(await page.locator("body").innerText(),/G104|receipt/);
   assert.equal(auth,false);
+  await page.goto(base);
+  await page.getByLabel("Store address").fill("north");
+  await page.getByText("Contact your store").click();
+  await page.getByLabel("Message",{exact:true}).waitFor();
+  assert.equal(page.url(),base+"help/north#contact");
   await page.route(/\/workspaces(\/|$)/, route => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/workspaces") return route.fulfill({json:[{id:"n",role:"owner",name:"North Store"}]});
@@ -108,6 +118,8 @@ try {
     if (path.endsWith("/assistant")) {
       if (route.request().method() === "GET") return route.fulfill({json:{}});
       assert.equal(route.request().method(),"PUT");
+      assert.equal(route.request().postDataJSON().assistant_name,"Rae");
+      assert.equal(route.request().postDataJSON().personality,"formal");
       assert.deepEqual(route.request().postDataJSON().documents,["d1"]);
       return route.fulfill({json:{ok:true}});
     }
@@ -119,6 +131,9 @@ try {
   assert.doesNotMatch(await page.locator("body").innerText(), /hidden-field|Platform administration/);
   await page.getByText("Manage publishing").press("Enter");
   await page.getByLabel("Public address").fill("north");
+  await page.getByLabel("Assistant name").fill("Rae");
+  await page.getByLabel("Personality for introductions").selectOption("formal");
+  await see("Welcome. Your assistant is Rae.");
   const publish = page.getByText("Publish selected policies");
   assert(await publish.isDisabled());
   await page.getByLabel("Make Returns.pdf public").check();
@@ -130,13 +145,16 @@ try {
   let revoked = false;
   await page.route("**/admin/*", route => revoked
     ? route.fulfill({status:403,json:{detail:"Access changed"}})
-    : route.fulfill({json:[{name:"Fictional admin record"}]}));
+    : route.fulfill({json:route.request().url().endsWith("/usage")
+      ? [{name:"North Store",month:"2026-01-01",questions:57}] : [{name:"Fictional admin record"}]}));
   await page.goto(base+"?admin");
   await see("Fictional admin record");
+  await page.locator(".reports select").selectOption("usage");
+  await see("57");
   revoked = true;
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await see("Report access has changed.");
-  assert.doesNotMatch(await page.locator("body").innerText(), /Fictional admin record/);
+  assert.doesNotMatch(await page.locator("body").innerText(), /Fictional admin record|2026-01-01/);
   assert.deepEqual(errors,[]);
   console.log("Portal fixtures passed: isolation, keyboard, expiry, widget, explicit publication and embed.");
 } finally {

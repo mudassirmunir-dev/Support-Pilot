@@ -11,6 +11,13 @@ begin
   perform public.reserve_question(w,null);
   raise exception 'free quota exceeded';
  exception when sqlstate 'PT429' then null; end;
+ if has_function_privilege('authenticated','public.platform_usage(integer)','execute')
+    or has_function_privilege('anon','public.platform_usage(integer)','execute') then
+   raise exception 'usage exposed directly';
+ end if;
+ if not (public.platform_usage() @> jsonb_build_array(jsonb_build_object('workspace_id',w,'questions',100))) then
+   raise exception 'usage count mismatch';
+ end if;
  payload:=jsonb_build_object('subscription',sub,'event',gen_random_uuid(),'status','active',
    'created',10,'until',floor(extract(epoch from now()))+3600,'ending',false);
  perform public.operations(null,w,'webhook',payload);
