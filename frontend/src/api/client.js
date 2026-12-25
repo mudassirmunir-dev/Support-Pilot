@@ -50,8 +50,18 @@ function documentsPath(id) {
   return `/workspaces/${encodeURIComponent(id)}/documents`;
 }
 
+async function allPages(path, signal, size) {
+  const rows = [];
+  for (let offset = 0; ; offset += size) {
+    const batch = await request(path + (offset ? "?offset=" + offset : ""), { signal });
+    if (!Array.isArray(batch)) throw new Error("Unexpected record list. Try refreshing.");
+    rows.push(...batch);
+    if (batch.length < size) return rows;
+  }
+}
+
 export function listDocuments(id) {
-  return request(documentsPath(id));
+  return allPages(documentsPath(id), undefined, 1000);
 }
 
 export function uploadDocument(id, file) {
@@ -65,7 +75,7 @@ function workspacePath(id, resource) {
 }
 
 export function listMessages(id, signal) {
-  return request(workspacePath(id, "chat"), { signal });
+  return allPages(workspacePath(id, "chat"), signal, 1000);
 }
 
 export function askQuestion(id, question, request_id) {
@@ -74,14 +84,8 @@ export function askQuestion(id, question, request_id) {
   });
 }
 
-export async function listTickets(id, signal) {
-  const rows = [];
-  for (let offset = 0; ; offset += 100) {
-    const batch = await request(workspacePath(id, "tickets") + (offset ? "?offset=" + offset : ""), { signal });
-    if (!Array.isArray(batch)) throw new Error("Unexpected ticket list.");
-    rows.push(...batch);
-    if (batch.length < 100) return rows;
-  }
+export function listTickets(id, signal) {
+  return allPages(workspacePath(id, "tickets"), signal, 100);
 }
 
 export function createTicket(id, messageId) {

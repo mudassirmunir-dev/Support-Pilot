@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import usePlans from "../api/plans";
 import { billing, pauseBusiness, report } from "../api/client";
 
 const owner = {
@@ -27,6 +28,7 @@ function format(field, value) {
 export default function Reports({ workspaceId }) {
   const views = workspaceId ? owner : platform;
   const [view, setView] = useState(workspaceId ? "dashboard" : "businesses");
+  const { catalog, error: planError, retry } = usePlans(view === "subscription");
   const [offset, setOffset] = useState(0);
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -78,7 +80,7 @@ export default function Reports({ workspaceId }) {
     } finally { setBusy(false); }
   }
   if (denied) return <p role="alert">Report access has changed.</p>;
-  return <section className="panel reports">
+  return <section className={"panel reports" + (workspaceId ? " overview" : "")} id="reports" tabIndex={-1}>
     <h2>{workspaceId ? "Business reports" : "Platform administration"}</h2>
     <label>View
       <select value={view} disabled={busy} onChange={e => {
@@ -107,13 +109,16 @@ export default function Reports({ workspaceId }) {
               {format(field, row[field])}
             </dd></div>;
           })}
+          {row.limits && <div><dt>Plan limits</dt><dd>{row.limits.documents} documents · {row.limits.monthly_requests} requests per UTC month</dd></div>}
           {view === "businesses" && <div><dt>Guest access</dt><dd>
             <button disabled={busy} className="text-button" onClick={() => act(row)}>
               {row.suspended ? "Resume" : "Pause"} business
             </button>
           </dd></div>}
         </dl>)}
-    {result && !error && view === "subscription" && import.meta.env.VITE_SANDBOX_BILLING === "true" &&
+    {view === "subscription" && <p className="hint">Live payments are unavailable.
+      {planError && <button className="text-button" onClick={retry}>Retry billing availability</button>}</p>}
+    {result && !error && view === "subscription" && catalog?.billing === "sandbox" && import.meta.env.VITE_SANDBOX_BILLING === "true" &&
       <button className="button secondary" disabled={busy || result[0]?.ending} onClick={() => act(result[0])}>
         {result.length ? "Cancel sandbox subscription" : "Sandbox checkout"}
       </button>}

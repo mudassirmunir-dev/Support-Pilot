@@ -67,7 +67,8 @@ function PublicChat({ store }) {
       <p className="hint">Official SupportPilot support</p>}
     <AssistantGreeting settings={store} />
     <p className="hint">Public policies only. Keep personal details private. Refreshing clears this chat.</p>
-    <Conversation history={{ rows, setRows }} send={send} suggestions={store.suggestions}
+    <Conversation history={{ rows, setRows }} send={send} suggestions={store.suggestions ||
+      (store.official ? ["How many questions can I ask on Free?", "How do I publish a policy?"] : undefined)}
       action={message => store.escalation && <Contact token={store.token} message={message.message_id} />} />
     {store.escalation ? <Contact token={store.token} /> : location.hash === "#contact" &&
       <p role="status">Guest contact is unavailable. Sign in for private support.</p>}
@@ -80,32 +81,41 @@ export default function Portal() {
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [open, setOpen] = useState(!widget);
+  const [started, setStarted] = useState(!embedded);
   const toggle = useRef(null);
   const [connected, setConnected] = useState(!embedded);
   useEffect(() => {
     if (!embedded || !validHost) return;
     function receive(event) {
-      if (event.source === window.parent && event.origin === host && event.data === "supportpilot:init")
-        setConnected(true);
+      if (event.source !== window.parent || event.origin !== host) return;
+      if (event.data === "supportpilot:init") setConnected(true);
+      if (event.data === "supportpilot:launch" && host === location.origin) {
+        setOpen(true);
+        requestAnimationFrame(() => toggle.current?.focus());
+      }
     }
     window.addEventListener("message", receive);
     window.parent.postMessage("supportpilot:ready", host);
     return () => window.removeEventListener("message", receive);
   }, []);
   useEffect(() => {
+    if (open) {
+      setStarted(true);
+      if (embedded) toggle.current?.focus();
+    }
     if (embedded && connected) window.parent.postMessage(open ? "supportpilot:open" : "supportpilot:close", host);
   }, [open, connected]);
   useEffect(() => {
-    if (!enabled || !connected) return;
+    if (!enabled || !connected || !started || store) return;
     const controller = new AbortController();
     const { signal } = controller;
     setError("");
     publicPost(path + "sessions" + (embedded ? "?parent_origin=" + encodeURIComponent(host) : ""), {}, signal).then(data => {
-      if (!data.name || !data.token) throw new Error(unavailable);
+      if (!data.name || !data.token || (slug === "supportpilot" && data.official !== true)) throw new Error(unavailable);
       if (!signal.aborted) setStore(data);
     }).catch(() => { if (!signal.aborted) setError(unavailable); });
     return () => controller.abort();
-  }, [attempt, connected]);
+  }, [attempt, connected, started, store]);
   if (!connected) return null;
 
   function close() {
@@ -121,6 +131,7 @@ export default function Portal() {
       {store ? <PublicChat store={store} /> : error || !enabled ? <>
         <h1>Store unavailable</h1><p role="alert">{unavailable}</p>
         {enabled && <button className="text-button" onClick={() => setAttempt(n => n + 1)}>Retry store</button>}
+        {slug === "supportpilot" && <p><a href="https://github.com/mudassirmunir-dev/Support-Pilot/issues/new" target="_blank" rel="noopener noreferrer">Report a public issue</a> without private details.</p>}
         <a className="button secondary" href="/?support=1" target="_blank" rel="noopener noreferrer">Member support</a>
       </> : <p role="status">Opening support…</p>}
     </section>

@@ -5,6 +5,8 @@
   const url = new URL("/widget/" + slug, script.src);
   url.hash = encodeURIComponent(location.origin);
   function mount() {
+    if (!script.isConnected) return;
+    const managed = script.dataset.launcher === "site" && url.origin === location.origin;
     const frame = document.createElement("iframe");
     frame.title = "Customer support";
     frame.referrerPolicy = "no-referrer";
@@ -15,13 +17,42 @@
       frame.style.boxShadow = open ? "0 12px 54px #00143a30" : "none";
     }
     resize(false);
-    window.addEventListener("message", event => {
+    let ready = false;
+    let pending = false;
+    function launch() {
+      if (!managed) return;
+      if (!ready) { pending = true; return; }
+      pending = false;
+      frame.hidden = false;
+      resize(true);
+      frame.contentWindow.postMessage("supportpilot:launch", url.origin);
+    }
+    function receive(event) {
       if (event.source !== frame.contentWindow || event.origin !== url.origin) return;
-      if (event.data === "supportpilot:ready")
+      if (event.data === "supportpilot:ready") {
+        ready = true;
         frame.contentWindow.postMessage("supportpilot:init", url.origin);
-      if (event.data === "supportpilot:open") resize(true);
-      if (event.data === "supportpilot:close") resize(false);
-    });
+        if (pending) launch();
+      }
+      if (event.data === "supportpilot:open") {
+        resize(true);
+        if (managed) script.dispatchEvent(new Event("opened"));
+      }
+      if (event.data === "supportpilot:close") {
+        resize(false);
+        if (managed) {
+          frame.hidden = true;
+          script.dispatchEvent(new Event("closed"));
+        }
+      }
+    }
+    frame.hidden = managed;
+    window.addEventListener("message", receive);
+    script.addEventListener("launch", launch);
+    script.addEventListener("dispose", () => {
+      window.removeEventListener("message", receive);
+      frame.remove();
+    }, {once:true});
     frame.src = url.href;
     document.body.append(frame);
   }

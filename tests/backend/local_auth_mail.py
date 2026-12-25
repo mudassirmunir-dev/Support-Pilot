@@ -1,5 +1,7 @@
 """Use the local Supabase Auth and Mailpit endpoints with a new fictional address."""
 
+from pathlib import Path
+
 import html
 import re
 import time
@@ -8,6 +10,9 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 import httpx
+from fastapi.testclient import TestClient
+
+from backend.app.main import app
 
 from backend.app.config import settings
 
@@ -64,8 +69,26 @@ def test_confirmation_and_recovery():
 
         try:
             assert not stores()
-            verify("signup")
-            assert len(stores()) == 1
+            confirmed = verify("signup")
+            created = stores()
+            assert len(created) == 1
+            # Verify that the newly confirmed account can publish without an admin-created membership.
+            with TestClient(app) as api:
+                workspace = "/workspaces/" + created[0]["id"]
+                headers = {"Authorization": "Bearer " + confirmed}
+                pdf = Path("data/samples/north/policy.pdf").read_bytes()
+                upload = api.post(workspace + "/documents", headers=headers,
+                                  files={"file": ("policy.pdf", pdf, "application/pdf")})
+                upload.raise_for_status()
+                slug = "signup-" + uuid4().hex
+                config = {
+                    "slug": slug, "published": True, "documents": [upload.json()["id"]],
+                    "origins": [settings.frontend_origin], "escalation": False,
+                }
+                api.put(workspace + "/assistant", headers=headers, json=config).raise_for_status()
+                guest = api.post("/help/" + slug + "/sessions")
+                guest.raise_for_status()
+                assert guest.json()["name"] == "Signup shop"
             assert client.post(
                 "/auth/v1/recover", headers=public, json={"email": email}
             ).is_success

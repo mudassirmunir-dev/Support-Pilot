@@ -1,69 +1,121 @@
+import { useEffect, useRef, useState } from "react";
 import Brand, { Icon } from "../components/Brand";
-import Citation from "../components/Citation";
+import PilotLauncher, { supportUrl } from "../components/PilotLauncher";
+import Information, { Cards, pages, steps } from "./Information";
 
-const steps = [
-  ["file", "Upload a policy", "Add a text PDF to your business workspace. Check when it’s indexed and ready."],
-  ["chat", "Answer with sources", "Customers can open a citation to read the exact passage and page behind an answer."],
-  ["ticket", "Resolve exceptions", "Customers confirm a ticket when they need help. Owners reply and resolve it in the queue."],
-];
+function Orbit() {
+  return <div className="orbit" aria-hidden="true">
+    <svg viewBox="-650 -350 1300 700" preserveAspectRatio="xMidYMid slice">
+      {Array.from({ length: 54 }, (_, n) =>
+        <ellipse key={n} rx={265+n*11} ry={145+n*6} transform={"rotate("+(-29+n*.76)+")"} />)}
+    </svg>
+    <div className="float pdf"><Icon name="file"/><div>Returns.pdf<small>✓ Indexed</small></div></div>
+    <div className="float answer"><Icon name="book"/><div>Page 2<small>Policy citation</small></div></div>
+    <div className="float inbox"><Icon name="ticket"/><div>Support inbox<small>Reply to customer</small></div></div>
+    <div className="float trend"><Icon name="chart"/><div>Analytics<small>Question trends</small></div></div>
+    <div className="float bubble"><Icon name="chat"/></div>
+  </div>;
+}
 
-export default function Landing({ onNavigate }) {
-  return (
-    <main className="app-shell landing-shell">
-      <nav className="nav" aria-label="Primary navigation">
-        <Brand />
-        <div className="site-links">
-          <a href="#features">Features</a><a href="#how">How it works</a>
-          <a href="#pricing">Pricing</a><a href="#about">About</a><a href="#contact">Contact</a>
-        </div>
-        <button className="button secondary" onClick={() => onNavigate("login")}>Sign in</button>
+function Home({ create, ask }) {
+  function move(event) {
+    if (event.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--drift", ((event.clientX-rect.left)/rect.width-.5)*18+"px");
+  }
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.classList.add("seen");
+        observer.unobserve(entry.target);
+      }
+    });
+    document.querySelectorAll(".reveal").forEach(node => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+  return <>
+    <section className="flight" onPointerMove={move}>
+      <Orbit />
+      <div className="flight-copy">
+        <span className="pilot-mark"><Icon name="plane"/></span>
+        <h1 tabIndex={-1}>Policy answers.<br/><em>Human follow-up.</em></h1>
+        <p>Upload your PDFs. Give customers answers with page citations and turn unresolved questions into support tickets.</p>
+        <div className="actions">{create}{ask}</div>
+      </div>
+    </section>
+    <section className="demo reveal">
+      <div><p className="eyebrow">How it works</p><h2>From a question<br/>to a clear next step.</h2>
+        <p>Customers can check the source before they decide whether to ask your team for help.</p>
+        <a href="/how-it-works">See the full process →</a>
+      </div>
+      <div className="sample" aria-label="Illustrative conversation">
+        <div className="sample-title"><Icon name="chat"/> Policy chat <span>Example</span></div>
+        <p className="question">Can I return a gift?</p>
+        <p>Unused gifts can be returned within 14 days.</p>
+        <p className="source"><Icon name="book"/> Returns.pdf · Page 2</p>
+        <div className="handoff"><Icon name="ticket"/> Missing receipt · Sent to the team</div>
+      </div>
+    </section>
+    <section className="reveal"><Cards items={steps}/></section>
+  </>;
+}
+
+function currentPath() {
+  const path = location.pathname.replace(/\/+$/, "") || "/";
+  return path === "/help" ? "/faq" : path;
+}
+
+export default function Landing({ onNavigate, signedIn }) {
+  const [path, setPath] = useState(currentPath);
+  const [menu, setMenu] = useState(false);
+  const menuButton = useRef(null);
+  const control = useRef(null);
+  const widget = location.pathname !== "/help" && import.meta.env.VITE_WIDGET !== "false" && import.meta.env.VITE_PUBLIC_HELP !== "false";
+  useEffect(() => {
+    function back() { setPath(currentPath()); setMenu(false); }
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+  useEffect(() => {
+    document.title = (pages[path] || "Page not found") + " · SupportPilot";
+    document.querySelector(".site h1")?.focus({preventScroll:true});
+    window.scrollTo(0,0);
+    return () => { document.title = "SupportPilot"; };
+  }, [path]);
+  function follow(event) {
+    const link = event.target.closest("a");
+    if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+      link.origin !== location.origin || !Object.hasOwn(pages, link.pathname)) return;
+    event.preventDefault();
+    setMenu(false);
+    if (link.pathname !== path) history.pushState(null,"",link.pathname);
+    setPath(link.pathname);
+    window.scrollTo(0,0);
+  }
+  const create = <button className="button primary" onClick={() => onNavigate("register")}>
+    {signedIn ? "Open dashboard" : "Create your workspace"} <Icon name="arrow"/></button>;
+  const ask = <button className="button secondary" onClick={() => {
+    if (widget && control.current) control.current();
+    else location.assign(supportUrl);
+  }}><Icon name="chat"/>Ask Pilot</button>;
+  const link = href => <a key={href} href={href} aria-current={path === href ? "page" : undefined}>{pages[href]}</a>;
+  return <div className="site" onClick={follow} onKeyDown={e => {
+    if (menu && e.key === "Escape") { setMenu(false); menuButton.current.focus(); }
+  }}>
+    <header className="mast">
+      <a href="/" aria-label="SupportPilot home"><Brand/></a>
+      <button className="menu-toggle" aria-expanded={menu} aria-controls="links" ref={menuButton}
+        onClick={() => setMenu(!menu)}>{menu ? "Close" : "Menu"}</button>
+      <nav id="links" className={menu ? "shown" : ""} aria-label="Primary">
+        {["/product","/solutions","/how-it-works","/pricing","/faq","/contact"].map(link)}
       </nav>
-      <section className="hero" id="features">
-        <div>
-          <h1 tabIndex={-1}>Customer answers.<br /><em>Backed by policy.</em></h1>
-          <p className="lead">Upload your business policies. Customers get answers with page citations and can turn unresolved questions into support tickets.</p>
-          <div className="button-row">
-            <button className="button primary" onClick={() => onNavigate("register")}>
-              Create your workspace <Icon name="arrow" />
-            </button>
-            <button className="text-button" onClick={() => onNavigate("login")}>Sign in</button>
-          </div>
-          <button className="text-button" onClick={() => onNavigate("customer")}>Customer access and invitations →</button>
-        </div>
-        <section className="preview" aria-label="Example cited answer">
-          <div className="sample">
-            <div className="sample-title"><Icon name="chat" /> Policy chat <span>Example</span></div>
-            <p className="question">How long do I have to return an item?</p>
-            <p>You can return unused items within <strong>14 days</strong> of delivery.</p>
-            <Citation expanded source={{ file: "Returns policy.pdf", page: 1,
-              excerpt: "Return unused items within 14 days of delivery." }} />
-            <div className="handoff"><Icon name="ticket" /> Gift without a receipt? Ask the team to review your return.</div>
-          </div>
-        </section>
-      </section>
-      <section id="how" tabIndex={-1} aria-label="How it works">
-        {steps.map(([icon, title, text]) => (
-          <div key={icon}><Icon name={icon} /><h2>{title}</h2><p>{text}</p></div>
-        ))}
-      </section>
-      <footer className="site-footer">
-        <section id="about"><h2>About</h2><p>SupportPilot helps small teams answer policy questions and keep the exceptions in one shared inbox.</p></section>
-        <section id="pricing"><h2>Pricing</h2><p>Plans and rates are pending approval. Online checkout is unavailable.</p></section>
-        <section id="contact"><h2>Contact</h2>
-          <form className="form" onSubmit={event => {
-            event.preventDefault();
-            const slug = event.currentTarget.elements.store.value;
-            location.assign("/help/" + encodeURIComponent(slug) + "#contact");
-          }}>
-            <label>Store address after /help/
-              <input name="store" placeholder="e.g. north-store" required pattern="[a-z0-9]([a-z0-9]|-){1,62}"
-                title="Enter your store’s published address without /help/" />
-            </label>
-            <button className="button secondary">Contact your store</button>
-          </form>
-          <p><a href="https://github.com/mudassirmunir-dev/Support-Pilot/issues/new">Ask the project team on GitHub</a>. Issues are public. Keep private details in your store’s support chat.</p></section>
-        <div className="site-links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
-      </footer>
-    </main>
-  );
+      <button className="button secondary" onClick={() => onNavigate("login")}>{signedIn ? "Dashboard" : "Sign in"}</button>
+    </header>
+    <main key={path}>{path === "/" ? <Home create={create} ask={ask}/> :
+      <Information path={path} create={create} ask={ask}/>}</main>
+    <footer><Brand/><nav aria-label="All pages">{Object.keys(pages).map(link)}</nav>
+      {!signedIn && <button className="text-button" onClick={() => onNavigate("customer")}>Customer access and invitations →</button>}
+    </footer>
+    {widget && <PilotLauncher control={control}/>}
+  </div>;
 }

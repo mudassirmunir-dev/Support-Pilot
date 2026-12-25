@@ -42,7 +42,7 @@ try {
     const req = route.request();
     if (req.headers().authorization || req.headers().cookie) errors.push("Unexpected credentials");
     if (req.url().includes("missing")) return route.fulfill({status:404,json:{}});
-    if (req.url().endsWith("/sessions")) return route.fulfill({json:{
+    if (req.url().endsWith("/sessions")) return route.fulfill({json:{official:req.url().includes("/supportpilot/"),
       name:"North Store", assistant_name:"Rae", personality:"formal", escalation:true, greeting:"What would you like to know?",
       token:"public-only", theme:"#0047AB"}});
     assert.equal(req.postDataJSON().token,"public-only");
@@ -107,10 +107,10 @@ try {
   assert.doesNotMatch(await page.locator("body").innerText(),/G104|receipt/);
   assert.equal(auth,false);
   await page.goto(base);
-  await page.getByLabel("Store address").fill("north");
-  await page.getByText("Contact your store").click();
+  await page.locator("footer").getByRole("link",{name:"Contact"}).click();
+  await page.getByText("Contact the team").click();
   await page.getByLabel("Message",{exact:true}).waitFor();
-  assert.equal(page.url(),base+"help/north#contact");
+  assert.equal(page.url(),base+"help/supportpilot#contact");
   await page.route(/\/workspaces(\/|$)/, route => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/workspaces") return route.fulfill({json:[{id:"n",role:"owner",name:"North Store"}]});
