@@ -2,12 +2,21 @@ import usePlans from "../api/plans";
 import { supportUrl } from "../components/PilotLauncher";
 import { Icon } from "../components/Brand";
 
-// Only reviewed files placed in this directory by the release team become downloads.
-const downloads = import.meta.glob("../approved/*.pdf", { eager: true, query: "?url", import: "default" });
+import excerpts from "../pilot-sources.json";
+
 function Download({ document }) {
-  const url = downloads["../approved/" + document + ".pdf"];
-  if (!url) return <p className="hint">PDF available after review.</p>;
-  return <a className="button secondary" href={url} download={document + ".pdf"}>Download {document} (PDF)</a>;
+  const name = document === "privacy" ? "policy" : document === "acceptable-use" ? "rules" : document;
+  const lines = Object.entries(excerpts).filter(([,group]) => group === name);
+  if (!lines.length) return null;
+  return <section className="document-copy">
+    <details className="record">
+      <summary>Read the {name} draft</summary>
+      <ul>{lines.map(([text]) => <li key={text}>{text}</li>)}</ul>
+    </details>
+    <a className="button secondary" href={"/pilot/SupportPilot-" + name + ".pdf"} download>
+      Download {name} draft (PDF)
+    </a>
+  </section>;
 }
 
 export const pages = {
@@ -80,7 +89,9 @@ function Pricing() {
         <p>{catalog.plans[key].documents} active documents</p>
       </article>)}</div>}
     <p>Commercial terms are pending approval. Live checkout is unavailable.</p>
-    <Download document="pricing" />
+    {catalog && (catalog.plans.free.documents === 5 && catalog.plans.free.monthly_requests === 100 &&
+      catalog.plans.pro.documents === 100 && catalog.plans.pro.monthly_requests === 5000
+      ? <Download document="pricing" /> : <p>Pricing document under revision. Use the current limits above.</p>)}
   </>;
 }
 

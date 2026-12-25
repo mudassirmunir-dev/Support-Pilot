@@ -64,3 +64,11 @@ Implemented on feature/ai-mudassir, pending review and merge. See [local release
 - [ ] #42 — Guest and member policy answers, scoped follow-ups, handoff and live evaluation.
 - [ ] #46 — Widget loader, origin checks, browser integration, local mail and release decision.
 - [ ] #49 — Atomic plan reservations, retry protection, token counts and owner AI usage reports.
+
+## SupportPilot visitor release · Mudassir
+
+Branch implementation and local evidence are in the [release report](docs/pilot/README.md). Review and merge remain separate.
+
+- [ ] #59 — Owner signup, three versioned PDFs, verified publication and replacement.
+- [ ] #60 — Pilot citations, scoped follow-ups, handoff and 20 live evaluation cases.
+- [ ] #61 — Combined local release tests, two browser journeys and documented production blockers.

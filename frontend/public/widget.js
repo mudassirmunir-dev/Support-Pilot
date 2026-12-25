@@ -8,7 +8,7 @@
     if (!script.isConnected) return;
     const managed = script.dataset.launcher === "site" && url.origin === location.origin;
     const frame = document.createElement("iframe");
-    frame.title = "Customer support";
+    frame.title = managed ? "Ask Pilot" : "Customer support";
     frame.referrerPolicy = "no-referrer";
     frame.style.cssText = "position:fixed;bottom:12px;right:12px;border:0;border-radius:18px;z-index:2147483646";
     function resize(open) {

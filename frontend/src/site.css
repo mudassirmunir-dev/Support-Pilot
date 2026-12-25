@@ -127,3 +127,6 @@
   .overview label { display:grid; margin:0; }
   .reports select { max-width:100%; min-width:0; }
 }
+
+.document-copy ul { padding-left:1.3rem; }
+.document-copy li { margin-bottom:.6rem; }

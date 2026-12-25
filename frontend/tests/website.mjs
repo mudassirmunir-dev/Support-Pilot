@@ -45,7 +45,7 @@ async function visit(width, record = false) {
     if (url.pathname === "/help/supportpilot/chat") {
       assert.equal(request.postDataJSON().token,"fixture");
       return route.fulfill({json:{message_id:"q",mode:"excerpt",text:"Free includes 100 requests per UTC calendar month.",
-        sources:[{page:1,excerpt:"Free allows 100 requests a month."}]}});
+        sources:[{page:1,excerpt:"The Free plan allows 100 questions per workspace per month."}]}});
     }
     errors.push(url.pathname);
     return route.abort();
@@ -86,6 +86,11 @@ async function visit(width, record = false) {
       await page.locator('footer a[href="/'+path+'"]').click();
       await page.waitForURL(base+path);
       if (path==="pricing") await page.getByText("5,000",{exact:true}).waitFor();
+      if (["privacy","acceptable-use","pricing"].includes(path)) {
+        const href = await page.locator("main a[download]").getAttribute("href");
+        const file = await page.request.get(base + href.slice(1));
+        assert.equal((await file.body()).subarray(0,5).toString(),"%PDF-");
+      }
       await fit();
     }
     await page.goBack();
@@ -100,13 +105,14 @@ async function visit(width, record = false) {
   await question.fill("How many questions can I ask on Free?");
   await question.press("Enter");
   await widget.locator(".citation summary").press("Enter");
-  await widget.getByText("Free allows 100 requests a month.").waitFor();
+  await widget.getByText("The Free plan allows 100 questions per workspace per month.").waitFor();
   if (record) await page.waitForTimeout(1600);
   await question.press("Escape");
   await page.locator(".launcher").waitFor();
   await page.locator('footer a[href="/pricing"]').click();
   await page.locator(".launcher").click();
-  await widget.getByText("Free allows 100 requests a month.").waitFor();
+  await widget.getByText("The Free plan allows 100 questions per workspace per month.").waitFor();
+  assert.equal(await widget.getByText(/Read cited PDF/).getAttribute("href"),"/pilot/SupportPilot-pricing.pdf#page=1");
   assert.equal(sessions,1);
   if (record) await page.waitForTimeout(1300);
   else {

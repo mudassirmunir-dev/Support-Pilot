@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import sources from "../pilot-sources.json";
 import { publicPost } from "../api/public";
 import AssistantGreeting from "../components/AssistantGreeting";
 import Conversation from "../components/Conversation";
 
 const [, route, slug] = location.pathname.split("/");
+const firstParty = slug === (import.meta.env.VITE_PILOT_SLUG || "supportpilot");
 const widget = route === "widget";
 const embedded = window.parent !== window;
 const host = new URLSearchParams("origin=" + location.hash.slice(1)).get("origin");
@@ -58,7 +60,10 @@ function PublicChat({ store }) {
     const answer = await publicPost(path + "chat", { token: store.token, question, request_id });
     if (!answer.message_id || typeof answer.text !== "string") throw new Error(unavailable);
     return { message_id: answer.message_id, text: answer.text, mode: answer.mode,
-      sources: (answer.sources || []).map(({ page, excerpt }) => ({ page, excerpt })) };
+      sources: (answer.sources || []).map(({ page, excerpt }) => {
+        const key = firstParty && store.official && page === 1 && Object.hasOwn(sources, excerpt) && sources[excerpt];
+        return { page, excerpt, href: key ? "/pilot/SupportPilot-" + key + ".pdf#page=1" : null };
+      }) };
   }
   return <>
     {store.logo?.startsWith("https://") && <img src={store.logo} width="48" referrerPolicy="no-referrer" alt="" />}
@@ -120,7 +125,7 @@ export default function Portal() {
 
   function close() {
     setOpen(false);
-    toggle.current.focus();
+    toggle.current?.focus();
   }
   return <main className="app-shell portal" style={embedded ? { padding: 10, minHeight: 0 } : undefined} onKeyDown={event => {
     if (widget && event.key === "Escape") close();
