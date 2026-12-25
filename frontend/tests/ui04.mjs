@@ -135,17 +135,17 @@ try {
   await fit("landing");
   await shot("home",1280);
   await page.emulateMedia({reducedMotion:"reduce"});
-  assert.equal(await page.locator(".phone .bubble").evaluate(el => getComputedStyle(el).animationName),"none");
-  for (const [route, heading] of [["features","From policy to reply"],["about","About SupportPilot"],["contact","How can we help?"]]) {
-    await page.locator('nav a[href="/'+route+'"]').click();
+  assert.equal(await page.locator(".phone .device-bubble").evaluate(el => getComputedStyle(el).animationName),"none");
+  for (const [route, heading] of [["features","One place for answers and follow-up."],["about","Why we built SupportPilot."],["contact","Contact SupportPilot"]]) {
+    await page.locator('footer nav a[href="/'+route+'"]').click();
     await page.waitForURL("**/"+route);
     await page.reload();
     await see(heading);
     await fit(route);
   }
-  await page.getByRole("link",{name:"Pricing",exact:true}).press("Enter");
+  await page.getByRole("link",{name:"Pricing",exact:true}).last().press("Enter");
   await page.waitForURL("**/pricing");
-  await see("Plans for your support team");
+  await see("Pricing and plan limits");
   await fit("pricing");
   await click("Create your workspace");
   await see("Create your account");

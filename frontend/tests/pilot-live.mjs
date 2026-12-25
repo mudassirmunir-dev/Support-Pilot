@@ -15,7 +15,7 @@ try {
   const page = await browser.newPage({viewport:{width:390,height:844}, reducedMotion:"reduce", recordVideo});
   page.setDefaultTimeout(90000);
   await page.goto(base);
-  await page.getByRole("button",{name:/Ask Pilot/}).click();
+  await page.locator(".launcher").click();
   const pilot = page.frameLocator('iframe[title="Ask Pilot"]');
   async function ask(question) {
     await pilot.getByLabel("Policy question").fill(question);
@@ -38,7 +38,7 @@ try {
   assert.match(reference,/^[a-f0-9-]{36}$/);
   console.log("Mobile homepage, citation, PDF, escalation and ticket passed");
   await pilot.getByText("Close chat").click();
-  await page.getByRole("button",{name:/Ask Pilot/}).waitFor();
+  await page.locator(".launcher").waitFor();
 
   if (recordVideo) {
     await page.close();

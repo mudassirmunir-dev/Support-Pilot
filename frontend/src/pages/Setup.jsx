@@ -6,17 +6,18 @@ function Published({ slug }) {
   const [notice, setNotice] = useState("");
   const url = location.origin + "/help/" + slug;
   const code = '<script async src="' + location.origin + '/widget.js" data-slug="' + slug + '"></script>';
-  async function copy() {
+  async function copy(value, message) {
     try {
-      await navigator.clipboard.writeText(code);
-      setNotice("Embed code copied.");
-    } catch { setNotice("Select and copy the code manually."); }
+      await navigator.clipboard.writeText(value);
+      setNotice(message);
+    } catch { setNotice("Select and copy manually."); }
   }
   return <div className="form">
     <a href={url}>{url}</a>
+    <button type="button" className="button secondary" onClick={() => copy(url, "Portal link copied.")}>Copy portal link</button>
     {import.meta.env.VITE_WIDGET !== "false" && <>
       <label>Embed code<textarea readOnly value={code} /></label>
-      <button type="button" className="button secondary" onClick={copy}>Copy embed code</button>
+      <button type="button" className="button secondary" onClick={() => copy(code, "Embed code copied.")}>Copy embed code</button>
     </>}
     <p role="status">{notice}</p>
   </div>;

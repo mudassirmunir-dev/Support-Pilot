@@ -42,7 +42,7 @@ try {
     const req = route.request();
     if (req.headers().authorization || req.headers().cookie) errors.push("Unexpected credentials");
     if (req.url().includes("missing")) return route.fulfill({status:404,json:{}});
-    if (req.url().endsWith("/sessions")) return route.fulfill({json:{
+    if (req.url().endsWith("/sessions")) return route.fulfill({json:{official:req.url().includes("/supportpilot/"),
       name:"North Store", assistant_name:"Rae", personality:"formal", escalation:true, greeting:"What would you like to know?",
       token:"public-only", theme:"#0047AB"}});
     assert.equal(req.postDataJSON().token,"public-only");
@@ -52,6 +52,7 @@ try {
     }
     if (req.url().endsWith("/contact")) {
       assert.equal(req.postDataJSON().question,"How can I reach you?");
+      assert.match(req.postDataJSON().request_id, /^[a-f0-9-]{36}$/);
       return route.fulfill({json:{reference:"G105"}});
     }
     return expired ? route.fulfill({status:410,json:{}}) : route.fulfill({json:{
@@ -106,12 +107,15 @@ try {
   assert.doesNotMatch(await page.locator("body").innerText(),/G104|receipt/);
   assert.equal(auth,false);
   await page.goto(base);
-  await page.getByRole("link",{name:"Contact",exact:true}).click();
-  await page.waitForURL("**/contact");
+  await page.locator("footer").getByRole("link",{name:"Contact"}).click();
   await page.getByLabel("Store address").fill("north");
   await page.getByRole("button",{name:"Contact your store"}).click();
   await page.getByLabel("Message",{exact:true}).waitFor();
   assert.equal(page.url(),base+"help/north#contact");
+  await page.goto(base+"contact");
+  await page.getByText("Contact the team").click();
+  await page.getByLabel("Message",{exact:true}).waitFor();
+  assert.equal(page.url(),base+"help/supportpilot#contact");
   await page.route(/\/workspaces(\/|$)/, route => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/workspaces") return route.fulfill({json:[{id:"n",role:"owner",name:"North Store"}]});

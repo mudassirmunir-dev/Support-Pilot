@@ -205,11 +205,3 @@ input[type=color] { height:3rem; padding:.2rem; }
 .assistant-greeting { margin-block:1rem; }
 .assistant-greeting strong { font-size:1.15rem; }
 #contact .form { margin:1rem 0; gap:.75rem; }
-
-.site-pilot { position:fixed; z-index:40; bottom:16px; right:16px; }
-.site-pilot iframe, .site-pilot button { box-shadow:0 12px 44px #001e642b; border-radius:20px; }
-.site-pilot iframe { display:block; width:min(420px, calc(100vw - 32px)); height:min(710px, calc(100dvh - 32px)); border:1px solid #cad8ff; background:white; }
-@media (prefers-reduced-motion:no-preference) {
-  .site-pilot iframe { animation:pilot-enter .22s ease-out; }
-  @keyframes pilot-enter { from { opacity:0; transform:translateY(12px); } }
-}

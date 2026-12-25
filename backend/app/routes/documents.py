@@ -1,7 +1,7 @@
 from hashlib import sha256
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 
 from ai.index import index_pdf
 from ai.ingest import MAX_BYTES
@@ -17,7 +17,10 @@ router = APIRouter(
 
 
 @router.get("")
-def list_documents(workspace_id: UUID, session: CurrentSession):
+def list_documents(
+    workspace_id: UUID, session: CurrentSession,
+    offset: int = Query(0, ge=0), limit: int = Query(1000, ge=1, le=1000),
+):
     require_workspace_owner(session, workspace_id)
 
     return workspace_request(
@@ -27,7 +30,7 @@ def list_documents(workspace_id: UUID, session: CurrentSession):
         params={
             "select": "id,filename,status",
             "workspace_id": f"eq.{workspace_id}",
-            "order": "created_at.desc,id",
+            "order": "created_at.desc,id", "offset": str(offset), "limit": str(limit),
         },
     ).json()
 

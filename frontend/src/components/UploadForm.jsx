@@ -36,6 +36,7 @@ export default function UploadForm({ workspaceId, onUploaded, disabled, onStart 
           aria-describedby="limits" disabled={pending || disabled} onChange={() => { setError(""); onStart(); }} />
         <button className="button primary" disabled={pending || disabled}>{pending ? "Uploading..." : "Upload PDF"}</button>
       </div>
+      {pending && <p role="status">Uploading and indexing your PDF…</p>}
       {error && <p role="alert" className="notice error">{error}</p>}
     </form>
   );

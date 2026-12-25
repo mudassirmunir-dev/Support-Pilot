@@ -3,9 +3,9 @@ import { onSessionChange, readSession } from "./api/auth";
 import Account from "./pages/Account";
 import Access from "./pages/Access";
 import Dashboard from "./pages/Dashboard";
-import SitePilot from "./components/SitePilot";
-import Information from "./pages/Information";
-import Landing, { sections } from "./pages/Landing";
+
+import { pages } from "./pages/Information";
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
@@ -18,7 +18,7 @@ if (incoming) {
 }
 
 // Preserve bookmarks from the former single-page site.
-if (location.pathname === "/" && Object.hasOwn(sections, location.hash.slice(1))) {
+if (location.pathname === "/" && location.hash && Object.hasOwn(pages, "/"+location.hash.slice(1))) {
   history.replaceState(null, "", "/" + location.hash.slice(1) + location.search);
 }
 const routes = ["login", "register", "forgot", "profile", "customer"];
@@ -59,7 +59,7 @@ export default function App() {
   useEffect(() => {
     let active = true;
     function restore() {
-      if (path.current !== location.pathname + location.search) location.reload();
+      if (path.current !== location.pathname + location.search && [path.current.split("?")[0],location.pathname].some(p => routes.includes(p.slice(1)))) location.reload();
     }
     window.addEventListener("popstate", restore);
     let changed = false;
@@ -121,17 +121,13 @@ export default function App() {
     return () => window.removeEventListener("access-denied", denied);
   }, [session]);
 
-  if (["/privacy", "/terms"].includes(location.pathname)) {
-    return <><Information privacy={location.pathname === "/privacy"} /><SitePilot /></>;
-  }
-
   if (session === undefined) {
     return <main className="app-shell centered"><p role="status">Restoring your secure session…</p></main>;
   }
 
   const section = location.pathname.slice(1);
-  if ((section === "home" || Object.hasOwn(sections, section)) && !token && page !== "reset") {
-    return <><Landing section={section === "home" ? undefined : section} signedIn={Boolean(session)} onNavigate={navigate} /><SitePilot /></>;
+  if (section && !routes.includes(section) && !token && page !== "reset") {
+    return <Landing signedIn={Boolean(session)} onNavigate={session ? () => location.assign("/") : navigate} />;
   }
   if (session && section === "profile") return <Account session={session} page="profile" onNavigate={navigate} />;
   if (page === "forgot" || (session && ["reset", "profile"].includes(page))) {
@@ -146,5 +142,5 @@ export default function App() {
 
   if (page === "login") return <Login expired={expired} onNavigate={navigate} />;
   if (page === "register") return <Register customer={customer} onNavigate={navigate} />;
-  return <><Landing onNavigate={navigate} /><SitePilot /></>;
+  return <Landing onNavigate={navigate} />;
 }

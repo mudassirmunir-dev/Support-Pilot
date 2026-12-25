@@ -1,5 +1,5 @@
 :root { --blue:#294fe8; --ink:#101428; --radius:14px; }
-.mark,.marketing .primary,.auth-card .primary,.site-pilot .primary {
+.mark,.marketing .primary,.auth-card .primary {
   background:linear-gradient(115deg,#2454ef,#6558ef); border:none; box-shadow:0 7px 18px #314ec52b,inset 0 1px 2px #ffffff80;
 }
 .marketing,.auth-shell {
@@ -9,29 +9,28 @@
 main.auth-shell {width:100%;max-width:none;margin:0}
 .auth-card {padding:clamp(22px,4vw,40px);border-radius:28px;box-shadow:0 25px 65px #273d8121}
 .auth-card input {border-color:#bbc6df;background:#fafbff}
-.auth-card .button,.marketing .button,.site-pilot .button {border-radius:40px}
+.auth-card .button,.marketing .button {border-radius:40px}
 .marketing a {text-decoration:none}
-.marketing a:hover,.marketing nav [aria-current] {color:#2343db;text-decoration:underline}
-.marketing .primary:hover,.site-pilot .primary:hover {color:white;background:#2447da;text-decoration:none;transform:translateY(-2px)}
+.marketing .primary:hover {color:white;background:#2447da;text-decoration:none;transform:translateY(-2px)}
 .marketing .button {transition:transform .2s}
 .glass {
   max-width:1550px;margin:auto;border:1px solid #ffffffd9;border-radius:clamp(24px,3vw,48px);overflow:hidden;
   background:radial-gradient(ellipse at 35% 15%,#f6fffbee,transparent 62%),radial-gradient(ellipse at 65% 92%,#cbd8ff,transparent 62%),#ffffff91;
   box-shadow:0 32px 70px -24px #375cb53d,inset 0 0 50px #ffffff69;
 }
-.marketing nav,.marketing nav div,.marketing nav aside,.marketing footer {display:flex;align-items:center;gap:clamp(16px,2.3vw,42px)}
-.marketing nav {justify-content:space-between;padding:2.1rem 6.5% 1rem;position:relative;z-index:2}
-.marketing nav a:not(.primary),.marketing nav button,.scroll-link {color:#23283c;font-weight:550;font-size:.95rem}
-.marketing nav aside {gap:12px}
-.marketing nav button,.marketing nav .button {padding:.66rem 1.28rem;border-radius:40px;font-size:.9rem}
-.marketing nav button {background:white;box-shadow:0 6px 24px #1a30621a}
+.marketing.site {max-width:none}
+.marketing .mast {padding:1rem 5%;max-width:none}
+.marketing .mast .button {box-shadow:0 6px 24px #1a30621a}
+.marketing .pitch .secondary {padding:.4rem 1rem;min-height:38px;font-size:.9rem;border-color:white}
+.marketing .pitch .primary {background-color:#2454ef}
+.devices {translate:var(--drift,0) 0;transition:translate .25s}
 .sp-hero {display:grid;grid-template-columns:51% 49%;align-items:center;min-height:clamp(610px,calc(94svh - 112px),900px);position:relative;padding:4% 0 8% 6.5%}
 .pitch {position:relative;z-index:1}
-.eyebrow,.kicker,.scroll-link {display:inline-flex;align-items:center;gap:10px;font-size:.87rem;color:#3f50b5}
+.scroll-link {display:inline-flex;align-items:center;gap:10px;font-size:.87rem;color:#3f50b5}
 .eyebrow {background:#ffffffb0;padding:7px 14px;border-radius:36px;border:1px solid white}
-.marketing h1 {font-size:clamp(38px,5vw,83px);letter-spacing:-.069em;line-height:1.05;margin:24px 0;font-weight:710;color:#090d19}
+.marketing .pitch h1 {font-size:clamp(38px,5vw,83px);letter-spacing:-.069em;line-height:1.05;margin:24px 0;font-weight:710;color:#090d19}
 .pitch h1 span {font-weight:350}
-.marketing p {color:#485570;line-height:1.65;max-width:64ch;margin:1rem 0}
+.marketing .pitch p {color:#485570;line-height:1.65;max-width:64ch;margin:1rem 0}
 .pitch p {max-width:26em;font-size:clamp(1rem,1.3vw,1.26rem);margin:0 0 2rem}
 .pitch .button {padding:1rem 1.6rem;box-shadow:0 0 0 5px #ffffffcf,0 15px 36px #334fc24f}
 .invited {display:block;width:fit-content;margin-top:24px;color:#384a70;font-size:.87rem}
@@ -44,9 +43,9 @@ main.auth-shell {width:100%;max-width:none;margin:0}
 .rail .mark {width:2em;height:2em;border-radius:.6em}
 .rail svg {width:1.4em;height:1.4em}
 .rail b {display:block;background:white;color:#3455f3;border-radius:.7em;padding-left:.6em}
-.inbox {padding:2em}
-.inbox small {color:#657091}
-.inbox h3 {font-size:2em;margin:.6em 0}
+.device-inbox {padding:2em}
+.device-inbox small {color:#657091}
+.device-inbox h3 {font-size:2em;margin:.6em 0}
 .counts {display:flex;gap:.7em;margin-bottom:1.5em}
 .counts div {padding:1em;flex:1;border-radius:1em;background:#e3ebff}
 .counts div:first-child {background:linear-gradient(120deg,#3158ec,#816bf7);color:white}
@@ -58,60 +57,35 @@ main.auth-shell {width:100%;max-width:none;margin:0}
 .mail small {margin-left:auto}
 .phone {width:39%;left:1%;top:12%;transform:rotate(12deg);padding:1em;border-radius:2.6em;background:linear-gradient(#fff,#eef2ff);font-size:1.02em}
 .notch {background:#14172a;width:32%;height:.72em;margin:-.42em auto 1.5em;border-radius:2em}
-.phone b,.source,.compose-preview,.resolved {display:flex;align-items:center;gap:.5em}
-.phone b svg,.source svg,.compose-preview svg {color:var(--blue)}
+.phone b,.phone .source,.compose-preview,.resolved {display:flex;align-items:center;gap:.5em}
+.phone b svg,.phone .source svg,.compose-preview svg {color:var(--blue)}
 .phone small {display:block;color:#11846b;margin:.1em 0 2em 2.25em}
-.bubble,.reply,.source,.compose-preview {padding:.85em 1em;border-radius:1.2em;background:white;box-shadow:0 .35em 1em #1721570b}
-.bubble {color:white;background:#395af0;margin-left:1.5em;border-bottom-right-radius:.2em}
+.device-bubble,.reply,.phone .source,.compose-preview {padding:.85em 1em;border-radius:1.2em;background:white;box-shadow:0 .35em 1em #1721570b}
+.device-bubble {color:white;background:#395af0;margin-left:1.5em;border-bottom-right-radius:.2em}
 .reply {margin:1em 1em .5em 0;border-bottom-left-radius:.2em}
-.source {font-size:.85em;color:#304bc8;background:#e0e7ff;width:fit-content}
+.phone .source {font-size:.85em;color:#304bc8;background:#e0e7ff;width:fit-content}
 .compose-preview {justify-content:space-between;margin-top:2.2em;color:#667395}
 .resolved {position:absolute;bottom:1%;right:12%;background:white;padding:.85em 1.25em;border-radius:1.35em;box-shadow:0 1em 2em #26397733;font-weight:650;font-size:1.18em;transform:rotate(-6deg)}
 .resolved span {display:grid;place-items:center;background:#d9fbec;color:#008661;width:2em;height:2em;border-radius:50%}
-.inside,#workflow,.marketing footer {max-width:1180px;margin:auto;padding:clamp(36px,6vw,94px) 6%}
-.inside h1 {font-size:clamp(38px,4.4vw,68px)}
-.inside>p {font-size:1.13rem}
-.inside>h2 {margin-top:2em}
-.inside details {padding:1.25rem 0;border-bottom:1px solid #bbc9ec;margin-bottom:1rem}
-#workflow h2 {font-size:2.3rem}
-.sp-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin:2rem 0}
-.sp-grid article {padding:clamp(22px,2.6vw,42px);border-radius:26px;background:#ffffffdf;border:1px solid white;box-shadow:0 12px 34px #314a8710;min-width:0}
-.sp-grid article>svg {color:var(--blue);width:32px;height:32px;margin-bottom:1rem}
-.sp-grid h3 {font-size:1.3rem}
-.plans {grid-template-columns:1fr 1fr}
-.plans strong {display:block;font-size:1.8rem;margin-top:.8rem;letter-spacing:-.04em}
-.plans small {font-size:1rem;font-weight:400}
-.plans ul {padding-left:1.2rem;margin:1.2rem 0;line-height:2}
-.marketing footer {flex-wrap:wrap;padding-block:2rem 5rem;font-size:.86rem}
+.marketing footer {margin-top:3rem}
 @media(max-width:960px) {
-  .marketing nav {flex-wrap:wrap;gap:12px;padding:22px 5%}
-  .marketing nav div {order:3;width:100%;justify-content:center;gap:5vw}
   .sp-hero {min-height:510px}
-  .pitch h1 {font-size:4.85vw}
+  .marketing .pitch h1 {font-size:4.85vw}
 }
 @media(max-width:740px) {
-  .sp-hero,.sp-grid {grid-template-columns:1fr}
+  .sp-hero {grid-template-columns:1fr}
   .sp-hero {padding:30px 6% 60px;gap:22px}
-  .pitch h1 {font-size:clamp(30px,8.4vw,54px)}
+  .marketing .pitch h1 {font-size:clamp(30px,8.4vw,54px)}
   .devices {width:95%;font-size:1.81vw;margin:0 auto}
   .scroll-link {bottom:16px}
-  .marketing nav div {justify-content:space-between;gap:4px}
-  .marketing nav a:not(.primary),.marketing nav button,.marketing nav .button {font-size:.81rem}
-  .marketing nav aside {gap:6px}
-  .marketing nav button,.marketing nav .button {padding:.55rem .75rem;min-height:38px}
-  .marketing nav .brand {font-size:1rem;gap:5px}
-  .marketing nav .mark {width:27px;height:27px}
-  .marketing nav .mark svg {width:18px}
-  .marketing nav {padding:14px 4%}
 }
-@media(max-width:365px) {.marketing nav aside .primary {display:none}.marketing nav aside .primary:only-child {display:inline-flex}}
 @media(prefers-reduced-motion:no-preference) {
-  .pitch,.inside,.auth-card {animation:arrive .6s ease-out both}
+  .pitch,.auth-card {animation:arrive .6s ease-out both}
   .phone {animation:drift 6s ease-in-out infinite}
   .resolved {animation:drift 5s ease-in-out infinite reverse}
-  .bubble,.reply,.source {animation:arrive .5s .25s both}
+  .device-bubble,.reply,.phone .source {animation:arrive .5s .25s both}
   .reply {animation-delay:.75s}
-  .source {animation-delay:1s}
+  .phone .source {animation-delay:1s}
 }
 @keyframes arrive {from {opacity:0;translate:0 14px}}
 @keyframes drift {50% {translate:0 -4%}}
