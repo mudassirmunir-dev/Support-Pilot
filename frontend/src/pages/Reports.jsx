@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { billing, pauseBusiness, report } from "../api/client";
 
 const owner = {
+  "ai-usage": ["monthly_questions", "limit", "requests", "answers", "escalations", "pending", "avg_ms", "tokens", "metered", "provider_calls", "provider_errors", "tickets", "resolved", "resolution_rate"],
   dashboard: ["customers", "messages", "documents", "tickets", "resolved", "resolution_rate", "monthly_questions", "plan"],
   analytics: ["monthly_questions", "tickets", "resolved", "resolution_rate"],
   conversations: ["question", "text", "mode", "created_at"],
@@ -25,7 +26,7 @@ function format(field, value) {
 
 export default function Reports({ workspaceId }) {
   const views = workspaceId ? owner : platform;
-  const [view, setView] = useState(Object.keys(views)[0]);
+  const [view, setView] = useState(workspaceId ? "dashboard" : "businesses");
   const [offset, setOffset] = useState(0);
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -87,7 +88,7 @@ export default function Reports({ workspaceId }) {
         setView(e.target.value);
       }}>
         {Object.keys(views).map(name => <option value={name} key={name}>
-          {name === "subscription" ? "Plan and billing" : name[0].toUpperCase() + name.slice(1)}
+          {name === "ai-usage" ? "AI usage" : name === "subscription" ? "Plan and billing" : name[0].toUpperCase() + name.slice(1)}
         </option>)}
       </select>
     </label>
@@ -96,7 +97,8 @@ export default function Reports({ workspaceId }) {
       setResult(null);
       setRevision(n => n + 1);
     }}>Refresh report</button>
-    {view === "usage" && <p className="hint">Accepted question attempts per workspace and UTC month. Retries count separately.</p>}
+    {view === "ai-usage" && <p className="hint">Current UTC month. Tokens cover metered calls only. Resolution uses tickets linked to these requests.</p>}
+    {view === "usage" && <p className="hint">Accepted question attempts per workspace and UTC month. Retries with the same request ID count once.</p>}
     {error ? <p role="alert">{error}</p> : !result ? <p role="status">Loading report…</p> :
       !result.length ? <p>No records available.</p> : result.map((row, index) =>
         <dl className="record" key={index}>

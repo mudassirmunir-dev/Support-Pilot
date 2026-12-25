@@ -1,4 +1,4 @@
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
@@ -13,6 +13,7 @@ router = APIRouter(prefix="/workspaces/{workspace_id}/chat", tags=["Chat"])
 
 class Question(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    request_id: UUID = Field(default_factory=uuid4)
     question: str = Field(min_length=1, max_length=500)
 
 
@@ -24,13 +25,11 @@ def require_customer(session: Session, workspace_id: UUID):
 @router.post("")
 def ask(workspace_id: UUID, payload: Question, session: CurrentSession):
     require_customer(session, workspace_id)
-    result = answer_question(session, workspace_id, payload.question)
-    saved = backend_rpc("save_chat", {
-        "p_workspace": str(workspace_id),
-        "p_customer": str(session.user_id),
-        "p_question": payload.question,
-        "p_result": result,
-    })
+    stats = {}
+    result = answer_question(session, workspace_id, payload.question, request_id=payload.request_id, stats=stats)
+    saved = backend_rpc("finish_ai", dict(w=str(workspace_id), actor=str(session.user_id),
+                        rid=str(payload.request_id), handle=None, stats=stats,
+                        data=dict(question=payload.question, result=result)))
     saved.pop("guest_id", None)
     return saved
 

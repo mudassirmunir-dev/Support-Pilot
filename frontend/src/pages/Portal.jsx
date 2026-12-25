@@ -5,6 +5,9 @@ import Conversation from "../components/Conversation";
 
 const [, route, slug] = location.pathname.split("/");
 const widget = route === "widget";
+const embedded = window.parent !== window;
+const host = new URLSearchParams("origin=" + location.hash.slice(1)).get("origin");
+const validHost = widget && window.parent === window.top && /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(host);
 const path = "/help/" + encodeURIComponent(slug) + "/";
 const unavailable = "This store is unavailable. Check the link or contact the store.";
 const enabled = import.meta.env.VITE_PUBLIC_HELP !== "false" &&
@@ -45,8 +48,8 @@ function Contact({ token, message }) {
 
 function PublicChat({ store }) {
   const [rows, setRows] = useState([]);
-  async function send(question) {
-    const answer = await publicPost(path + "chat", { token: store.token, question });
+  async function send(question, request_id) {
+    const answer = await publicPost(path + "chat", { token: store.token, question, request_id });
     if (!answer.message_id || typeof answer.text !== "string") throw new Error(unavailable);
     return { message_id: answer.message_id, text: answer.text, mode: answer.mode,
       sources: (answer.sources || []).map(({ page, excerpt }) => ({ page, excerpt })) };
@@ -70,23 +73,38 @@ export default function Portal() {
   const [attempt, setAttempt] = useState(0);
   const [open, setOpen] = useState(!widget);
   const toggle = useRef(null);
+  const [connected, setConnected] = useState(!embedded);
   useEffect(() => {
-    if (!enabled) return;
+    if (!embedded || !validHost) return;
+    function receive(event) {
+      if (event.source === window.parent && event.origin === host && event.data === "supportpilot:init")
+        setConnected(true);
+    }
+    window.addEventListener("message", receive);
+    window.parent.postMessage("supportpilot:ready", host);
+    return () => window.removeEventListener("message", receive);
+  }, []);
+  useEffect(() => {
+    if (embedded && connected) window.parent.postMessage(open ? "supportpilot:open" : "supportpilot:close", host);
+  }, [open, connected]);
+  useEffect(() => {
+    if (!enabled || !connected) return;
     const controller = new AbortController();
     const { signal } = controller;
     setError("");
-    publicPost(path + "sessions", {}, signal).then(data => {
+    publicPost(path + "sessions" + (embedded ? "?parent_origin=" + encodeURIComponent(host) : ""), {}, signal).then(data => {
       if (!data.name || !data.token) throw new Error(unavailable);
       if (!signal.aborted) setStore(data);
     }).catch(() => { if (!signal.aborted) setError(unavailable); });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, connected]);
+  if (!connected) return null;
 
   function close() {
     setOpen(false);
     toggle.current.focus();
   }
-  return <main className="app-shell portal" onKeyDown={event => {
+  return <main className="app-shell portal" style={embedded ? { padding: 10, minHeight: 0 } : undefined} onKeyDown={event => {
     if (widget && event.key === "Escape") close();
   }}>
     {widget && <button className="button primary" ref={toggle} aria-expanded={open} aria-controls="support"

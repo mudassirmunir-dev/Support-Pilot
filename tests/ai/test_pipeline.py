@@ -101,3 +101,12 @@ def test_return_deadline_is_not_bank_processing_time():
     result = answer("How many days until my refund arrives at the bank?", workspace_id="north",
                     store=store, complete=Mock(side_effect=httpx.ReadTimeout("timeout")))
     assert result["mode"] == "escalate"
+
+
+def test_requirement_when_returning_is_not_a_deadline():
+    instruction = "Include the original package."
+    store = Mock()
+    store.search.return_value = [hit(LINE + " " + instruction)]
+    result = answer("What should I include when returning items?", workspace_id="north",
+                    store=store, complete=lambda _: json.dumps({"source": 1, "answer": instruction}))
+    assert result["text"] == instruction

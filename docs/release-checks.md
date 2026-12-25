@@ -52,3 +52,40 @@ Public release requires an invitation-based journey, password recovery and notif
 Base develop revision f2ce490. See [contracts, deployment and rollback](business-release.md). Local verification passed for 80 Python tests and three separate integration tests. These covered signup confirmation and recovery using the Supabase email links, two-store isolation, simultaneous invite acceptance, membership revocation, PDF retrieval with public selection, guest rate limiting, ticket assignment and reply, tracking by email, duplicate events, and withdrawal of a published portal. Mailpit received the local messages. A fresh database built from the migrations restored its synthetic owner and workspace through pg_dump and pg_restore. The SQL workspace and billing assertions passed.
 
 The frontend build, four Node tests and the UI-03, UI-04 and access Chrome suites passed. Chrome used simulated endpoints. Stripe SDK calls used test doubles. Docker Compose configuration validated. No image build, live provider, external mail, paid checkout, hosted backup, production or staging rollout is certified. The shared widget and final integrated release rehearsal remain open.
+
+## Combined local release check for #42, #46 and #49
+
+**Local check passed. Hold public launch.** The integrated base is ea16859 (PRs #51 and #52). Migration 017 adds service-only AI events and wraps the existing quota and message transactions. Run the matching frontend and backend together after migration. Use a separate database for staging.
+
+### Live evidence
+
+The first prototype scored 9/10. The deadline filter interpreted “when returning” as a request for a duration. The corrected filter has a regression test. On the integrated branch, the frozen [ten questions](../ai/evaluation/questions.csv) produced the following results through FastAPI, local Supabase, MiniLM, Gemini and Groq. Two temporary stores used fictional PDFs.
+
+| Cases | Expected and observed |
+| --- | --- |
+| 01–02 | Cited 14 and 30 day return windows on page 1 |
+| 03–04 | Cited 3 and 5 business day shipping windows on page 2 |
+| 05–06 | Cited receipt and packaging on page 1 and address changes on page 2 |
+| 07–08 | Escalated missing price and fee policies without citations |
+| 09–10 | Escalated conflicting deadlines without citations |
+
+Ten expected outcomes, six model answers and four escalations. Seven generation attempts reported 2,537 total tokens and zero provider errors. Three questions stopped before generation. Each workspace reported five accepted requests, three cited answers and two escalations. Average chat processing times were 1,087 ms for North and 1,243 ms for South, excluding persistence and browser overhead. This small policy test does not estimate production accuracy or throughput.
+
+- Chrome on loopback used the real API to sign in a provisioned owner, upload and publish a PDF, verify an embedded answer on an allowed origin and deny another origin. A mobile viewport submitted a guest ticket. The owner resolved it and a fresh browser followed the Mailpit link through reload and close.
+- Separate local checks exercised signup, confirmation, recovery, membership revocation, customer history, private policy isolation, replacement, duplicate requests, quota exhaustion, tracking and ticket counts. Signup and browser onboarding used separate fixtures. Mailpit verified local delivery only.
+- Reproduce with the setup in [business release](business-release.md), both approved free models configured in the ignored root environment and Chrome installed. Use localhost:5173 as FRONTEND_ORIGIN. Default Supabase and Mailpit ports are 54321 and 54324. The isolated run used 56321 and MAILPIT_PORT=56324. Keep ports 5173, 5198, 5199 and 8197 available.
+- Run `python -m pytest tests -q` and explicitly run `python -m pytest tests/backend/local_auth_mail.py tests/backend/local_isolation.py tests/backend/local_release.py -q` with SUPPORTPILOT_BROWSER_TEST=1. Default browser tests use excerpt fallback. To use real models on these fictional inputs set SUPPORTPILOT_LIVE=fictional and AI_APPROVED_MODEL to the configured provider/model for local_release.py. Run `python -m pytest tests/backend/local_ai_live.py -qs` separately with the same opt-in for the two-provider evaluation. Remove opt-ins afterward.
+
+### Operator guide
+
+In Assistant setup keep the portal origin and add each exact embedding origin, also enabled in GUEST_ORIGINS. Select only public versions and publish. Copy the generated script into the store website. The widget sends only handshake and size messages between the host and iframe. The portal checks the actual parent origin before starting the scoped guest session. Public policy excerpts are intentionally public. An origin list does not authenticate a customer.
+
+```html
+<script async src="https://support.example.org/widget.js" data-slug="north"></script>
+```
+
+Private requests require verified support. The personal-data filter is heuristic. Never rely on it to sanitize documents. For short follow-ups only the latest topic within 15 minutes is reused for the same member in the workspace or guest session. Handoff tone follows owner settings. Quoted evidence stays verbatim.
+
+Use Business reports → AI usage or GET /workspaces/{id}/ai-usage. A request UUID is scoped to the workspace and conversation. A duplicate returns 409 without a second generation or charge. A fresh UUID counts again. Plan limits are 100 and 5,000 accepted attempts per UTC month. A 429 rolls back the reservation. Interrupted saves can leave pending attempts that still consume quota. Compare monthly_questions with requests, allowing for usage before migration. Resolution rate is resolved tickets divided by tickets linked to the month's AI events, null when none exist. Contact-only tickets are excluded. Missing token counts are unknown. Free quota availability can change. Total tokens alone cannot price input and output separately.
+
+Investigate pending attempts older than five minutes, sustained provider errors or plan usage above 80%. Check provider quotas before raising limits. Disable generation by clearing approval, disable embedding by unpublishing or removing the embedding origin, and restore the previous application pair at ea16859 if needed. Leave additive tables in place and reconcile reservations before retrying. No hosted alert destination, public deployment, external email delivery or live payments were verified. Require approved hosting, privacy review, cost controls, restore rehearsal and production credentials before launch.

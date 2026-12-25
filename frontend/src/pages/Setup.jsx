@@ -14,7 +14,7 @@ function Published({ slug }) {
   }
   return <div className="form">
     <a href={url}>{url}</a>
-    {import.meta.env.VITE_WIDGET === "true" && <>
+    {import.meta.env.VITE_WIDGET !== "false" && <>
       <label>Embed code<textarea readOnly value={code} /></label>
       <button type="button" className="button secondary" onClick={copy}>Copy embed code</button>
     </>}
@@ -93,7 +93,7 @@ export default function Setup({ business, documents, workspaceId }) {
         <label>Support hours<input maxLength={160} value={values.hours} onChange={e => change("hours", e.target.value)} /></label>
         <label>Logo URL (HTTPS)<input type="url" pattern="https://.+" value={values.logo || ""} onChange={e => change("logo", e.target.value)} /></label>
         <label>Accent colour<input type="color" value={values.theme} onChange={e => change("theme", e.target.value)} /></label>
-        <label>Allowed origins, separated by commas<input required value={values.origins.join(",")} onChange={e => change("origins", e.target.value.split(","))} /></label>
+        <label>Allowed origins, separated by commas (keep this portal origin and add each embedding website)<input required value={values.origins.join(",")} onChange={e => change("origins", e.target.value.split(","))} /></label>
         <label className="choice"><input type="checkbox" checked={values.escalation} onChange={e => change("escalation", e.target.checked)} />Allow tickets when email is available</label>
         <div className="sample" style={{ borderTop: "5px solid " + values.theme }}>
           <p className="hint">Preview · {business}</p>

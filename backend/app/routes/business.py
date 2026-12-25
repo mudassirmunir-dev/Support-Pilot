@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, model_validator
 
 from ai.index import Passage
-from ai.pipeline import answer
+from ..ai_service import respond
 from ai.retrieve import Match
 
 from ..auth import CurrentSession
@@ -208,7 +208,11 @@ class Guest:
 
 
 @router.post("/help/{slug}/sessions")
-def start(slug: str, request: Request):
+def start(slug: str, request: Request, parent_origin: str | None = None):
+    if parent_origin is not None and not backend_rpc("embed_allowed", {
+        "handle": slug, "parent_origin": parent_origin
+    }):
+        raise HTTPException(403, "Embedding unavailable")
     from secrets import token_urlsafe
 
     token = token_urlsafe(32)
@@ -239,9 +243,10 @@ class GuestQuestion(Token, Question):
 def ask(slug: str, request: Request, body: GuestQuestion):
     guest = Guest(request, slug, body.token)
     w = guest.call("ask")["workspace_id"]
-    backend_rpc("reserve_question", {"w": w, "actor": None})
-    result = answer(body.question, workspace_id=w, store=guest)
-    saved = guest.call("save", result=result, question=body.question)
+    stats = {}
+    result = respond(w, body.question, guest, guest=guest.data["digest"], request_id=body.request_id, stats=stats)
+    saved = backend_rpc("finish_ai", dict(w=w, actor=None, rid=str(body.request_id), handle=slug,
+                        stats=stats, data={**guest.data, "result": result, "question": body.question}))
     sources = [{"page": s["page"], "excerpt": s["excerpt"]} for s in result["sources"]]
     return {**saved, "text": result["text"], "mode": result["mode"], "sources": sources}
 
@@ -270,3 +275,8 @@ def contact(slug: str, request: Request, body: Contact):
     return Guest(request, slug, body.token).call(
         "contact", email=body.email, question=body.question
     )
+
+
+@router.get(base + "/ai-usage")
+def ai_usage(w: UUID, session: CurrentSession):
+    return backend_rpc("ai_summary", {"w": str(w), "actor": str(session.user_id)})

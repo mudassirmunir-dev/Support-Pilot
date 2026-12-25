@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import Citation from "./Citation";
 
 export default function Conversation({ history, send, action, suggestions = ["What is the return policy?", "How long does delivery take?"] }) {
+  const pendingRequest = useRef(null);
   const input = useRef(null);
   const [search, setSearch] = useState("");
   const matches = history.rows.filter(row =>
@@ -18,12 +19,16 @@ export default function Conversation({ history, send, action, suggestions = ["Wh
     setPending(true);
     setError("");
     try {
-      const answer = await send(question);
+      if (pendingRequest.current?.question !== question)
+        pendingRequest.current = { question, id: crypto.randomUUID() };
+      const answer = await send(question, pendingRequest.current.id);
+      pendingRequest.current = null;
       history.setRows((rows) => [...rows, { ...answer, question }]);
       setSearch("");
       setDraft("");
     } catch (err) {
-      setError(err.message);
+      setError(err.status === 429 ? "Request limit reached. Please try later or contact the store."
+        : err.status === 409 ? "Already submitted. Refresh your history before asking again." : err.message);
     } finally {
       setPending(false);
     }

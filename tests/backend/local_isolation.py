@@ -1,5 +1,5 @@
-"""Run explicitly with pytest against local Supabase after migration 011."""
-from contextlib import ExitStack
+"""Run explicitly with pytest against local Supabase after migration 017."""
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from secrets import token_urlsafe
 from unittest.mock import patch
@@ -13,16 +13,17 @@ from backend.app.config import settings
 from backend.app.main import app
 
 
-def test_local_isolation():
+@contextmanager
+def local_accounts(api):
     url = str(settings.supabase_url).rstrip("/")
-    assert url in {"http://localhost:54321", "http://127.0.0.1:54321", "http://127.0.0.1:55321"}
+    assert url in {"http://127.0.0.1:56321", "http://localhost:54321", "http://127.0.0.1:54321", "http://127.0.0.1:55321"}
     assert settings.supabase_service_role_key
     key = settings.supabase_service_role_key.get_secret_value()
     public = {"apikey": settings.supabase_publishable_key.get_secret_value()}
     admin = {"apikey": key, "Authorization": "Bearer " + key}
     embed(["When will my order ship?"])
 
-    with TestClient(app) as api, httpx.Client(base_url=url, timeout=20) as db, ExitStack() as cleanup:
+    with httpx.Client(base_url=url, timeout=20) as db, ExitStack() as cleanup:
         def remove(path):
             db.delete(path, headers=admin).raise_for_status()
 
@@ -55,6 +56,12 @@ def test_local_isolation():
 
         n = workspace("North BE04", north_owner, [first_id, other_id])
         s = workspace("South BE04", south_owner, [south_id])
+        yield db, public, admin, n, s, north_owner, south_owner, first_id, first, other_id, other, south_id, south
+
+
+def test_local_isolation():
+    with TestClient(app) as api, local_accounts(api) as accounts:
+        db, public, admin, n, s, north_owner, south_owner, first_id, first, other_id, other, south_id, south = accounts
         for route in ("/documents", "/chat", "/tickets"):
             assert api.get(n + route).status_code == 401
             assert api.get(s + route, headers=north_owner).status_code == 403

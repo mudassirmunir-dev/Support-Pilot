@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     stripe_test_key: SecretStr | None = None
     stripe_webhook_secret: SecretStr | None = None
     stripe_price_id: str = ""
+    mailpit_port: int = 54324
     mail_mode: str = "off"
     resend_key: SecretStr | None = None
     mail_from: str = "support@example.org"

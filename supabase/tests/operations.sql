@@ -11,6 +11,10 @@ begin
   perform public.reserve_question(w,null);
   raise exception 'free quota exceeded';
  exception when sqlstate 'PT429' then null; end;
+ if has_function_privilege('authenticated','public.begin_ai(uuid,uuid,text,uuid)','execute')
+    or has_function_privilege('anon','public.finish_ai(uuid,uuid,uuid,text,jsonb,jsonb)','execute')
+    or has_function_privilege('authenticated','public.ai_summary(uuid,uuid)','execute') then
+   raise exception 'AI service functions exposed'; end if;
  if has_function_privilege('authenticated','public.platform_usage(integer)','execute')
     or has_function_privilege('anon','public.platform_usage(integer)','execute') then
    raise exception 'usage exposed directly';
