@@ -11,7 +11,7 @@ SupportPilot answers customer questions from a business’s published PDFs. Owne
 3. The model selects a quote. The server checks the text against the source before attaching a citation. Gemini can use an explicitly configured Groq backup.
 4. A clear missing answer can generate a ticket when review is complete and the owner enabled escalation. A timeout, ambiguous question or partial search alone cannot trigger that ticket.
 
-See the [AI workflow](docs/ai-flow.md), [official assistant setup](docs/pilot/README.md) and [Railway deployment guide](docs/railway-deployment.md). Apply migrations through 020. Earlier [release checks](docs/release-checks.md) describe the revisions tested.
+See the [AI workflow](docs/ai-flow.md), [official assistant setup](docs/pilot/README.md) and [Railway deployment guide](docs/railway-deployment.md). Apply migrations through 021. Earlier [release checks](docs/release-checks.md) describe the revisions tested.
 
 ## Team and evaluation
 

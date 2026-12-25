@@ -83,3 +83,11 @@ Branch implementation and local evidence are in the [release report](docs/pilot/
 - #55 — Public routes, one Ask Pilot session, official contact path and draft downloads. Final document approval is pending.
 - #56 — Role-specific navigation, plan limits, reports, upload status and expanded sign-up through publication checks.
 - #62 — Integrated staging and real delivery sign-off remain with the release team. Keep open until verified.
+
+## Website sprint · Muhammad Huzaifa
+
+[Backend verification and remaining approvals](docs/website-backend.md) · [Integrated website PR #63](https://github.com/mudassirmunir-dev/Support-Pilot/pull/63)
+
+- [ ] #57 — Two temporary businesses passed the local inbox, tracking and isolation checks. Confirm the permanent binding and external delivery on staging.
+- [ ] #58 — Public quotas matched the pricing PDF and enforcement. Verify approved terms, hosted restore, HTTPS and sandbox billing before release.
+- [ ] #62 — Backend handoff tested locally. Final release requires the integrated team check.

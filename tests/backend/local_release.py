@@ -21,16 +21,36 @@ from backend.app.mail import drain
 from backend.app.main import app
 
 
+def fictional_review(prompt, **_):
+    """Stub only the provider boundary; the actual reviewer validates its quote."""
+    from ai.public_review import PROMPT
+
+    assert prompt.startswith(PROMPT)
+    payload = json.loads(prompt[len(PROMPT):])
+    assert payload["question"] == "When will my order ship?"
+    expected = (
+        "We ship orders within 3 business days of payment.",
+        "We ship orders within 5 business days of payment.",
+    )
+    choices = [(item["index"], quote) for item in payload["passages"]
+               for quote in expected if quote in " ".join(item["text"].split())]
+    assert choices, "No dispatch policy was retrieved from the published fixture"
+    assert len({quote for _, quote in choices}) == 1, "Conflicting fixture policies"
+    index, quote = choices[0]
+    return json.dumps({"decision": "answer", "index": index, "quote": quote})
+
+
 def test_release(monkeypatch):
     url = str(settings.supabase_url).rstrip("/")
     assert url in ("http://127.0.0.1:54321", "http://127.0.0.1:56321", "http://localhost:54321")
     monkeypatch.setattr(settings, "link_secret", SecretStr(token_urlsafe(48)))
     monkeypatch.setattr(settings, "mail_mode", "mailpit")
     monkeypatch.setattr(settings, "guest_origins", "http://127.0.0.1:5198")
-    if os.getenv("SUPPORTPILOT_LIVE") != "fictional":
-        monkeypatch.setattr(
-            "ai.generate.dotenv_values", lambda *args, **kwargs: {"AI_PROVIDER": "disabled"}
-        )
+    offline = os.getenv("SUPPORTPILOT_LIVE") != "fictional"
+    if offline:
+        monkeypatch.setenv("AI_PROVIDER", "disabled")
+        monkeypatch.delenv("AI_BACKUP_MODEL", raising=False)
+        monkeypatch.setattr("backend.app.ai_service.generate", fictional_review)
     key = settings.supabase_service_role_key.get_secret_value()
     service = {"apikey": key, "Authorization": "Bearer " + key}
     with (
@@ -214,6 +234,7 @@ def test_release(monkeypatch):
             portal + "/chat", json={**guest, "question": "When will my order ship?"}
         )
         reply.raise_for_status()
+        assert reply.json()["mode"] == "answer" and reply.json()["sources"], reply.json()
         assert "3 business days" in reply.json()["sources"][0]["excerpt"]
         assert "version" not in reply.text and ".pdf" not in reply.text
         usage = api.get("/admin/usage", headers=owner)
@@ -232,7 +253,23 @@ def test_release(monkeypatch):
         )
         assert api.post(second + "/tickets", json=dict(body, token=rival_token)).status_code == 403
         rival_reply = api.post(second + "/chat", json={"token": rival_token, "question": "When will my order ship?"})
+        rival_reply.raise_for_status()
+        assert rival_reply.json()["mode"] == "answer" and rival_reply.json()["sources"], rival_reply.json()
         assert "5 business days" in rival_reply.json()["sources"][0]["excerpt"]
+        if offline:
+            def unavailable(*args, **kwargs):
+                raise ValueError("External generation disabled for offline test")
+
+            with monkeypatch.context() as disabled:
+                disabled.setattr("backend.app.ai_service.generate", unavailable)
+                unavailable_reply = api.post(second + "/chat", json={"token": rival_token,
+                    "question": "When will my order ship?"})
+                unavailable_reply.raise_for_status()
+                result = unavailable_reply.json()
+                assert result["mode"] == "escalate" and result["sources"] == []
+                assert "No ticket was opened" in result["text"]
+                assert not result.get("ticket_reference")
+                assert api.get(south + "/tickets", headers=other).json() == []
         opened = api.post(portal + "/tickets", json=body)
         opened.raise_for_status()
         tid = opened.json()["reference"]

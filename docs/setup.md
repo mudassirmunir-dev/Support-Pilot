@@ -15,13 +15,13 @@ npx.cmd supabase migration up --local
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Use the local API URL and publishable key for SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. The backend also needs SUPABASE_SERVICE_ROLE_KEY on a single line. Local values are available from `npx.cmd supabase status -o env` under API_URL, PUBLISHABLE_KEY and SERVICE_ROLE_KEY. Keep that output private. Confirm migrations 001 through 020 with `npx.cmd supabase migration list --local`.
+Use the local API URL and publishable key for SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. The backend also needs SUPABASE_SERVICE_ROLE_KEY on a single line. Local values are available from `npx.cmd supabase status -o env` under API_URL, PUBLISHABLE_KEY and SERVICE_ROLE_KEY. Keep that output private. Confirm migrations 001 through 021 with `npx.cmd supabase migration list --local`.
 
 ## Public assistant checks
 
 Set a stable, random `LINK_SECRET` in the root `.env` and keep it server-side. Use `FRONTEND_ORIGIN=http://localhost:5173` and include that exact origin when publishing. Keep `VITE_PUBLIC_HELP=true` in `frontend/.env` for the public portal.
 
-Apply migrations through 020. [Publish a test assistant](customer-support.md) before opening its URL. A new local database does not include the hosted workspaces. For the reserved slug, follow [official owner setup](pilot/README.md).
+Apply migrations through 021. [Publish a test assistant](customer-support.md) before opening its URL. A new local database does not include the hosted workspaces. For the reserved slug, follow [official owner setup](pilot/README.md).
 
 Run the reviewer tests and saved evaluation checks from the root. These checks do not verify a live deployment.
 
