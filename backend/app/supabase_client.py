@@ -6,12 +6,21 @@ from .config import settings
 
 
 def check_supabase_api() -> bool:
-    """Check the public REST API without reading customer records."""
+    """Check the application database without returning customer records."""
     base_url = str(settings.supabase_url).rstrip("/")
+    service_key = settings.supabase_service_role_key
+    if service_key:
+        key = service_key.get_secret_value()
+        url = f"{base_url}/rest/v1/workspaces"
+        headers = {"apikey": key, "Authorization": f"Bearer {key}"}
+        params = {"select": "id", "limit": "0"}
+    else:
+        url = f"{base_url}/rest/v1/"
+        headers = {"apikey": settings.supabase_publishable_key.get_secret_value()}
+        params = None
     try:
         response = httpx.get(
-            f"{base_url}/rest/v1/",
-            headers={"apikey": settings.supabase_publishable_key.get_secret_value()},
+            url, params=params, headers=headers,
             timeout=5.0,
         )
     except httpx.RequestError:

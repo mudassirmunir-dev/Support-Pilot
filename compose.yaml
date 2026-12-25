@@ -1,6 +1,8 @@
 services:
   api:
-    build: .
+    build:
+      context: .
+      target: api
     env_file: .env
     restart: unless-stopped
     healthcheck:
@@ -22,7 +24,9 @@ services:
     depends_on: [api]
   mail:
     profiles: [delivery]
-    build: .
+    build:
+      context: .
+      target: api
     env_file: .env
     command: ["sh","-c","while true; do python -m backend.app.mail; sleep 60; done"]
     restart: unless-stopped

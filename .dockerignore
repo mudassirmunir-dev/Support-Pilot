@@ -4,6 +4,7 @@
 !ai/requirements.txt
 !backend/
 !backend/requirements.txt
+!backend/requirements-railway.txt
 !backend/app/
 !backend/app/**/*.py
 !frontend/
