@@ -111,16 +111,49 @@ def policy_query(question: str) -> tuple[str, str]:
     return question, ""
 
 
+def business_overview(question: str, slug: str) -> str:
+    """Recognize a general introduction only for this portal's own name."""
+    if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9-]{2,63}", slug):
+        return ""
+    text = question.casefold().strip(" ?!.")
+    text = re.sub(r"^(?:(?:can|could|would) you )?(?:please )?tell me (?:more )?about\b", "about", text)
+    if text in {"about", "about us", "who are you", "what do you do", "about your company",
+                "about the company", "about your business", "about your store"}:
+        return slug.replace("-", " ")
+    subject = re.fullmatch(r"(?:about|what is|who is|what's|who are) (.+)", text)
+    if subject and re.sub(r"[ -]", "", subject[1]) == slug.replace("-", ""):
+        return slug.replace("-", " ")
+    return ""
+
+
 def _answer(question: str, *, workspace_id: str, store: Search,
            complete: Callable[[str], str], stats: dict) -> dict:
     # Permission and database errors must propagate, never become policy excerpts.
     query, intent = policy_query(question)
+    brand = business_overview(question, getattr(store, "slug", ""))
+    if brand:
+        query = f"{brand}. About us. What does {brand} make, sell or provide?"
     matches = retrieve(query, workspace_id=workspace_id, store=store)
     stats["best_score"] = round(matches[0].score, 3) if matches else None
     evidence = [
         m for m in matches if m.score >= MIN_SCORE and m.passage.text.strip()
         and not INSTRUCTION.search(m.passage.text)
     ]
+    if brand:
+        # A complete sentence naming this business and describing its work
+        # is direct evidence even when an embedding scores a short query poorly.
+        name = r"[ -]*".join(map(re.escape, brand.split()))
+        intro = re.compile(r"^" + name + r" (?:makes|sells|offers|provides|produces|creates|specializes in|is an?) .+", re.I)
+        descriptions = {}
+        for match in matches:
+            if INSTRUCTION.search(match.passage.text):
+                continue
+            for line in sentences(match.passage.text):
+                if intro.fullmatch(line) and line.endswith(".") and 24 <= len(line) <= 350:
+                    descriptions[line] = match
+        if len(descriptions) == 1:
+            line, match = next(iter(descriptions.items()))
+            return cited("excerpt", match, line)
     if not evidence:
         return escalate()
     # An overview can describe coverage without choosing a delivery deadline.

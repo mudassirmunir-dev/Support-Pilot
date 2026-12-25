@@ -158,3 +158,19 @@ def test_shipping_overview_distinct_from_specific_delivery_promise():
         return answer(text, workspace_id="north", store=store, complete=lambda _: '{"escalate":true}')
     assert "checkout" in query("what are the shipping policies")["text"]
     assert query("Will you deliver by tomorrow?")["mode"] == "escalate"
+
+
+@pytest.mark.parametrize("question", ["about?", "can you tell me about khybersole", "Who is Khyber Sole?"])
+def test_guest_overview_from_published_intro(question):
+    store = Mock(slug="khyber-sole")
+    line = "Khyber Sole makes hand-stitched leather chappals in Pakistan."
+    store.search.return_value = [hit("About us\n" + line, score=0.31)]
+    result = answer(question, workspace_id="north", store=store, complete=lambda _: pytest.fail())
+    assert result["sources"][0]["excerpt"] == line
+
+
+@pytest.mark.parametrize("question", ["about my order?", "tell me about another shop", "about khybersole refunds"])
+def test_overview_never_replaces_specific_requests(question):
+    store = Mock(slug="khyber-sole")
+    store.search.return_value = [hit("Khyber Sole makes leather chappals.", score=0.31)]
+    assert answer(question, workspace_id="north", store=store)["mode"] == "escalate"
