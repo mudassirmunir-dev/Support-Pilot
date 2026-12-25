@@ -1,6 +1,17 @@
 # Customer access and support workflows
 
-## What works with the current services
+## Publish a help page
+
+1. Sign in as the owner, open the workspace and upload a searchable PDF under Documents. Wait for indexing.
+2. In Assistant setup, set a unique slug, greeting and allowed origins. Select the indexed policy versions, choose whether to allow tickets and publish.
+3. Open `/help/{slug}` in a signed-out browser. Ask a question covered by the policy and compare the answer with the cited page. No customer invitation is required.
+4. In a test workspace, ask a clear question outside a short published policy. If a ticket is created, save the reference and check the owner queue. See [ticket conditions](ai-flow.md).
+
+If the portal is unavailable, check the slug, publication, selected versions and exact browser origin. For the reserved slug, check the [official binding](pilot/README.md).
+
+The remaining sections record earlier membership APIs and interface checks. Invitation controls are not part of the public journey.
+
+## Earlier member support implementation
 
 The UI uses the existing Supabase client for registration, confirmation resend, recovery email, password changes and profile updates. The workspace URL is a navigation hint. The client first loads the signed-in user's workspace list and opens only an authorized match. Returning to the tab checks membership again. A forbidden workspace request clears that view, and HTTP 401 leads to sign-in.
 

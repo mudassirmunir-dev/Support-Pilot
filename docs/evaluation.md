@@ -1,5 +1,13 @@
 # Evaluation record
 
+## How to interpret the results
+
+The Day 5 run reused the Day 4 cases. Six questions had answers, two lacked evidence and two had conflicting rules. The median includes local decisions and model calls. These results describe the recorded pipeline. They do not measure current public ticket creation or accuracy on unseen questions.
+
+For the [public reviewer](ai-flow.md), test paraphrases, incomplete coverage, provider failures and ticket creation separately. Record the document version, expected page, retrieved evidence and actual ticket outcome for each case.
+
+## Recorded runs
+
 [Day 4 performance report (PDF)](day4-performance.pdf) · [Questions and expected answers](../ai/evaluation/questions.csv) · [Initial results](day4-initial.jsonl)
 
 The Day 4 targets are five correct answers with citations out of six and four safe escalations out of four. Review [isolation](isolation.md) independently.

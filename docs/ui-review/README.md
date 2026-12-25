@@ -1,5 +1,9 @@
 # SupportPilot interface walkthrough
 
+Use the [current demo](../demo.md) for signed-out chat. When refreshing screenshots, capture the owner’s Documents and Assistant setup pages separately and use fictional data for the guest citation and ticket reference.
+
+## Archived interface captures
+
 Chrome captured these examples with simulated authentication and API responses. Workspace names, documents, messages and tickets in the application come from the authenticated API. The public homepage shows a labeled example. Live Supabase and FastAPI were not configured for this review.
 
 | Screen | Desktop (1280 px) | Mobile (390 px) |

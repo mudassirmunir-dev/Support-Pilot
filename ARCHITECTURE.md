@@ -1,6 +1,16 @@
 # SupportPilot architecture
 
-React uses local Supabase Auth for signup, login and logout. FastAPI verifies the session through Supabase Auth. Workspace routes check the authenticated user's membership. The [Supabase client](backend/app/supabase_client.py) sends the caller's token for listing records, creating workspaces and opening or resolving tickets.
+## Public assistant
+
+The website widget and `/help/{slug}` use guest sessions. The server resolves the published workspace and checks the origin. The official slug also requires the configured owner and workspace IDs. Guest chat does not use the owner’s bearer token.
+
+[Migration 020](supabase/migrations/020_guest_policy_review.sql) supports published passage review. The [reviewer](ai/public_review.py) verifies the selected quote, including matches in overlapping passages from the same document. The server supplies the page reference. A seventeenth candidate signals incomplete coverage. Filtered evidence also prevents a definitive missing decision.
+
+See [public chat decisions](docs/ai-flow.md) and [hosting](docs/railway-deployment.md).
+
+## Authenticated workspaces
+
+For member routes, React uses Supabase Auth for signup, login and logout. FastAPI verifies the session through Supabase Auth. Workspace routes check the authenticated user's membership. The [Supabase client](backend/app/supabase_client.py) sends the caller's token for listing records, creating workspaces and opening or resolving tickets.
 
 Indexing, vector search and chat persistence use backend-only functions with a service-role credential. FastAPI supplies the user ID from the verified session. Each function checks that user's role or membership for the requested workspace before reading or writing data.
 
@@ -16,7 +26,7 @@ Use supabase/migrations/ as the single migration source. Store workspaces, membe
 
 Only owners manage documents or resolve tickets. Customers read their own messages and tickets. Owners see tickets in their business and the submitted question, without access to unrelated chat history.
 
-## API contract
+## Member API contract
 
 POST /workspaces creates a workspace. GET /workspaces lists memberships. Prefix the routes below with /workspaces/{workspace_id}.
 
@@ -34,11 +44,7 @@ POST /workspaces creates a workspace. GET /workspaces lists memberships. Prefix 
 
 PyMuPDF extracts pages. Chunk within each page and embed with Sentence Transformers. Use the same model and dimension for indexing and querying. A backend-only search adapter checks membership and restricts pgvector candidates to the authorised workspace before ranking. Never expose raw chunks directly to customers.
 
-Pass at most three relevant passages and the question to the selected API. Treat uploaded text as evidence only. Attach citations from retrieved metadata. Use answer for supported generation, excerpt for model outage with evidence, and escalate for weak or contradictory evidence. Do not share cached responses across accounts.
-
-## API budget and privacy
-
-Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Use [GroqCloud Free](https://console.groq.com/docs/rate-limits) as the second provider. Check model quotas before testing. Select one provider per request. Never switch automatically to a paid service. On quota exhaustion or timeout show a cited excerpt or offer a ticket. Use fictional data only.
+The public reviewer can send the question and up to 16 published passages to the approved provider. With Gemini selected, an explicitly enabled Groq backup can review a missing answer or provider failure. Keep secrets server-side. Use fictional data for tests.
 
 ## AI decisions through Day 5
 

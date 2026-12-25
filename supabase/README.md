@@ -4,7 +4,7 @@ This directory holds the local configuration for your Supabase project, along wi
 
 ## Frontend connection
 
-Follow [local setup](../docs/setup.md) to apply migrations through [010](migrations/010_chat_and_tickets.sql) for chat and ticket persistence. The browser uses the Supabase URL and publishable key for sign-in. It passes the session token to FastAPI for workspace operations. Never place the service-role key in a `VITE_` variable.
+Follow [local setup](../docs/setup.md) to apply migrations through [020](migrations/020_guest_policy_review.sql). Migration [010](migrations/010_chat_and_tickets.sql) covers member chat and tickets, [018](migrations/018_website.sql) adds website support and [019](migrations/019_guest_inbox.sql) adds the guest inbox. The browser uses the Supabase URL and publishable key for sign-in. It passes the session token to FastAPI for workspace operations. Never place the service-role key in a `VITE_` variable.
 
 Prepare separate fictional customer memberships for North and South before the [demo](../docs/demo.md). The [session checks](../docs/isolation.md#browser-session-checks) describe what happens when users switch accounts.
 

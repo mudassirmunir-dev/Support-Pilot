@@ -1,5 +1,9 @@
 # Five daily milestones
 
+## After Day 5
+
+The project added public help pages, an embedded widget, the [official assistant](docs/pilot/README.md) and [Railway deployment](docs/railway-deployment.md). Public review now checks up to 16 passages and supports a second provider. The milestones below describe the original member prototype.
+
 ## AI progress
 
 Mudassir completed AI-01 through AI-05. The [task list](ISSUES.md) tracks individual contributions. The checkboxes below track the integrated team demo.

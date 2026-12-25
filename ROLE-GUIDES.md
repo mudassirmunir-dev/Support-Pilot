@@ -1,5 +1,7 @@
 # Role guides
 
+For the current handoff, Mudassir can explain [retrieval and evaluation](docs/ai-flow.md), Huzaifa can walk through [workspace controls](docs/isolation.md), and Zohaib can demonstrate [the public assistant](docs/demo.md). The daily tasks below refer to the original sprint.
+
 | Member | Responsibility | Branch |
 |---|---|---|
 | Mudassir Munir | AI and integration lead | `feature/ai-mudassir` |

@@ -1,5 +1,11 @@
 # Workspace isolation checklist
 
+## Guest isolation checks for migration 020
+
+Publish distinct policies under two test slugs. Start separate signed-out sessions and check each citation against the correct PDF. Confirm an unpublished PDF cannot be cited. Replace a published version and check the old session cannot read stale evidence. Verify the other owner cannot see the first store’s guest ticket. Record the tested revision and results separately from the member checks below.
+
+## Member isolation procedure
+
 Use fictional North and South owners plus two North customers and one South customer. Test the API and direct database policies separately.
 
 - [x] Signed-out requests cannot read private records.

@@ -1,5 +1,11 @@
 # SupportPilot release verification
 
+## Verification for the current build
+
+Record the Git revision, migration 020 status, configured provider names and test environment. Follow [setup](setup.md) and [Railway checks](railway-deployment.md). Verify publication, signed-out citations, workspace boundaries, incomplete retrieval and the owner inbox. Keep mock tests, local integration and hosted observations separate.
+
+## Historical verification records
+
 **Local staging only, 24 December 2026.** Mudassir tested the application code in [ca9ce0a](https://github.com/mudassirmunir-dev/Support-Pilot/commit/ca9ce0a0bf7d8095c2f4a3dae9111c8730c63e6d) against a separate Supabase project on port 55321. Existing store data stayed on port 54321. Public release remains on hold.
 
 ## AI-06 · Customer answers

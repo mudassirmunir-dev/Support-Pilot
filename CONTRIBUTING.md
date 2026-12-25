@@ -1,6 +1,6 @@
 # Contributing
 
-During the five-day build, sync each morning and open a pull request by mid-afternoon. Review the integrated demo daily. Freeze features after Day 3 and reserve Day 5 for release and submission.
+Check the target branch before starting. The original sprint used develop for integration. For a change based on main, use the example below and open the pull request against main. Include the affected workflow, checks run and any limits on the evidence.
 
 Huzaifa owns migrations in supabase/migrations/. Agree on embedding dimensions with Mudassir before writing SQL. Include workspace isolation evidence for changes to data access. Never commit local credentials or customer files.
 
@@ -11,7 +11,7 @@ git clone https://github.com/mudassirmunir-dev/Support-Pilot.git
 cd Support-Pilot
 git switch feature/ai-mudassir
 git fetch origin
-git merge origin/develop
+git merge origin/main
 ```
 
 For a backend change, follow the [PowerShell checks](docs/setup.md#repeatable-checks). Run the local Supabase test explicitly because its filename falls outside normal pytest discovery. Record the tested revision and any failed checks in [isolation.md](docs/isolation.md). Stage migration files individually to exclude local Studio snippets.
@@ -31,9 +31,9 @@ Before publishing a frontend change, follow [the frontend checks](docs/setup.md#
 
 ## Integration
 
-Open a pull request into **develop**. Include the task ID, what changed, how to reproduce the result and any limitations. Ask a teammate to review. Use a merge commit and keep the personal branch for later tasks. Fetch and merge origin/develop before each new task.
+Link the issue and ask a teammate to review the diff against the chosen base. For public chat changes, run the [reviewer and evaluation checks](docs/setup.md) and document any changes to provider inputs or automatic ticket behavior.
 
-Reserve **main** for reviewed releases from develop. Never force-push a shared branch. Keep credentials, real customer data, uploads and model files out of commits.
+Keep **main** for reviewed releases. Never force-push a shared branch. Keep credentials, real customer data, uploads and model files out of commits.
 
 ## Before pushing demo evidence
 

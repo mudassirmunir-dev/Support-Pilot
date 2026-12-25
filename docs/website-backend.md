@@ -1,5 +1,7 @@
 # Website backend handoff
 
+For a new deployment apply migrations through [020](../supabase/migrations/020_guest_policy_review.sql), including [019](../supabase/migrations/019_guest_inbox.sql). The original 018 instructions below explain the reserved handle. Check [provider settings](railway-deployment.md#public-chat) separately from owner verification.
+
 Muhammad Huzaifa · [#57](https://github.com/mudassirmunir-dev/Support-Pilot/issues/57) · [#58](https://github.com/mudassirmunir-dev/Support-Pilot/issues/58) · backend portion of [#62](https://github.com/mudassirmunir-dev/Support-Pilot/issues/62)
 
 Built on merged #51, #52 and #53 at `b7d1c00`. See [branch changes](https://github.com/mudassirmunir-dev/Support-Pilot/compare/develop...feature/backend-huzaifa) and [local checks below](#verification). Keep both issues open until staging and approvals are recorded.

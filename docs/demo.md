@@ -1,4 +1,26 @@
-# SupportPilot · Four-minute demo
+# SupportPilot midpoint showcase
+
+Mudassir Munir worked on AI and integration, Muhammad Huzaifa on the backend and database, and Syed Zohaib Shah on the frontend and user experience.
+
+## Seven-minute presentation
+
+| Time | Slide | Presenter cue |
+|---|---|---|
+| 0:00–0:20 | Introduction | Introduce the team and the customer support problem. |
+| 0:20–1:00 | Problem | A shopper says “wrong size” while a store writes “size exchange.” Why should the shopper have to guess the wording? |
+| 1:00–3:00 | Approach | Explain page extraction, 200-token chunks with 30-token overlap, MiniLM embeddings, cosine similarity, workspace filtering and quote verification. |
+| 3:00–5:00 | Live demo | Use the two public examples below. Keep the screenshots on slide 4 available offline. |
+| 5:00–6:00 | Results | The [Day 5 regression](evaluation.md) recorded six correct cited answers and four appropriate escalations. Median time was 1.12 seconds across ten reused cases. |
+| 6:00–7:00 | Lessons | Discuss the missed exchange clause, wider review and backup model. Propose fresh paraphrases and longer documents. |
+
+Open both portals before the talk. These are the recorded examples. Check the published versions before presenting.
+
+- [Khyber Sole](https://supportpilot.up.railway.app/help/khyber-sole) — “What if I get the wrong size?” Page 2 allowed a size exchange or replacement within seven days of delivery.
+- [SupportPilot](https://supportpilot.up.railway.app/help/supportpilot) — “How many PDFs can I upload without paying?” Page 1 listed five documents per workspace.
+
+Reserve three minutes for questions. Explain why a verified quote may still be irrelevant and why partial retrieval cannot prove that an answer is missing. Avoid creating test tickets on public workspaces.
+
+## Earlier four-minute member demo
 
 **Presenter** — Syed Zohaib Shah, frontend and demo lead
 
