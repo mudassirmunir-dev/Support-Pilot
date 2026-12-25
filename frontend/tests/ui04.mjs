@@ -136,7 +136,7 @@ try {
   await shot("home",1280);
   await page.emulateMedia({reducedMotion:"reduce"});
   assert.equal(await page.locator(".sample .question").evaluate(el => getComputedStyle(el).animationName),"none");
-  await page.getByRole("link",{name:"Pricing"}).press("Enter");
+  await page.getByRole("link",{name:"Pricing",exact:true}).press("Enter");
   assert.equal(new URL(page.url()).hash,"#pricing");
   await click("Create your workspace");
   await see("Create your account");

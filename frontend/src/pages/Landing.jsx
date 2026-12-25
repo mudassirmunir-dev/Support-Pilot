@@ -1,3 +1,4 @@
+import { pilotSlug } from "../components/SitePilot";
 import Brand, { Icon } from "../components/Brand";
 import Citation from "../components/Citation";
 
@@ -48,8 +49,9 @@ export default function Landing({ onNavigate }) {
       </section>
       <footer className="site-footer">
         <section id="about"><h2>About</h2><p>SupportPilot helps small teams answer policy questions and keep the exceptions in one shared inbox.</p></section>
-        <section id="pricing"><h2>Pricing</h2><p>Plans and rates are pending approval. Online checkout is unavailable.</p></section>
+        <section id="pricing"><h2>Pricing</h2><p>Free includes 100 questions per month and 5 documents. Pro includes 5,000 questions per month and 100 documents. Pro pricing is pending approval. Live checkout is unavailable.</p></section>
         <section id="contact"><h2>Contact</h2>
+          <p><a href={"/help/" + pilotSlug + "#contact"}>Contact SupportPilot</a></p>
           <form className="form" onSubmit={event => {
             event.preventDefault();
             const slug = event.currentTarget.elements.store.value;
@@ -62,7 +64,8 @@ export default function Landing({ onNavigate }) {
             <button className="button secondary">Contact your store</button>
           </form>
           <p><a href="https://github.com/mudassirmunir-dev/Support-Pilot/issues/new">Ask the project team on GitHub</a>. Issues are public. Keep private details in your store’s support chat.</p></section>
-        <div className="site-links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+        <div className="site-links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+          {["policy", "rules", "pricing"].map(key => <a key={key} href={"/pilot/SupportPilot-" + key + ".pdf"}>{key} draft (PDF)</a>)}</div>
       </footer>
     </main>
   );

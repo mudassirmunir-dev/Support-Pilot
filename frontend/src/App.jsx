@@ -3,6 +3,7 @@ import { onSessionChange, readSession } from "./api/auth";
 import Account from "./pages/Account";
 import Access from "./pages/Access";
 import Dashboard from "./pages/Dashboard";
+import SitePilot from "./components/SitePilot";
 import Information from "./pages/Information";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
@@ -87,7 +88,7 @@ export default function App() {
   }, [session]);
 
   if (["/privacy", "/terms"].includes(location.pathname)) {
-    return <Information privacy={location.pathname === "/privacy"} />;
+    return <><Information privacy={location.pathname === "/privacy"} /><SitePilot /></>;
   }
 
   if (session === undefined) {
@@ -106,5 +107,5 @@ export default function App() {
 
   if (page === "login") return <Login expired={expired} onNavigate={navigate} />;
   if (page === "register") return <Register customer={customer} onNavigate={navigate} />;
-  return <Landing onNavigate={navigate} />;
+  return <><Landing onNavigate={navigate} /><SitePilot /></>;
 }

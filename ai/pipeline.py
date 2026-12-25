@@ -92,7 +92,23 @@ def _answer(question: str, *, workspace_id: str, store: Search,
     facts = time_evidence(question, evidence)
     if len({duration for duration, _, _ in facts}) > 1:
         return escalate()
-    prompt = build_prompt(question, [m.passage.text for m in evidence])
+    # Number eligible sentences, never PDF section numbers. Map selections to
+    # original text server-side so a model cannot rewrite amounts or sources.
+    choices = {}
+    groups = []
+    for number, candidate in enumerate(evidence, 1):
+        group = []
+        for line in sentences(candidate.passage.text):
+            if line.endswith((".", "!")) and len(line) <= 500:
+                key = 101 + len(choices)
+                choices[key] = (number, line)
+                group.append({"id": key, "text": line})
+            else:
+                group.append({"context": line})
+        groups.append(group)
+    if not choices:
+        return escalate()
+    prompt = build_prompt(question, groups)
     try:
         raw = complete(prompt)
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
@@ -108,12 +124,20 @@ def _answer(question: str, *, workspace_id: str, store: Search,
         return escalate()
     if not isinstance(result, dict) or result.get("escalate"):
         return escalate()
-    number = result.get("source")
+    if "choice" in result:
+        key = result["choice"]
+        if type(key) is not int or key not in choices:
+            return escalate()
+        number, sentence = choices[key]
+    else:
+        # Older adapters return an exact quote and a one-based passage.
+        number, sentence = result.get("source"), result.get("answer")
     if type(number) is not int or not 1 <= number <= len(evidence):
         return escalate()
     match = evidence[number - 1]
-    sentence = result.get("answer")
     if not isinstance(sentence, str) or sentence not in sentences(match.passage.text):
+        return escalate()
+    if re.match(r"(?i)^(review draft|pending approval before publication)\b", sentence):
         return escalate()
     if not sentence.endswith((".", "!", "?")) or len(sentence) > 500:
         return escalate()

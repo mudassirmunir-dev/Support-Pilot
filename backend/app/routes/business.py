@@ -7,6 +7,8 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, model_validator
 
 from ai.index import Passage
+from ai.embeddings import embed
+from ai.pipeline import sentences
 from ..ai_service import respond
 from ai.retrieve import Match
 
@@ -191,7 +193,7 @@ class Guest:
         )
 
     def search(self, workspace_id, vector, limit):
-        return [
+        matches = [
             Match(
                 Passage(
                     workspace_id,
@@ -205,6 +207,16 @@ class Guest:
             )
             for row in self.call("search", vector=vector)[:limit]
         ]
+        # Compare short questions to individual sentences as well as the whole page.
+        # Keep full passages for the model to see conditions and contradictions.
+        candidates = [(i, s) for i, match in enumerate(matches)
+                      for s in sentences(match.passage.text)[:24] if s.endswith(".") and len(s) >= 15]
+        if candidates:
+            scores = embed([s for _, s in candidates]) @ vector
+            for (i, _), score in zip(candidates, scores):
+                if score > matches[i].score:
+                    matches[i] = Match(matches[i].passage, float(score))
+        return sorted(matches, key=lambda m: m.score, reverse=True)
 
 
 @router.post("/help/{slug}/sessions")

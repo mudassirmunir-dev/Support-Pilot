@@ -260,12 +260,14 @@ def test_release(monkeypatch):
         if os.getenv("SUPPORTPILOT_BROWSER_TEST") == "1":
             import uvicorn
 
-            assert settings.frontend_origin == "http://localhost:5173"
+            assert settings.frontend_origin in ("http://localhost:5173", "http://localhost:5174")
+            # Allow a running preview on 5173/8197 during local release checks.
+            api_port = 8198 if settings.frontend_origin.endswith(":5174") else 8197
             handle = "browser-" + uuid4().hex
             login = {}
             agent, _, _, store = account("Browser Store", login)
             guest_email = handle + "@example.com"
-            server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=8197))
+            server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=api_port))
             worker = Thread(target=server.run, daemon=True)
             worker.start()
             try:
@@ -278,10 +280,10 @@ def test_release(monkeypatch):
                     subprocess.run(
                         ["node", "tests/local-portal.mjs", handle],
                         cwd="frontend",
-                        input=json.dumps(payload).encode(),
+                        input=json.dumps({**payload, "apiPort": api_port, "origin": settings.frontend_origin}).encode(),
                         check=True,
                         timeout=240,
-                        env={k: os.environ[k] for k in ("PATH", "HOME", "USERPROFILE", "LOCALAPPDATA", "SystemRoot", "PROGRAMFILES", "PROGRAMFILES(X86)", "APPDATA", "TEMP", "TMP") if k in os.environ},
+                        env={k: os.environ[k] for k in ("PILOT_RECORD", "PATH", "HOME", "USERPROFILE", "LOCALAPPDATA", "SystemRoot", "PROGRAMFILES", "PROGRAMFILES(X86)", "APPDATA", "TEMP", "TMP") if k in os.environ},
                     )
 
                 run_browser({
