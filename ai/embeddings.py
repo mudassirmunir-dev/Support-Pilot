@@ -8,10 +8,15 @@ DIMENSION = 384
 
 @lru_cache(maxsize=1)
 def _encoder():
-    from sentence_transformers import SentenceTransformer
-
     if os.getenv("EMBEDDING_MODEL") not in (None, "", MODEL):
         raise ValueError(f"Use {MODEL} for both indexing and querying.")
+    if os.getenv("EMBEDDING_RUNTIME") == "onnx":
+        from ai.onnx_encoder import OnnxEncoder
+
+        return OnnxEncoder(os.environ["EMBEDDING_DIRECTORY"])
+
+    from sentence_transformers import SentenceTransformer
+
     return SentenceTransformer(MODEL, device="cpu")
 
 

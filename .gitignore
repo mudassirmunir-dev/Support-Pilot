@@ -236,3 +236,5 @@ supabase/.temp/
 supabase/.branches/
 /uploads/
 *.local
+# Local rendering and deployment scratch files
+/tmp/
