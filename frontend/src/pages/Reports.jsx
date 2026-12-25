@@ -1,27 +1,32 @@
 import { useEffect, useState } from "react";
-import { report } from "../api/client";
+import { billing, pauseBusiness, report } from "../api/client";
 
 const owner = {
-  conversations: ["Question", "Answer", "Created"],
-  customers: ["Customer", "Status", "Joined"],
-  team: ["Member", "Role", "Status"],
-  integrations: ["Integration", "Status"],
-  usage: ["Date", "Requests", "Tokens", "Escalations"],
-  billing: ["Plan", "Status", "Limit", "Renews"],
+  dashboard: ["customers", "messages", "documents", "tickets", "resolved", "resolution_rate", "monthly_questions", "plan"],
+  analytics: ["monthly_questions", "tickets", "resolved", "resolution_rate"],
+  conversations: ["question", "text", "mode", "created_at"],
+  customers: ["email"],
+  subscription: ["status", "paid_until", "ending"],
 };
 const platform = {
-  businesses: ["Business", "Status", "Created"],
-  users: ["User", "Role", "Status"],
-  subscriptions: ["Business", "Plan", "Status"],
-  usage: ["Business", "Requests", "Tokens"],
-  health: ["Service", "Status", "Checked"],
-  audit: ["Time", "Actor", "Action"],
+  businesses: ["name", "created_at", "suspended"],
+  users: ["email", "created_at", "email_confirmed_at"],
+  subscriptions: ["workspace_id", "status", "paid_until", "ending"],
+  health: ["database", "pending_mail", "failed_mail"],
+  audit: ["created_at", "actor", "workspace_id", "action", "target"],
 };
 
-// Render only the fields agreed for this view. Never infer privileges from user metadata.
+function format(field, value) {
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (field === "resolution_rate") return value == null ? "No tickets" : Math.round(value * 100) + "%";
+  return ["string","number"].includes(typeof value) ? value : "Unavailable";
+}
+
 export default function Reports({ workspaceId }) {
   const views = workspaceId ? owner : platform;
   const [view, setView] = useState(Object.keys(views)[0]);
+  const [offset, setOffset] = useState(0);
+  const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -35,10 +40,10 @@ export default function Reports({ workspaceId }) {
       setRevision(n => n + 1);
     }
     window.addEventListener("focus", refresh);
-    report(workspaceId, view, signal).then(data => {
+    report(workspaceId, view, signal, offset).then(data => {
       if (signal.aborted) return;
-      if (!Array.isArray(data)) throw new Error("Report unavailable.");
-      setResult(data);
+      if (!data || typeof data !== "object") throw new Error("Report unavailable.");
+      setResult(Array.isArray(data) ? data : Object.keys(data).length ? [data] : []);
     }).catch(err => {
       if (signal.aborted) return;
       if (err.status === 403) setDenied(true);
@@ -48,18 +53,40 @@ export default function Reports({ workspaceId }) {
       controller.abort();
       window.removeEventListener("focus", refresh);
     };
-  }, [workspaceId, view, revision]);
+  }, [workspaceId, view, revision, offset]);
+  async function act(row) {
+    if (busy) return;
+    const action = view === "businesses" ? (row.suspended ? "Resume" : "Pause") :
+      row ? "Cancel sandbox subscription at period end" : "Start sandbox checkout";
+    if (!window.confirm(action + (row?.name ? " " + row.name : "") + "?")) return;
+    setBusy(true);
+    try {
+      const response = view === "businesses" ? await pauseBusiness(row.id, row.suspended)
+        : await billing(workspaceId, row ? "cancel" : "checkout");
+      if (response.url) {
+        const url = new URL(response.url);
+        if (url.origin !== "https://checkout.stripe.com") throw new Error("Checkout unavailable.");
+        location.assign(url.href);
+      }
+      setResult(null);
+      setRevision(n => n + 1);
+    } catch (err) {
+      if (err.status === 403) setDenied(true);
+      else setError(err.message);
+    } finally { setBusy(false); }
+  }
   if (denied) return <p role="alert">Report access has changed.</p>;
   return <section className="panel reports">
     <h2>{workspaceId ? "Business reports" : "Platform administration"}</h2>
     <label>View
-      <select value={view} onChange={e => {
+      <select value={view} disabled={busy} onChange={e => {
         setResult(null);
         setError("");
+        setOffset(0);
         setView(e.target.value);
       }}>
         {Object.keys(views).map(name => <option value={name} key={name}>
-          {name === "billing" ? "Plan and billing" : name[0].toUpperCase() + name.slice(1)}
+          {name === "subscription" ? "Plan and billing" : name[0].toUpperCase() + name.slice(1)}
         </option>)}
       </select>
     </label>
@@ -72,11 +99,23 @@ export default function Reports({ workspaceId }) {
       !result.length ? <p>No records available.</p> : result.map((row, index) =>
         <dl className="record" key={index}>
           {views[view].map(field => {
-            const value = row?.[field.toLowerCase()];
-            return <div key={field}><dt>{field}</dt><dd>
-              {["string", "number"].includes(typeof value) ? value : "Unavailable"}
+            return <div key={field}><dt>{field.replaceAll("_", " ")}</dt><dd>
+              {format(field, row[field])}
             </dd></div>;
           })}
+          {view === "businesses" && <div><dt>Guest access</dt><dd>
+            <button disabled={busy} className="text-button" onClick={() => act(row)}>
+              {row.suspended ? "Resume" : "Pause"} business
+            </button>
+          </dd></div>}
         </dl>)}
+    {result && !error && view === "subscription" && import.meta.env.VITE_SANDBOX_BILLING === "true" &&
+      <button className="button secondary" disabled={busy || result[0]?.ending} onClick={() => act(result[0])}>
+        {result.length ? "Cancel sandbox subscription" : "Sandbox checkout"}
+      </button>}
+    {result && (offset > 0 || result.length === 100) && <div className="actions">
+      <button disabled={!offset} onClick={() => { setResult(null); setOffset(offset - 100); }}>Previous page</button>
+      <button disabled={result.length < 100} onClick={() => { setResult(null); setOffset(offset + 100); }}>Next page</button>
+    </div>}
   </section>;
 }

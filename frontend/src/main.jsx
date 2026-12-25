@@ -4,7 +4,8 @@ import "./styles.css";
 
 // Embedded help must never initialize the account client or consume a recovery link.
 const help = /^\/(help|widget)(?:\/|$)/.test(location.pathname);
-const App = lazy(() => help ? import("./pages/Portal") : import("./App"));
+const tracking = !help && (location.pathname === "/track" || new URLSearchParams(location.hash.slice(1)).has("track"));
+const App = lazy(() => tracking ? import("./pages/Assistant") : help ? import("./pages/Portal") : import("./App"));
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

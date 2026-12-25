@@ -54,6 +54,7 @@ export default function App() {
       else if (!nextSession) {
         setPage(sessionStorage.getItem("pending-invitation") ? "customer" : support && event !== "SIGNED_OUT" ? "login" : "landing");
         if (event === "SIGNED_OUT") {
+          sessionStorage.removeItem("support-track");
           history.replaceState(null, "", "/");
           setCustomer(Boolean(sessionStorage.getItem("pending-invitation")));
         }

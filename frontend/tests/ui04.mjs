@@ -196,12 +196,10 @@ try {
   await file.setInputFiles("../data/samples/north/policy.pdf");
   await click("Upload PDF");
   await see("indexed");
-  await page.locator("#setup summary").press("Enter");
-  await page.getByLabel("Assistant name").fill("Rae");
+  await page.getByLabel("Greeting").fill("Rae");
   await see("Rae");
-  assert.ok(await page.getByRole("button",{name:"Publish portal"}).isDisabled());
+  assert.ok(await page.getByRole("button",{name:"Publish selected policies"}).isDisabled());
   await fit("setup");
-  await page.locator("#setup summary").press("Enter");
   const response = page.getByLabel("Reply to customer");
   await response.fill(reply);
   await click("Reply and resolve");

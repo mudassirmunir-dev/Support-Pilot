@@ -74,8 +74,14 @@ export function askQuestion(id, question) {
   });
 }
 
-export function listTickets(id, signal) {
-  return request(workspacePath(id, "tickets"), { signal });
+export async function listTickets(id, signal) {
+  const rows = [];
+  for (let offset = 0; ; offset += 100) {
+    const batch = await request(workspacePath(id, "tickets") + (offset ? "?offset=" + offset : ""), { signal });
+    if (!Array.isArray(batch)) throw new Error("Unexpected ticket list.");
+    rows.push(...batch);
+    if (batch.length < 100) return rows;
+  }
 }
 
 export function createTicket(id, messageId) {
@@ -90,9 +96,9 @@ export function resolveTicket(id, ticketId, reply) {
   });
 }
 
-// Opt in only when the API implements the contracts in docs/customer-support.md.
-export const membersEnabled = import.meta.env.VITE_MEMBERS === "true";
-export const ticketEventsEnabled = import.meta.env.VITE_UPDATES === "true";
+export { request, apiUrl };
+export const membersEnabled = import.meta.env.VITE_MEMBERS !== "false";
+export const ticketEventsEnabled = import.meta.env.VITE_UPDATES !== "false";
 
 const post = (path, values) => request(path, { method: "POST", body: JSON.stringify(values) });
 export const invitation = (token, action) => post("/invitations/" + action, { token });
@@ -112,8 +118,15 @@ export function changeDocument(id, doc, file) {
 export const ticketEvent = (id, ticket, event) =>
   post(workspacePath(id, "tickets/" + encodeURIComponent(ticket) + "/events"), event);
 
-export const publishPortal = (id, settings) => post(workspacePath(id, "publish"), settings);
-
-export const reportsEnabled = import.meta.env.VITE_REPORTS === "true";
-export const report = (id, view, signal) =>
-  request(id ? workspacePath(id, "reports/" + view) : "/admin/" + view, { signal });
+export const reportsEnabled = import.meta.env.VITE_REPORTS !== "false";
+export function report(id, view, signal, offset) {
+  const path = id ? workspacePath(id, view) : "/admin/" + view;
+  return request(path + (offset ? "?offset=" + offset : ""), { signal });
+}
+export const assistant = (id, settings) => request(workspacePath(id, "assistant"),
+  settings ? { method: "PUT", body: JSON.stringify(settings) } : {});
+export const changeRole = (id, user, role) => request(workspacePath(id, "members/" + encodeURIComponent(user)), {
+  method: "PATCH", body: JSON.stringify({ role }),
+});
+export const billing = (id, action) => post(workspacePath(id, "billing/" + action), {});
+export const pauseBusiness = (id, paused) => post("/admin/businesses/" + encodeURIComponent(id) + (paused ? "/resume" : "/pause"), {});

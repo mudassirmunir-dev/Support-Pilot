@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 const server = await createServer({
   server: { host: "127.0.0.1", port: 5187 },
-  define: { "import.meta.env.VITE_API_URL": JSON.stringify("http://127.0.0.1:8000") },
+  define: { "import.meta.env.VITE_UPDATES": JSON.stringify("true"), "import.meta.env.VITE_REPORTS": JSON.stringify("false"), "import.meta.env.VITE_API_URL": JSON.stringify("http://127.0.0.1:8000") },
 });
 await server.listen();
 let browser;
@@ -43,6 +43,7 @@ try {
     const method = req.method();
     const send = (json, status = 200) => route.fulfill({ json, status });
     if (path === "/workspaces") return send([{id:"north", name:"North", role:owner ? "owner" : "customer"}]);
+    if (owner && path === "/workspaces/north/members") return send([]);
     if (owner && path === "/workspaces/north/documents") return send([]);
     if (!owner && path === "/workspaces/north/chat") {
       if (method === "GET") return send(user === "alice" ? messages : []);
@@ -59,6 +60,14 @@ try {
         tickets.push(ticket);
         return send(ticket, 201);
       }
+    }
+    if (owner && path === "/workspaces/north/tickets/t1" && method === "GET") {
+      return send({transcript:[{question:"Gift receipt?",text:"Check with the store."}]});
+    }
+    if (owner && path === "/workspaces/north/tickets/t1/events") {
+      assert.equal(req.postDataJSON().action,"assigned");
+      tickets[0].assignee = req.postDataJSON().assignee;
+      return send({});
     }
     if (owner && path === "/workspaces/north/tickets/t1" && method === "PATCH") {
       if (Object.keys(req.postDataJSON()).join() !== "reply") return send({detail:"Invalid reply"}, 422);
@@ -96,6 +105,10 @@ try {
   await switchTo("owner");
   await see("Support queue");
   assert.equal(await page.locator('[role="log"]').count(), 0);
+  await click("View transcript and assignment");
+  await see("Check with the store.");
+  await click("Assign ticket");
+  await see("Assigned to you");
   await page.getByLabel("Reply to customer").fill("Exception approved.");
   await click("Reply and resolve");
   await see("Resolved");

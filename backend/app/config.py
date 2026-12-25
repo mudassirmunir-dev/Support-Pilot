@@ -13,6 +13,15 @@ class Settings(BaseSettings):
     supabase_url: AnyHttpUrl
     supabase_publishable_key: SecretStr
     supabase_service_role_key: SecretStr | None = None
+    guest_origins: str = ""
+    link_secret: SecretStr | None = None
+    platform_admins: str = ""
+    stripe_test_key: SecretStr | None = None
+    stripe_webhook_secret: SecretStr | None = None
+    stripe_price_id: str = ""
+    mail_mode: str = "off"
+    resend_key: SecretStr | None = None
+    mail_from: str = "support@example.org"
     frontend_origin: str = "http://localhost:5173"
 
 

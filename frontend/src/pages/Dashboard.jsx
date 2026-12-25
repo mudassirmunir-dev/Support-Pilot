@@ -136,7 +136,7 @@ export default function Dashboard({ session, customer, onProfile }) {
             {selected.role === "owner" && (
               <>
                 <Documents workspaceId={selected.id} business={selected.name} />
-                <StaffQueue workspaceId={selected.id} />
+                <StaffQueue workspaceId={selected.id} userId={session.user.id} />
                 {membersEnabled && <Members workspaceId={selected.id} />}
                 {reportsEnabled && <Reports workspaceId={selected.id} />}
               </>
@@ -153,7 +153,7 @@ export default function Dashboard({ session, customer, onProfile }) {
             <h1 tabIndex={-1}>Your support workspaces</h1>
             <p className="lead">Open a workspace to get support or manage your business policies.</p>
           </section>
-          {reportsEnabled && session.user.app_metadata?.platform_admin === true && <Reports />}
+          {reportsEnabled && new URLSearchParams(location.search).has("admin") && !selected && <Reports />}
           {!customerOnly && !loading && <section className="panel" aria-labelledby="create-workspace-heading">
             <h2 id="create-workspace-heading">Create a workspace</h2>
             <form className="inline-form" onSubmit={submit}>

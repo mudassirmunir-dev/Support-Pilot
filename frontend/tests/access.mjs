@@ -6,6 +6,8 @@ import { mkdir } from "node:fs/promises";
 const server = await createServer({
   server: { host: "127.0.0.1", port: 5193, hmr: false },
   define: {
+    "import.meta.env.VITE_REPORTS": JSON.stringify("false"),
+    "import.meta.env.VITE_PUBLIC_HELP": JSON.stringify("true"),
     "import.meta.env.VITE_API_URL": JSON.stringify("http://127.0.0.1:8000"),
     "import.meta.env.VITE_MEMBERS": JSON.stringify("true"),
     "import.meta.env.VITE_UPDATES": JSON.stringify("true"),
@@ -67,6 +69,11 @@ try {
       ticket.events.push({...data,id:"e",author_role:"customer",created_at:"2026-01-01T10:00:00Z"});
       ticket.status="Open";
       return send(ticket);
+    }
+    if(owner && path.endsWith("/assistant")) {
+      if(req.method()==="GET") return send({});
+      assert.deepEqual(req.postDataJSON().documents,["p"]);
+      return send({ok:true});
     }
     if(owner && path.endsWith("/members")) return send(invited?[{id:"i",email:"guest@example.test",status:"pending"}]:[]);
     if(owner && path.endsWith("/invitations")) {invited=true;return send({token:"fictional"});}
@@ -139,6 +146,13 @@ try {
   page.on("dialog",dialog=>dialog.accept());
   await click("Revoke");
   await see("Invite your first customer above.");
+  await click("Manage publishing");
+  await page.getByLabel("Public address", {exact:false}).fill("north");
+  await page.getByRole("checkbox",{name:"returns.pdf"}).check();
+  await click("Publish selected policies");
+  await see("Published. Only selected policies are public.");
+  await click("Unpublish");
+  await see("Unpublished. Guest sessions ended.");
   await page.getByLabel("Replace returns.pdf").setInputFiles("../data/samples/north/policy.pdf");
   await see("Version p2");
   await click("Delete policy");

@@ -50,7 +50,7 @@ function TicketList({ workspaceId, rows, loading, error, refresh, renderAction }
           {visible.length > 0 && <div className="analysis">
             <strong>{Math.round(100 * others.length / visible.length)}% resolved</strong>
             <div aria-hidden="true"><span style={{width: 100 * others.length / visible.length + "%"}} /></div>
-            <p>Resolved tickets out of {visible.length} matching tickets, across all statuses.</p>
+            <p>{others.length} resolved out of {visible.length} matching {visible.length === 1 ? "ticket" : "tickets"} across all statuses.</p>
           </div>}
         </details>}
         {(date || query) && <button className="text-button" onClick={() => { setDate(""); setQuery(""); }}>Clear search and date</button>}
@@ -116,7 +116,7 @@ function FollowUp({ workspaceId, ticket, owner, onChange }) {
   return <details className="record">
     <summary>{reopen ? "Reopen ticket" : owner ? "Reply without closing" : "Add follow-up"}</summary>
     <form onSubmit={send}>
-      <label>Message<textarea value={text} disabled={pending} onChange={event => {
+      <label>Message<textarea maxLength={4000} value={text} disabled={pending} onChange={event => {
         setText(event.target.value);
         if (error) { setKey(crypto.randomUUID()); setError(""); }
       }} /></label>

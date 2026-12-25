@@ -1,39 +1,65 @@
 import { useEffect, useRef, useState } from "react";
+import { publicPost } from "../api/public";
 import Conversation from "../components/Conversation";
 
 const [, route, slug] = location.pathname.split("/");
 const widget = route === "widget";
-const api = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+const path = "/help/" + encodeURIComponent(slug) + "/";
 const unavailable = "This store is unavailable. Check the link or contact the store.";
-const enabled = import.meta.env.VITE_PUBLIC_HELP === "true" &&
-  /^[a-z0-9][a-z0-9-]{0,62}$/.test(slug || "") && location.pathname === "/" + route + "/" + slug;
+const enabled = import.meta.env.VITE_PUBLIC_HELP !== "false" &&
+  /^[a-z0-9][a-z0-9-]{1,62}$/.test(slug || "") && location.pathname === "/" + route + "/" + slug;
 
-async function guest(resource, body, signal) {
-  const response = await fetch(api + "/public/" + slug + "/" + resource, {
-    method: "POST", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
-    headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal,
-  });
-  if (response.status === 401 || response.status === 410) throw new Error("Session expired. Reload for a new chat.");
-  if (!response.ok) throw new Error(unavailable);
-  return response.json();
+function Contact({ token, message }) {
+  const [reference, setReference] = useState("");
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  async function submit(event) {
+    event.preventDefault();
+    if (pending) return;
+    const body = Object.fromEntries(new FormData(event.currentTarget));
+    if (message) body.message_id = message;
+    setPending(true);
+    setError("");
+    try {
+      const data = await publicPost(path + (message ? "tickets" : "contact"), { ...body, token });
+      if (!data.reference) throw new Error("Could not verify the ticket.");
+      setReference(data.reference);
+    } catch (err) { setError(err.message); }
+    finally { setPending(false); }
+  }
+  if (reference) return <p className="notice success" role="status">
+    Ticket {reference} created. Check your email for a private tracking link.
+  </p>;
+  return <details className="record">
+    <summary>{message ? "Open a ticket" : "Contact support"}</summary>
+    <form className="form" onSubmit={submit}>
+      {message ? <p>Send this question to the store for review.</p> :
+        <label>Message<textarea required name="question" maxLength={500} /></label>}
+      <label>Email for tracking<input type="email" required name="email" autoComplete="email" /></label>
+      <button className="button primary" disabled={pending}>{pending ? "Sending…" : "Confirm ticket"}</button>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  </details>;
 }
 
 function PublicChat({ store }) {
   const [rows, setRows] = useState([]);
   async function send(question) {
-    const answer = await guest("chat", { session: store.session, question });
+    const answer = await publicPost(path + "chat", { token: store.token, question });
     if (!answer.message_id || typeof answer.text !== "string") throw new Error(unavailable);
     return { message_id: answer.message_id, text: answer.text, mode: answer.mode,
-      sources: (answer.sources || []).map(({ file, page, excerpt }) => ({ file, page, excerpt })) };
+      sources: (answer.sources || []).map(({ page, excerpt }) => ({ page, excerpt })) };
   }
   return <>
-    {/^data:image\/(png|jpeg);base64,/.test(store.logo) && <img src={store.logo} width="48" alt="" />}
-    <h1 style={{ borderBottom: "4px solid " + (/^#[0-9a-f]{6}$/i.test(store.color) ? store.color : "#0047ab") }}>{store.name}</h1>
+    {store.logo?.startsWith("https://") && <img src={store.logo} width="48" referrerPolicy="no-referrer" alt="" />}
+    <h1 style={{ borderBottom: "4px solid " + (/^#[0-9a-f]{6}$/i.test(store.theme) ? store.theme : "#0047ab") }}>{store.name}</h1>
     {store.hours && <p>{store.hours}</p>}
-    <p><strong>{store.assistant}</strong> {store.greeting}</p>
+    <p>{store.greeting}</p>
     <p className="hint">Public policies only. Keep personal details private. Refreshing clears this chat.</p>
     <Conversation history={{ rows, setRows }} send={send} suggestions={store.suggestions}
-      action={() => <a href="/?support=1" target="_blank" rel="noopener noreferrer">Sign in for private support and tickets ↗</a>} />
+      action={message => store.escalation && <Contact token={store.token} message={message.message_id} />} />
+    {store.escalation && <Contact token={store.token} />}
+    <a href="/?support=1" target="_blank" rel="noopener noreferrer">Sign in for private support and tickets ↗</a>
   </>;
 }
 
@@ -48,8 +74,8 @@ export default function Portal() {
     const controller = new AbortController();
     const { signal } = controller;
     setError("");
-    guest("sessions", { channel: route }, signal).then(data => {
-      if (!data.name || !data.session || data.slug !== slug) throw new Error(unavailable);
+    publicPost(path + "sessions", {}, signal).then(data => {
+      if (!data.name || !data.token) throw new Error(unavailable);
       if (!signal.aborted) setStore(data);
     }).catch(() => { if (!signal.aborted) setError(unavailable); });
     return () => controller.abort();
