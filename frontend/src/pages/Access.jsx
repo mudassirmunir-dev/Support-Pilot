@@ -34,11 +34,11 @@ export default function Access({ session, token, navigate, finish }) {
     }
   }
   return <SessionGate title="Customer access"
-    description="Ask the store owner to invite your email. Open the link from the store and use that same email. You do not need to create a business."
+    description={token ? "Use the email associated with your access link." : "Use your store’s public help link or sign in to an existing account."}
     footer={<button className="text-button" onClick={() => finish(null)}>{session ? "Go to workspaces" : "Back to home"}</button>}>
     {!session ? <div className="button-row">
       <button className="button primary" onClick={() => navigate("login")}>Sign in</button>
-      <button className="text-button" onClick={() => navigate("register")}>Create customer account</button>
+      {token && <button className="text-button" onClick={() => navigate("register")}>Create customer account</button>}
     </div> : <>
       <p>Signed in as {session.user.email}</p>
       {!membersEnabled ? <p role="status">Invitations are unavailable on this deployment. Contact the store owner.</p>

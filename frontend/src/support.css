@@ -1,0 +1,67 @@
+body:has(.portal) {
+  background:radial-gradient(ellipse at 20% 10%,#f9fcff,transparent 60%),linear-gradient(140deg,#e6efff,#dce1fa 55%,#ebedff) fixed;
+  color:#161927
+}
+main.portal {max-width:790px;padding:clamp(12px,4vw,48px) 14px;min-height:100svh}
+.portal #support.expanded {
+  border:1px solid white;background:radial-gradient(ellipse at top right,#e7eaff,transparent 49%),#fdfdff;
+  padding:clamp(16px,4vw,36px);border-radius:34px;box-shadow:0 28px 76px #3145751c;
+  display:flex;flex-direction:column;min-width:0
+}
+.portal .store-identity {display:flex;align-items:center;gap:12px}
+.store-identity>span,.store-identity img {border-radius:15px;display:grid;place-items:center;color:white;width:44px;height:44px;object-fit:contain;flex:none}
+.store-identity svg {filter:drop-shadow(0 1px 2px #0006)}
+.portal .store-identity h1 {font-size:1.17rem;padding:0;margin:0;letter-spacing:-.035em}
+.store-identity small,.session-note {color:#58617b}
+.portal .welcome {text-align:center;margin:clamp(30px,6vh,70px) auto 12px;max-width:49ch}
+.pilot-orb {
+  display:grid;place-items:center;margin:0 auto 26px;width:78px;aspect-ratio:1;border-radius:50%;color:#fff;
+  background:radial-gradient(circle at 25% 15%,#b5eaff,transparent 45%),linear-gradient(145deg,#8197ff,#244cee 62%,#997ced);
+  box-shadow:inset -6px -5px 14px #fcffff66,0 0 0 10px #dce4ff73,0 15px 45px #526af143
+}
+.pilot-orb svg {width:39px;height:39px}
+.welcome h2 {font-size:clamp(1.8rem,4vw,2.7rem);letter-spacing:-.06em;font-weight:600}
+.welcome .assistant-greeting {font-size:.94rem;color:#525c74;line-height:1.55}
+.welcome .assistant-greeting strong {font-size:1rem;color:#252b42}
+.portal #chat {margin:0;padding:0;border:0;box-shadow:none;background:none;display:flex;flex-direction:column;min-width:0}
+.portal #chat .composer {display:flex;flex-direction:row;align-items:center;background:white;border:1px solid #d9dfef;padding:7px;border-radius:28px;box-shadow:0 10px 32px #2e418a10;margin:16px 0 0;gap:0}
+.portal #chat .composer:focus-within {box-shadow:0 0 0 3px #809bff60}
+.portal .composer input {border:0;outline:none;padding:10px;background:none}
+.portal .composer button {padding:0;min-width:44px;border-radius:50%;background:linear-gradient(120deg,#2454ef,#7054da);color:white;border:0}
+.portal .composer button:disabled {opacity:.58}
+.portal .suggestions {order:2;justify-content:center;gap:8px;margin-top:18px}
+.portal .suggestions button {text-align:left;padding:8px 14px;border-radius:20px;font-weight:550;background:#edf0fd;color:#263863;font-size:.84rem;min-height:38px}
+.portal .suggestions button:hover {text-decoration:none;background:#dbe4ff}
+.portal #support .session-note {font-size:.78rem;text-align:center;margin:18px 0 24px}
+.portal .chat-foot {display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:8px 20px;background:#161821;color:white;padding:8px 18px;border-radius:26px;font-size:.88rem}
+.chat-foot .record {margin:0;padding:0;border:0}
+.chat-foot a,.chat-foot summary {color:white}
+.chat-foot a {display:inline-flex;align-items:center;min-height:38px;text-decoration:none}
+.chat-foot .record[open] {width:100%;padding:8px}
+.chat-foot .form input,.chat-foot .form textarea {color:#111}
+.chat-foot .form button {background:#465fea}
+.chat-foot :focus-visible {outline-color:#b0caff}
+.portal [role=log] article,.tool-chat [role=log] article {border:0;margin-top:18px;padding:0}
+.portal .question,.tool-chat .question {background:linear-gradient(135deg,#244add,#5256d7);color:white;border-radius:22px 22px 4px 22px}
+.assistant-reply {padding:14px 18px;border-radius:22px 22px 22px 4px;background:#eef1fa;width:fit-content;max-width:96%;color:#1a2036}
+.portal #chat article>.record {margin:4px 0;padding:0;border:0;font-size:.86rem}
+.portal .thinking {color:#3353ca;font-size:.88rem}
+.portal>button[aria-controls] {display:flex;margin:0 0 8px auto;background:#141620;border-radius:26px;border:0;padding:6px 16px;min-height:36px;font-size:.84rem}
+.portal.embedded #support.expanded {border-radius:22px;padding:16px}
+@media(max-width:480px) {
+  .portal .welcome {margin:28px auto 0}
+  .portal .welcome .assistant-greeting {font-size:.87rem}
+  .pilot-orb {width:58px;margin-bottom:20px}
+  .pilot-orb svg {width:28px;height:28px}
+  .portal .chat-foot {font-size:.8rem;gap:3px 12px;padding-inline:10px}
+  .portal .suggestions button {font-size:.78rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .pilot-orb {animation:orbit-breathe 4s ease-in-out infinite}
+  .portal .welcome,.portal .suggestions {animation:chat-arrive .38s ease-out both}
+  .portal .thinking {animation:chat-pulse 1.2s ease-in-out infinite}
+  .portal .suggestions button {transition:background .2s}
+}
+@keyframes orbit-breathe {50% {transform:translateY(-5px) rotate(7deg)}}
+@keyframes chat-arrive {from {opacity:0;transform:translateY(10px)}}
+@keyframes chat-pulse {50% {opacity:.65}}

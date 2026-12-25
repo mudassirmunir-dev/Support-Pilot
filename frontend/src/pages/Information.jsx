@@ -69,7 +69,7 @@ const policies = {
 };
 
 const questions = [
-  ["Can I ask Pilot without an account?", "Yes. Open Ask Pilot to ask a public question. For private workspace access, sign in with the address your business invited."],
+  ["Can I ask Pilot without an account?", "Yes. Open Ask Pilot to ask a public question. For private workspace access, sign in to your existing account."],
   ["How do I check an answer?", "Expand the page citation below an answer to read the supporting excerpt. A question without enough evidence can be handed to a person."],
   ["How do I track a ticket?", "Guest tracking requires the private link sent by email. A reference alone cannot open a ticket. Members can open My tickets in their workspace."],
   ["Why can’t I publish?", "Check that a text PDF is indexed, select a version and enter an allowed origin. Contact the operator if your website origin is unavailable."],

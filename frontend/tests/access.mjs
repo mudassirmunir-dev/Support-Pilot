@@ -40,7 +40,7 @@ try {
     export async function updateAccount(data){window.changed=Object.keys(data)[0]}
     `
   }));
-  let revoked = false, expired = false, invited = false, accepted = false;
+  let revoked = false, expired = false, invited = true, accepted = false;
   const ticket = {id:"42",message_id:"m",question:"Gift return",status:"Resolved",reply:"Bring your receipt.",events:[]};
   const doc = {id:"p",filename:"returns.pdf",status:"indexed"};
   let documents = [doc];
@@ -115,6 +115,7 @@ try {
   await page.getByRole("searchbox",{name:"Search chat history"}).fill("missing");
   await see("No matching conversations.");
   await page.getByRole("searchbox",{name:"Search chat history"}).fill("");
+  await page.locator('.jump a[href="#tickets"]').click();
   await page.locator(".tickets summary").press("Enter");
   await page.getByLabel("Message",{exact:true}).fill("I found the order number.");
   await click("Send and reopen");
@@ -139,24 +140,27 @@ try {
   await account("owner");
   await page.setViewportSize({width:1280,height:900});
   await page.getByText("North Store",{exact:true}).first().click();
-  await page.getByLabel("Customer email").fill("guest@example.test");
-  await click("Invite customer");
+  await page.locator('.jump a[href="#members"]').click();
+  assert.equal(await page.getByText("Invite customer").count(),0);
   await see("Revoke");
   await shot("members");
   page.on("dialog",dialog=>dialog.accept());
   await click("Revoke");
-  await see("Invite your first customer above.");
-  await click("Manage publishing");
+  await see("No customers with workspace access.");
+  await page.locator('.jump a[href="#setup"]').click();
   await page.getByLabel("Public address", {exact:false}).fill("north");
   await page.getByRole("checkbox",{name:"returns.pdf"}).check();
   await click("Publish selected policies");
   await see("Published. Only selected policies are public.");
   await click("Unpublish");
   await see("Unpublished. Guest sessions ended.");
+  await page.locator('.jump a[href="#policies"]').click();
   await page.getByLabel("Replace returns.pdf").setInputFiles("../data/samples/north/policy.pdf");
   await see("Version p2");
   await click("Delete policy");
   await see("No policies uploaded yet.");
+  await page.locator('.jump a[href="#tickets"]').click();
+  await page.locator(".tickets").waitFor();
   expired=true;
   await page.locator(".tickets").getByText("Refresh").click();
   await see("Session expired. Sign in again to continue.");
@@ -170,7 +174,8 @@ try {
   await click("Update password");
   await see("Password updated. You can return to your workspaces.");
   await click("Back to workspaces");
-  await see("Policy chat");
+  await page.locator('.jump a[href="#chat"]').click();
+  await page.locator("#chat").waitFor();
   assert.equal(await page.evaluate(()=>window.changed),"password");
   await page.goto(base+"#invite=old");
   await page.getByText(/Expired invitation/).waitFor();

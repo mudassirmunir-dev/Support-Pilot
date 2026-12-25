@@ -4,7 +4,7 @@ import { changeDocument, listDocuments } from "../api/client";
 import Setup from "./Setup";
 import UploadForm from "../components/UploadForm";
 
-export default function Documents({ workspaceId, business }) {
+export default function Documents({ workspaceId, business, setup }) {
   const [documents, setDocuments] = useState([]);
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -59,6 +59,10 @@ export default function Documents({ workspaceId, business }) {
     return () => { active = false; };
   }, [workspaceId, revision]);
 
+  if (setup) return <>
+    {error && <p role="alert">{error} <button onClick={refresh}>Retry documents</button></p>}
+    <Setup business={business} workspaceId={workspaceId} documents={loading || error ? null : documents} />
+  </>;
   return (
     <div>
       <section id="policies" tabIndex={-1} className="panel">
@@ -99,7 +103,7 @@ export default function Documents({ workspaceId, business }) {
             </ul>
           ) : <p>No policies uploaded yet.</p>}
       </section>
-      <Setup business={business} workspaceId={workspaceId} documents={loading || error ? null : documents} />
+      <a className="next-page" href="#setup">Configure your assistant →</a>
     </div>
   );
 }

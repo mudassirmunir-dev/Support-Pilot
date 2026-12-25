@@ -119,6 +119,10 @@ try {
   await page.route(/\/workspaces(\/|$)/, route => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/workspaces") return route.fulfill({json:[{id:"n",role:"owner",name:"North Store"}]});
+    if (path.endsWith("/dashboard")) return route.fulfill({json:{
+      monthly_questions:42, messages:87, customers:12, documents:3, tickets:10,
+      resolved:8, resolution_rate:0.8, plan:"free"
+    }});
     if (path.endsWith("/analytics")) return route.fulfill({json:{monthly_questions:248,secret:"hidden-field"}});
     if (path.endsWith("/documents")) return route.fulfill({json:[{id:"d1",filename:"Returns.pdf",status:"indexed"}]});
     if (path.endsWith("/assistant")) {
@@ -132,10 +136,23 @@ try {
     return route.fulfill({json:[]});
   });
   await page.goto(base+"?workspace=n");
-  await page.locator(".reports select").selectOption("analytics");
+  await see("80%");
+  assert.equal(await page.locator(".metric-grid > *").count(),6);
+  for (const width of [320,390,768,1280]) {
+    await page.setViewportSize({width,height:900});
+    await fit();
+  }
+  if (output) await page.screenshot({path:output+"/dashboard.png",animations:"disabled"});
+  await page.setViewportSize({width:320,height:640});
+  await page.getByRole("button",{name:/Resolved tickets/}).click();
+  assert.equal(await page.locator(".reports select").inputValue(),"analytics");
   await see("248");
   assert.doesNotMatch(await page.locator("body").innerText(), /hidden-field|Platform administration/);
-  await page.getByText("Manage publishing").press("Enter");
+  await page.locator('.jump a[href="#setup"]').click();
+  await page.getByText("Reload settings").waitFor();
+  assert.equal(await page.locator("#reports, #policies").count(),0);
+  await page.reload();
+  await page.getByText("Reload settings").waitFor();
   await page.getByLabel("Public address").fill("north");
   await page.getByLabel("Assistant name").fill("Rae");
   await page.getByLabel("Personality for introductions").selectOption("formal");

@@ -123,3 +123,20 @@ def test_selected_id_maps_only_to_original_sentence():
 def test_footer_is_not_an_answer():
     result = ask([hit("Pending approval before publication.")], lambda _: '{"choice":101}')
     assert result["mode"] == "escalate"
+
+
+def test_return_list_without_periods():
+    rule = "You may request a size exchange or replacement within 7 days of delivery"
+    passage = ("Our 7-Day Exchange & Return Policy:\n" + rule +
+               "\nItems must be unused and in original packaging\n"
+               "Refunds are processed within 5 business days after return.")
+    store = Mock()
+    store.search.return_value = [hit(passage)]
+    result = answer("What is the return policy?", workspace_id="north", store=store,
+                    complete=lambda _: '{"choice":101}')
+    assert result["mode"] == "answer"
+    assert result["sources"][0]["excerpt"] == rule
+    for invalid in [rule, rule + "\nunless otherwise indicated.", "Our return policy:"]:
+        assert ask([hit(invalid)], lambda _: '{"choice":101}')["mode"] == "escalate"
+    assert ask([hit(passage + "\nReturn items within 30 days.")],
+               lambda _: '{"choice":101}')["mode"] == "escalate"

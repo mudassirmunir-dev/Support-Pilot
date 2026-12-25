@@ -189,15 +189,18 @@ try {
   await fit("confirmation");
   await shot("confirm",1280);
   await click("Confirm ticket");
+  await page.locator('.jump a[href="#tickets"]').click();
   await see("Open");
   await page.reload();
   await open("North Store");
+  await page.locator('.jump a[href="#tickets"]').click();
   await see("Open");
+  await page.locator('.jump a[href="#chat"]').click();
   await see("Ticket created. Follow it in My tickets.");
   await draft.fill("Private unsent draft");
   await account("north.owner");
   await open("North Store");
-  await see("Support queue");
+  await page.locator("#policies").waitFor();
   assert.equal(await page.locator('[role="log"]').count(),0);
   const file = page.locator("#policy");
   await file.setInputFiles({name:"empty.pdf",mimeType:"application/pdf",buffer:Buffer.alloc(0)});
@@ -211,10 +214,12 @@ try {
   await file.setInputFiles("../data/samples/north/policy.pdf");
   await click("Upload PDF");
   await see("indexed");
+  await page.locator('.jump a[href="#setup"]').click();
   await page.getByLabel("Greeting").fill("Rae");
   await see("Rae");
   assert.ok(await page.getByRole("button",{name:"Publish selected policies"}).isDisabled());
   await fit("setup");
+  await page.locator('.jump a[href="#tickets"]').click();
   const response = page.getByLabel("Reply to customer");
   await response.fill(reply);
   await click("Reply and resolve");
@@ -233,6 +238,7 @@ try {
   await fit("owner queue");
   await shot("owner",1280);
   assert.equal(await page.locator("#members").count(),0);
+  await page.locator('.jump a[href="#policies"]').click();
   const replacement = page.getByLabel("Replace policy.pdf");
   const confirm = () => page.once("dialog", dlg => dlg.accept());
   confirm();
@@ -253,7 +259,9 @@ try {
   assert.equal(deletions,1);
   await account("north.customer");
   await open("North Store");
+  await page.locator('.jump a[href="#tickets"]').click();
   await see(reply);
+  await page.locator('.jump a[href="#chat"]').click();
   await see(question);
   assert.equal(await draft.inputValue(),"");
   await fit("customer tracking");
@@ -264,7 +272,9 @@ try {
   await see("Create your workspace");
   await account("south.customer");
   await open("South Store");
+  await page.locator('.jump a[href="#tickets"]').click();
   await see("No tickets yet.");
+  await page.locator('.jump a[href="#chat"]').click();
   await page.locator("summary").click();
   await see(policy(30).sources[0].excerpt);
   assert.doesNotMatch(await page.locator("body").innerText(),/14 days|1042|gift|north\.customer/i);
@@ -274,6 +284,7 @@ try {
   await account("north.customer");
   await open("North Store");
   await see("Policy excerpt");
+  await page.locator('.jump a[href="#tickets"]').click();
   await see(reply);
   await shot("fallback",1280);
   assert.deepEqual(errors,[]);

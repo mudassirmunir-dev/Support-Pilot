@@ -46,9 +46,12 @@ try {
     await owner.getByLabel("Password").fill(fixture.login.password);
     await owner.getByRole("button",{name:"Sign in",exact:true}).click();
     await owner.getByText("Browser Store",{exact:true}).click();
+    await owner.locator('.jump a[href="#policies"]').click();
     await owner.locator("#policy").setInputFiles("../data/samples/north/policy.pdf");
     await owner.getByText("Upload PDF").click();
-    await owner.getByText("Manage publishing").click();
+    await owner.getByText("policy.pdf uploaded.").waitFor();
+    await owner.locator('.jump a[href="#setup"]').click();
+    await owner.getByText("Reload settings").waitFor();
     await owner.getByLabel("Public address").fill(slug);
     await owner.getByLabel("Assistant name").fill("Rae");
     await owner.getByLabel("Personality for introductions").selectOption("formal");
@@ -58,7 +61,8 @@ try {
     await owner.getByText("Publish selected policies").click();
     await owner.getByText("Published. Only selected policies are public.").waitFor();
     await owner.reload();
-    await owner.getByText("Manage publishing").click();
+    await owner.locator('.jump a[href="#setup"]').click();
+    await owner.getByText("Reload settings").waitFor();
     await owner.getByText("Welcome. Your assistant is Rae.").waitFor();
 
     for (const port of [5198,5199]) {
@@ -91,6 +95,7 @@ try {
     const page = await browser.newPage({viewport:{width:390,height:844}, recordVideo: recording});
     page.setDefaultTimeout(45000);
     await page.goto(base+"help/" + slug);
+    await page.getByText("Welcome. Your assistant is Rae.").waitFor();
     await page.getByLabel("Policy question").fill("When will my order ship?");
     await page.getByRole("button",{name:"Send", exact:true}).click();
     await page.locator(".citation summary").first().click();
@@ -101,7 +106,7 @@ try {
     await page.getByRole("button",{name:"Confirm ticket"}).click();
     await page.getByText(/created. Check your email/).waitFor();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await page.getByText("Welcome. Your assistant is Rae.").waitFor();
+    await owner.locator('.jump a[href="#tickets"]').click();
     await owner.locator("#tickets").getByText("Refresh",{exact:true}).click();
     await owner.getByLabel("Reply to customer").fill(reply);
     await owner.getByText("Reply and resolve").click();
