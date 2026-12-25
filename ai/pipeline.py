@@ -87,7 +87,11 @@ def answer(question: str, *, workspace_id: str, store: Search,
             stats["provider_errors"] += 1
             raise
 
-    result = _answer(question, workspace_id=workspace_id, store=store, complete=measured, stats=stats)
+    if hasattr(type(store), "review_passages"):
+        from ai.public_review import review
+        result = review(question, workspace_id, store, measured, stats)
+    else:
+        result = _answer(question, workspace_id=workspace_id, store=store, complete=measured, stats=stats)
     if metrics is not None:
         metrics.update(stats)
     logging.getLogger("supportpilot.ai").info("%s", json.dumps({

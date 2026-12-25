@@ -9,7 +9,6 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, model_vali
 
 from ai.index import Passage
 from ai.embeddings import embed
-from ai.pipeline import sentences
 from ..ai_service import respond
 from ai.retrieve import Match
 
@@ -217,31 +216,14 @@ class Guest:
             {"handle": self.slug, "op": op, "data": {**self.data, **extra}},
         )
 
-    def search(self, workspace_id, vector, limit):
-        matches = [
-            Match(
-                Passage(
-                    workspace_id,
-                    row["document_id"],
-                    row["filename"],
-                    row["page_number"],
-                    row["content"],
-                    row["document_id"],
-                ),
-                row["score"],
-            )
-            for row in self.call("search", vector=vector)[:limit]
-        ]
-        # Compare short questions to individual sentences as well as the whole page.
-        # Keep full passages for the model to see conditions and contradictions.
-        candidates = [(i, s) for i, match in enumerate(matches)
-                      for s in sentences(match.passage.text)[:24] if s.endswith((".", ":")) and len(s) >= 15]
-        if candidates:
-            scores = embed([s for _, s in candidates]) @ vector
-            for (i, _), score in zip(candidates, scores):
-                if score > matches[i].score:
-                    matches[i] = Match(matches[i].passage, float(score))
-        return sorted(matches, key=lambda m: m.score, reverse=True)
+    def review_passages(self, workspace_id, question):
+        # Use the same origin, guest session and published-document checks as search.
+        rows = self.call("search", vector=embed([question])[0].tolist())
+        return [
+            Match(Passage(workspace_id, row["document_id"], row["filename"],
+                          row["page_number"], row["content"], row["document_id"]), row["score"])
+            for row in rows[:16]
+        ], len(rows) <= 16
 
 
 @router.post("/help/{slug}/sessions")

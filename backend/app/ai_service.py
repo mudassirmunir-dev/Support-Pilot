@@ -43,6 +43,12 @@ def respond(workspace, question, store, *, actor=None, guest=None, request_id=No
                 "formal": "The policy does not confirm this. Please request assistance from support.",
                 "concise": "Policy unclear. Contact support.",
             }.get(context.get("tone"), result["text"])
+        if metrics.get("decision") == "unavailable":
+            result["text"] = "I couldn't check the policies just now. Please try again. No ticket was opened."
+        elif metrics.get("decision") == "clarify":
+            result["text"] = "Could you add a little more detail about what you need help with?"
+        elif metrics.get("decision") == "missing":
+            result["text"] = "I couldn't find that in the published policies. Please contact the business."
     metrics["ms"] = round((monotonic() - started) * 1000)
     return result
 

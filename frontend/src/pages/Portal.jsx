@@ -64,7 +64,7 @@ function PublicChat({ store }) {
     if (!answer.message_id || typeof answer.text !== "string") throw new Error(unavailable);
     return { message_id: answer.message_id, text: answer.ticket_reference
       ? "I couldn’t verify that from the published policies. I opened a ticket for the team. Save this reference: " + answer.ticket_reference
-      : answer.mode === "escalate" ? "I couldn’t verify that from the published policies. Please contact the business directly." : answer.text, mode: answer.mode,
+      : answer.text, mode: answer.mode,
       sources: (answer.sources || []).map(({ page, excerpt }) => {
         const key = firstParty && store.official && page === 1 && Object.hasOwn(sources, excerpt) && sources[excerpt];
         return { page, excerpt, href: key ? "/pilot/SupportPilot-" + key + ".pdf#page=1" : null };

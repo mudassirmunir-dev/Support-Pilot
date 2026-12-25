@@ -25,3 +25,14 @@ stage. The Railway health check is `/api/health/supabase`.
 Do not commit local `.env` files or paste credentials into chat. Review the
 Railway usage dashboard before deploying and while running the service.
 Free credits are limited and do not guarantee indefinite hosting.
+
+## Public chat
+
+Apply migration 020 before using the public policy reviewer. With Gemini as
+primary, set AI_BACKUP_MODEL to groq/<model> matching GROQ_MODEL and configure
+GROQ_API_KEY to enable a second review of missing answers and provider failures.
+Both providers may receive the question and up to 16 published chunks. A 17th
+chunk indicates incomplete coverage and prevents automatic missing-answer tickets.
+Only a verified source quote is displayed as an answer. A missing decision
+requires complete coverage and enabled workspace escalation to create a ticket.
+Ambiguity and technical failures do not create automatic tickets.
