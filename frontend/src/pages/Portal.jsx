@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../components/Brand";
-import "../support.css";
+
 import sources from "../pilot-sources.json";
 import { publicPost } from "../api/public";
 import AssistantGreeting from "../components/AssistantGreeting";
@@ -141,16 +141,16 @@ export default function Portal() {
   return <main className={"app-shell portal" + (embedded ? " embedded" : "")} style={embedded ? { padding: 10, minHeight: 0 } : undefined} onKeyDown={event => {
     if (widget && event.key === "Escape") close();
   }}>
-    {widget && <button className="button primary" ref={toggle} aria-expanded={open} aria-controls="support"
-      onClick={() => setOpen(!open)}>{open ? "Close chat" : "Open chat"}</button>}
+    {widget && <button className="button primary" aria-label={open ? "Close chat" : "Open chat"} ref={toggle} aria-expanded={open} aria-controls="support"
+      onClick={() => setOpen(!open)}>{open ? "×" : "Open chat"}</button>}
     <section id="support" className={open ? "expanded" : "collapsed"} inert={!open}>
-      {store ? <PublicChat store={store} /> : error || !enabled ? <>
-        <h1>Store unavailable</h1><p role="alert">{unavailable}</p>
+      {store ? <PublicChat store={store} /> : error || !enabled ? <div className="chat-error">
+        <h1>{firstParty ? "Pilot is unavailable" : "Store unavailable"}</h1><p role="alert">{unavailable}</p>
         {enabled && <button className="text-button" onClick={() => setAttempt(n => n + 1)}>Retry store</button>}
         {firstParty && <a href="/contact" target="_blank" rel="noopener noreferrer">Other contact options</a>}
         {slug === "supportpilot" && <p><a href="https://github.com/mudassirmunir-dev/Support-Pilot/issues/new" target="_blank" rel="noopener noreferrer">Report a public issue</a> without private details.</p>}
         <a className="button secondary" href="/?support=1" target="_blank" rel="noopener noreferrer">Member support</a>
-      </> : <p role="status">Opening support…</p>}
+      </div> : <p role="status">Opening support…</p>}
     </section>
   </main>;
 }

@@ -113,7 +113,7 @@ export default function Landing({ onNavigate, signedIn }) {
   return <div className="site marketing" onClick={follow} onKeyDown={e => {
     if (menu && e.key === "Escape") { setMenu(false); menuButton.current.focus(); }
   }}>
-    <div className="glass"><header className="mast">
+    <header className="mast">
       <a href="/" aria-label="SupportPilot home"><Brand/></a>
       <button className="menu-toggle" aria-expanded={menu} aria-controls="links" ref={menuButton}
         onClick={() => setMenu(!menu)}>{menu ? "Close" : "Menu"}</button>
@@ -126,7 +126,7 @@ export default function Landing({ onNavigate, signedIn }) {
       </div>
     </header>
     <main key={path}>{path === "/" ? <Home create={create} ask={ask}/> :
-      <Information path={path} create={create} ask={ask}/>}</main></div>
+      <Information path={path} create={create} ask={ask}/>}</main>
     <footer className="site-end">
       <div className="footer-intro"><Brand/>
         <p>Give customers answers they can check and a direct line to your team.</p>

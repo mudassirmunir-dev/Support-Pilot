@@ -13,11 +13,12 @@ main.auth-shell {width:100%;max-width:none;margin:0}
 .marketing a {text-decoration:none}
 .marketing .primary:hover {color:white;background:#2447da;text-decoration:none;transform:translateY(-2px)}
 .marketing .button {transition:transform .2s}
-.glass {
-  max-width:1550px;margin:auto;border:1px solid #ffffffd9;border-radius:clamp(24px,3vw,48px);overflow:hidden;
-  background:radial-gradient(ellipse at 35% 15%,#f6fffbee,transparent 62%),radial-gradient(ellipse at 65% 92%,#cbd8ff,transparent 62%),#ffffff91;
-  box-shadow:0 32px 70px -24px #375cb53d,inset 0 0 50px #ffffff69;
-}
+.site.marketing {padding:0;background:white;overflow-x:clip}
+.site.marketing .mast {background:white;padding-inline:clamp(16px,5vw,100px);border-bottom:1px solid #eef0f7}
+.site.marketing .mast #links {background:none;box-shadow:none;border:0;border-radius:0;padding:0}
+.site.marketing .mast #links a:is(:hover,[aria-current]) {background:none;color:#294fe8;text-decoration:underline;text-underline-offset:7px}
+.site.marketing .sp-hero {background:radial-gradient(ellipse at 15% 12%,#f3fffb,transparent 60%),linear-gradient(115deg,#fff,#edf3ff 60%,#cbd9ff);overflow:clip}
+.site.marketing .site-end {max-width:none;border-radius:0;margin:0;border:0}
 .marketing.site {max-width:none}
 .marketing .mast {padding:1rem 5%;max-width:none}
 .marketing .mast .button {box-shadow:0 6px 24px #1a30621a}

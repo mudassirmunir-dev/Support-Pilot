@@ -1,7 +1,8 @@
 import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
-import "./site.css";
+import './site.css';
+import './support.css';
 
 // Embedded help must never initialize the account client or consume a recovery link.
 const help = /^\/(help|widget)\/.+/.test(location.pathname) || location.pathname === "/widget";

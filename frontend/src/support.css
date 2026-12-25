@@ -65,3 +65,12 @@ main.portal {max-width:790px;padding:clamp(12px,4vw,48px) 14px;min-height:100svh
 @keyframes orbit-breathe {50% {transform:translateY(-5px) rotate(7deg)}}
 @keyframes chat-arrive {from {opacity:0;transform:translateY(10px)}}
 @keyframes chat-pulse {50% {opacity:.65}}
+.portal.embedded {position:relative}
+.portal.embedded >button[aria-expanded=true] {position:absolute;right:18px;top:20px;z-index:2;width:36px;height:36px;padding:0;justify-content:center;align-items:center;font-size:23px;background:#eef1ff;color:#202d58}
+.portal.embedded .store-identity {padding-right:38px}
+.portal .chat-error {display:grid;justify-items:start;gap:16px;padding:36px 6px 12px}
+.portal .chat-error h1 {font-size:1.45rem}
+.portal .chat-error p {margin:0}
+@media(prefers-reduced-motion:no-preference) {
+  .portal #support.expanded {animation:chat-arrive .25s ease-out both}
+}
