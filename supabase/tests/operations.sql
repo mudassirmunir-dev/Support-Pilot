@@ -22,6 +22,11 @@ begin
     or has_function_privilege('anon','public.finish_ai(uuid,uuid,uuid,text,jsonb,jsonb)','execute')
     or has_function_privilege('authenticated','public.ai_summary(uuid,uuid)','execute') then
    raise exception 'AI service functions exposed'; end if;
+ if has_function_privilege('authenticated','public.website_ready(uuid,uuid,text,text[])','execute')
+    or has_function_privilege('anon','public.website_ready(uuid,uuid,text,text[])','execute') then
+   raise exception 'website readiness exposed directly'; end if;
+ if public.website_ready(w,a,'https://fixture.example',array['a','b','c']) then
+   raise exception 'unpublished workspace marked ready'; end if;
  if has_function_privilege('authenticated','public.platform_usage(integer)','execute')
     or has_function_privilege('anon','public.platform_usage(integer)','execute') then
    raise exception 'usage exposed directly';

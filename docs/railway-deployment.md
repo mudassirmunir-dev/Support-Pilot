@@ -32,7 +32,7 @@ Free credits are limited and do not guarantee indefinite hosting.
 
 ## Public chat
 
-Apply migration 020 before using the public policy reviewer. Set `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL` and
+Apply migrations through 021 before using the public policy reviewer and website readiness check. Set `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL` and
 `AI_APPROVED_MODEL=gemini/<exact model name>`. For a backup, set
 `AI_BACKUP_MODEL=groq/<model>` matching `GROQ_MODEL` and configure
 GROQ_API_KEY to enable a second review of missing answers and provider failures.

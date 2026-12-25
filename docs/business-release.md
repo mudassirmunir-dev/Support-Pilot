@@ -2,7 +2,7 @@
 
 ## Current deployment prerequisites
 
-Use [setup](setup.md) through migration 020, including the guest inbox and policy reviewer. Check [Railway settings](railway-deployment.md) and [official slug ownership](website-backend.md) before testing.
+Use [setup](setup.md) through migration 021, including the guest inbox and policy reviewer. Check [Railway settings](railway-deployment.md) and [official slug ownership](website-backend.md) before testing.
 
 ## Historical backend sprint
 
@@ -12,7 +12,7 @@ For the current website sprint, see [official workspace setup, API map and evide
 
 ## Local setup
 
-1. Install backend/requirements.txt in the project virtual environment. Start local Supabase and run `supabase migration up --local` through 020. For an existing stack, restart the project with its volumes retained to pick up the changed email confirmation flag and port 5173 redirects. Avoid resetting populated databases.
+1. Install backend/requirements.txt in the project virtual environment. Start local Supabase and run `supabase migration up --local` through 021. For an existing stack, restart the project with its volumes retained to pick up the changed email confirmation flag and port 5173 redirects. Avoid resetting populated databases.
 2. Populate the root .env and frontend/.env from the examples. Keep the service key, mail key, Stripe credentials and LINK_SECRET on the server. Use a separate random LINK_SECRET per environment, generated with `python -c "import secrets;print(secrets.token_urlsafe(48))"`. Keep it stable across workers. Rotation invalidates signed tracking links.
 3. For local mail, use MAIL_MODE=mailpit. Run `python -m uvicorn backend.app.main:app` at the root and `npm run dev` in frontend. Open http://localhost:5173. Run `python -m backend.app.mail` every minute for application messages and cleanup. View local mail at http://127.0.0.1:54324. Supabase handles its own confirmation and recovery mail. MAIL_MODE=off disables delivery and guest escalation. Do not run local mail tests with another worker consuming the queue.
 4. Owner signup sends business_name as Supabase metadata. Verified email provisions the business and owner. Customer signup leaves that field empty. Configure the public assistant after uploading a PDF. Select specific versions, a unique slug and the exact frontend origin. Republishing invalidates guest sessions. Policy deletion or replacement drops that version from selection, so explicitly publish the new version.
