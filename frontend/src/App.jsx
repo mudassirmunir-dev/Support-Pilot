@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { onSessionChange, readSession } from "./api/auth";
 import Account from "./pages/Account";
 import Access from "./pages/Access";
 import Dashboard from "./pages/Dashboard";
+
+import { pages } from "./pages/Information";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -15,15 +17,33 @@ if (incoming) {
   history.replaceState(null, "", location.pathname + location.search);
 }
 
+// Preserve bookmarks from the former single-page site.
+if (location.pathname === "/" && location.hash && Object.hasOwn(pages, "/"+location.hash.slice(1))) {
+  history.replaceState(null, "", "/" + location.hash.slice(1) + location.search);
+}
+const routes = ["login", "register", "forgot", "profile", "customer"];
+function publicPage() {
+  const route = location.pathname.slice(1);
+  if (["register","forgot","login"].includes(route)) return route;
+  if (sessionStorage.getItem("pending-invitation")) return "customer";
+  if (support || route === "profile") return "login";
+  return routes.includes(route) ? route : "landing";
+}
+
 export default function App() {
+  const path = useRef();
+  path.current = location.pathname + location.search;
   const [session, setSession] = useState(undefined);
   const [token, setToken] = useState(() => sessionStorage.getItem("pending-invitation"));
-  const [customer, setCustomer] = useState(Boolean(token) || support);
-  const [page, setPage] = useState(token ? "customer" : support ? "login" : "landing");
+  const [customer, setCustomer] = useState(Boolean(token) || support || location.pathname === "/customer" || new URLSearchParams(location.search).has("customer"));
+  const [page, setPage] = useState(publicPage);
   const [expired, setExpired] = useState(false);
   function navigate(next) {
-    if (!session && page === "landing" && next !== "landing" && location.pathname !== "/") history.replaceState(null, "", "/");
     if (next === "customer") setCustomer(true);
+    const url = new URL(location.href);
+    url.pathname = routes.includes(next) ? "/" + next : "/";
+    if (customer && ["login","register","forgot"].includes(next)) url.searchParams.set("customer","1");
+    history.pushState(null, "", url);
     setPage(next);
   }
   function finish(id) {
@@ -38,6 +58,10 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    function restore() {
+      if (path.current !== location.pathname + location.search && [path.current.split("?")[0],location.pathname].some(p => routes.includes(p.slice(1)))) location.reload();
+    }
+    window.addEventListener("popstate", restore);
     let changed = false;
     readSession()
       .then((nextSession) => active && !changed && setSession(nextSession))
@@ -53,26 +77,37 @@ export default function App() {
       setSession(nextSession);
       if (event === "PASSWORD_RECOVERY") setPage("reset");
       else if (!nextSession) {
-        setPage(sessionStorage.getItem("pending-invitation") ? "customer" : support && event !== "SIGNED_OUT" ? "login" : "landing");
+        if (event !== "SIGNED_OUT") setPage(publicPage());
         if (event === "SIGNED_OUT") {
           sessionStorage.removeItem("support-track");
           history.replaceState(null, "", "/");
           setCustomer(Boolean(sessionStorage.getItem("pending-invitation")));
+          setPage(sessionStorage.getItem("pending-invitation") ? "customer" : "landing");
         }
       } else if (event !== "TOKEN_REFRESHED" && event !== "USER_UPDATED") {
         setExpired(false);
+        if (["/login", "/register", "/forgot"].includes(location.pathname)) {
+          const url = new URL(location.href);
+          url.pathname = "/";
+          url.searchParams.delete("customer");
+          history.replaceState(null, "", url);
+        }
         setPage(sessionStorage.getItem("pending-invitation") ? "customer" : "dashboard");
       }
     });
     return () => {
       active = false;
+      window.removeEventListener("popstate", restore);
       window.removeEventListener("hashchange", captureInvite);
       unsubscribe();
     };
   }, []);
 
   useEffect(() => {
-    document.querySelector("h1")?.focus();
+    const title = document.querySelector("h1");
+    const heading = title?.closest(".sp-hero") ? "Customer support on autopilot" : title?.textContent;
+    document.title = (heading || "Home") + " | SupportPilot";
+    title?.focus({ preventScroll: true });
   }, [page, session?.user.id]);
 
   useEffect(() => {
@@ -90,13 +125,17 @@ export default function App() {
     return <main className="app-shell centered"><p role="status">Restoring your secure session…</p></main>;
   }
 
+  const section = location.pathname.slice(1);
+  if (section && !routes.includes(section) && !token && page !== "reset") {
+    return <Landing signedIn={Boolean(session)} onNavigate={session ? () => location.assign("/") : navigate} />;
+  }
+  if (session && section === "profile") return <Account session={session} page="profile" onNavigate={navigate} />;
   if (page === "forgot" || (session && ["reset", "profile"].includes(page))) {
     return <Account key={session?.user.id || page} session={session} page={page} onNavigate={navigate} />;
   }
   if (page === "customer" || (session && token)) {
     return <Access key={session?.user.id} session={session} token={token} navigate={navigate} finish={finish} />;
   }
-  if (session && location.pathname !== "/") return <Landing signedIn onNavigate={() => location.assign("/")} />;
   if (session) {
     return <Dashboard key={session.user.id} session={session} customer={customer} onProfile={() => navigate("profile")} />;
   }

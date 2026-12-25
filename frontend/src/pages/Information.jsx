@@ -20,7 +20,7 @@ function Download({ document }) {
 }
 
 export const pages = {
-  "/": "Home", "/product": "Product", "/solutions": "Solutions", "/how-it-works": "How it works",
+  "/": "Home", "/features": "Features", "/product": "Product", "/solutions": "Solutions", "/how-it-works": "How it works",
   "/pricing": "Pricing", "/faq": "Help & FAQ", "/about": "About", "/contact": "Contact",
   "/privacy": "Privacy", "/terms": "Terms", "/acceptable-use": "Acceptable use",
 };
@@ -105,7 +105,7 @@ export function ContactOption() {
 }
 
 export default function Information({ path, ask, create }) {
-  const content = copy[path];
+  const content = copy[path === "/features" ? "/product" : path];
   const policy = policies[path];
   if (policy) return <article className="reading">
     <h1 tabIndex={-1}>{pages[path]}</h1>
@@ -118,6 +118,11 @@ export default function Information({ path, ask, create }) {
     <h1 tabIndex={-1}>Contact SupportPilot</h1>
     <p>Ask about the product or send the team a question. For help with an order, use the business’s own support link.</p>
     <div className="actions">{ask}<a className="button secondary" href={supportUrl + "#contact"}>Contact the team</a></div>
+    <h2>Contact your store</h2>
+    <form className="form" onSubmit={e=>{e.preventDefault(); location.assign("/help/"+encodeURIComponent(e.currentTarget.elements.store.value)+"#contact");}}>
+          <label>Store address after /help/<input name="store" placeholder="north-store" required pattern="[a-z0-9][a-z0-9\-]{1,62}" title="Use lowercase letters, numbers and hyphens"/></label>
+          <button className="button secondary">Contact your store</button>
+        </form>
     <ContactOption />
   </article>;
   if (!content && !["/pricing","/faq"].includes(path)) return <article className="reading">

@@ -108,6 +108,11 @@ try {
   assert.equal(auth,false);
   await page.goto(base);
   await page.locator("footer").getByRole("link",{name:"Contact"}).click();
+  await page.getByLabel("Store address").fill("north");
+  await page.getByRole("button",{name:"Contact your store"}).click();
+  await page.getByLabel("Message",{exact:true}).waitFor();
+  assert.equal(page.url(),base+"help/north#contact");
+  await page.goto(base+"contact");
   await page.getByText("Contact the team").click();
   await page.getByLabel("Message",{exact:true}).waitFor();
   assert.equal(page.url(),base+"help/supportpilot#contact");

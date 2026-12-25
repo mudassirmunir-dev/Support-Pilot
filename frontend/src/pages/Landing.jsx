@@ -3,17 +3,25 @@ import Brand, { Icon } from "../components/Brand";
 import PilotLauncher, { supportUrl } from "../components/PilotLauncher";
 import Information, { Cards, pages, steps } from "./Information";
 
-function Orbit() {
-  return <div className="orbit" aria-hidden="true">
-    <svg viewBox="-650 -350 1300 700" preserveAspectRatio="xMidYMid slice">
-      {Array.from({ length: 54 }, (_, n) =>
-        <ellipse key={n} rx={265+n*11} ry={145+n*6} transform={"rotate("+(-29+n*.76)+")"} />)}
-    </svg>
-    <div className="float pdf"><Icon name="file"/><div>Returns.pdf<small>✓ Indexed</small></div></div>
-    <div className="float answer"><Icon name="book"/><div>Page 2<small>Policy citation</small></div></div>
-    <div className="float inbox"><Icon name="ticket"/><div>Support inbox<small>Reply to customer</small></div></div>
-    <div className="float trend"><Icon name="chart"/><div>Analytics<small>Question trends</small></div></div>
-    <div className="float bubble"><Icon name="chat"/></div>
+import "../marketing.css";
+function Devices() {
+  return <div className="devices" role="img" aria-label="Example of a customer asking about returns on a phone alongside the team inbox">
+    <div className="tablet">
+      <div className="rail"><Brand />Overview<b>Inbox</b>Documents<br/>Reports<br/>Settings</div>
+      <div className="device-inbox"><small>North Store　 /　 Support</small><h3>Team inbox</h3>
+        <div className="counts">{["Open","In review","Resolved"].map((item,i)=><div key={item}>{item}<strong>{[12,5,38][i]}</strong></div>)}</div>
+        <b>Recent tickets</b>
+        {["Return window","Order status","Change delivery address","Gift receipt"].map((item,i)=><div className="mail" key={item}><i>{["AM","SK","JL","NH"][i]}</i>{item}<small>{[2,8,14,18][i]}m</small></div>)}
+      </div>
+    </div>
+    <div className="phone">
+      <div className="notch"/><b><Icon name="plane"/> North Store</b><small>● Online</small>
+      <div className="device-bubble">How long do I have to return an item?</div>
+      <div className="reply">You can return unused items within <strong>14 days</strong> of delivery.</div>
+      <div className="source"><Icon name="file"/> Returns.pdf · p. 1</div>
+      <div className="compose-preview">Ask a question <Icon name="plane"/></div>
+    </div>
+    <div className="resolved"><span>✓</span> Ticket resolved</div>
   </div>;
 }
 
@@ -34,16 +42,18 @@ function Home({ create, ask }) {
     return () => observer.disconnect();
   }, []);
   return <>
-    <section className="flight" onPointerMove={move}>
-      <Orbit />
-      <div className="flight-copy">
-        <span className="pilot-mark"><Icon name="plane"/></span>
-        <h1 tabIndex={-1}>Policy answers.<br/><em>Human follow-up.</em></h1>
-        <p>Upload your PDFs. Give customers answers with page citations and turn unresolved questions into support tickets.</p>
-        <div className="actions">{create}{ask}</div>
+    <section className="sp-hero" onPointerMove={move}>
+      <div className="pitch">
+        {ask}
+        <h1 tabIndex={-1}>Customer support,<br/><span>on autopilot.</span></h1>
+        <p>Turn your policy PDFs into instant answers with page citations. Send the tricky questions to your team.</p>
+        {create}
+        <a className="invited" href="/customer">Customer access and invitations →</a>
       </div>
+      <Devices/>
+      <a href="#workflow" className="scroll-link">↓　How it works</a>
     </section>
-    <section className="demo reveal">
+    <section id="workflow" className="demo reveal">
       <div><p className="eyebrow">How it works</p><h2>From a question<br/>to a clear next step.</h2>
         <p>Customers can check the source before they decide whether to ask your team for help.</p>
         <a href="/how-it-works">See the full process →</a>
@@ -62,7 +72,7 @@ function Home({ create, ask }) {
 
 function currentPath() {
   const path = location.pathname.replace(/\/+$/, "") || "/";
-  return path === "/help" ? "/faq" : path;
+  return path === "/home" ? "/" : path === "/help" ? "/faq" : path;
 }
 
 export default function Landing({ onNavigate, signedIn }) {
@@ -85,7 +95,7 @@ export default function Landing({ onNavigate, signedIn }) {
   function follow(event) {
     const link = event.target.closest("a");
     if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-      link.origin !== location.origin || !Object.hasOwn(pages, link.pathname)) return;
+      link.hash || link.origin !== location.origin || !Object.hasOwn(pages, link.pathname)) return;
     event.preventDefault();
     setMenu(false);
     if (link.pathname !== path) history.pushState(null,"",link.pathname);
@@ -99,20 +109,20 @@ export default function Landing({ onNavigate, signedIn }) {
     else location.assign(supportUrl);
   }}><Icon name="chat"/>Ask Pilot</button>;
   const link = href => <a key={href} href={href} aria-current={path === href ? "page" : undefined}>{pages[href]}</a>;
-  return <div className="site" onClick={follow} onKeyDown={e => {
+  return <div className="site marketing" onClick={follow} onKeyDown={e => {
     if (menu && e.key === "Escape") { setMenu(false); menuButton.current.focus(); }
   }}>
-    <header className="mast">
+    <div className="glass"><header className="mast">
       <a href="/" aria-label="SupportPilot home"><Brand/></a>
       <button className="menu-toggle" aria-expanded={menu} aria-controls="links" ref={menuButton}
         onClick={() => setMenu(!menu)}>{menu ? "Close" : "Menu"}</button>
       <nav id="links" className={menu ? "shown" : ""} aria-label="Primary">
-        {["/product","/solutions","/how-it-works","/pricing","/faq","/contact"].map(link)}
+        {["/features","/solutions","/pricing","/about","/faq","/contact"].map(link)}
       </nav>
       <button className="button secondary" onClick={() => onNavigate("login")}>{signedIn ? "Dashboard" : "Sign in"}</button>
     </header>
     <main key={path}>{path === "/" ? <Home create={create} ask={ask}/> :
-      <Information path={path} create={create} ask={ask}/>}</main>
+      <Information path={path} create={create} ask={ask}/>}</main></div>
     <footer><Brand/><nav aria-label="All pages">{Object.keys(pages).map(link)}</nav>
       {!signedIn && <button className="text-button" onClick={() => onNavigate("customer")}>Customer access and invitations →</button>}
     </footer>

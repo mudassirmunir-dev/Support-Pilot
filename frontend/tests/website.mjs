@@ -51,8 +51,8 @@ async function visit(width, record = false) {
     return route.abort();
   });
   await page.goto(base);
-  await page.locator(".flight").waitFor();
-  const contrast = await page.locator(".flight .primary").evaluate(button => {
+  await page.locator(".sp-hero").waitFor();
+  const contrast = await page.locator(".sp-hero .primary").evaluate(button => {
     const brightness = color => color.match(/\d+/g).slice(0,3).map(Number).reduce((sum, n, i) => {
       const v = n / 255;
       return sum + [0.2126,0.7152,0.0722][i] * (v <= .04045 ? v / 12.92 : ((v+.055)/1.055)**2.4);
@@ -76,7 +76,7 @@ async function visit(width, record = false) {
     await page.evaluate(()=>window.scrollTo(0,0));
   } else {
     await page.locator("iframe").waitFor({state:"attached"});
-    assert.equal(await page.locator(".pilot-mark").evaluate(el=>getComputedStyle(el).animationName),"none");
+    assert.equal(await page.locator(".phone").evaluate(el=>getComputedStyle(el).animationName),"none");
     if (width <= 980) {
       await page.getByText("Menu",{exact:true}).press("Enter");
       await page.locator("#links a").first().press("Escape");
@@ -99,7 +99,7 @@ async function visit(width, record = false) {
     await page.getByRole("heading",{name:"Terms",exact:true}).waitFor();
     await page.locator('footer a[href="/"]').click();
   }
-  await page.locator(".flight").getByText("Ask Pilot").press("Enter");
+  await page.locator(".sp-hero").getByText("Ask Pilot").press("Enter");
   const widget = page.frameLocator("iframe");
   const question = widget.getByLabel("Policy question");
   await question.fill("How many questions can I ask on Free?");
@@ -119,7 +119,7 @@ async function visit(width, record = false) {
     await page.goto(base+"unknown");
     await page.getByText(/404 ·/).waitFor();
     await page.getByText("return home").click();
-    await page.locator(".flight").waitFor();
+    await page.locator(".sp-hero").waitFor();
   }
   const video = page.video();
   await context.close();
