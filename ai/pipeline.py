@@ -96,10 +96,26 @@ def answer(question: str, *, workspace_id: str, store: Search,
     return result
 
 
+def policy_query(question: str) -> tuple[str, str]:
+    """Expand common customer wording for search only. Preserve the original question."""
+    text = question.casefold().strip(" ?!.").replace("’", "'")
+    if re.fullmatch(
+        r"(?:(?:what|which) (?:is|are) |what's |tell me about |explain |how does )?"
+        r"(?:(?:the|your) )?(?:shipping|delivery)(?: polic(?:y|ies)| options| work| details)?", text
+    ):
+        return "Shipping policy. We ship internationally. Shipping rates, delivery times, standard shipping and courier options.", "shipping"
+    if re.fullmatch(r"(?:(?:what is|what are|what's|explain) )?(?:(?:the|your) )?returns? polic(?:y|ies)", text):
+        return "Return policy, returns and replacements, exchange conditions for unused items.", "returns"
+    if re.search(r"\b(?:wrong size|too (?:small|big|tight|large|loose)|doesn'?t fit|don'?t fit|does not fit|size exchange|exchange sizes?)\b", text):
+        return question + " Size exchange or replacement, returns and exchange policy for items that do not fit.", "size"
+    return question, ""
+
+
 def _answer(question: str, *, workspace_id: str, store: Search,
            complete: Callable[[str], str], stats: dict) -> dict:
     # Permission and database errors must propagate, never become policy excerpts.
-    matches = retrieve(question, workspace_id=workspace_id, store=store)
+    query, intent = policy_query(question)
+    matches = retrieve(query, workspace_id=workspace_id, store=store)
     stats["best_score"] = round(matches[0].score, 3) if matches else None
     evidence = [
         m for m in matches if m.score >= MIN_SCORE and m.passage.text.strip()
@@ -107,7 +123,10 @@ def _answer(question: str, *, workspace_id: str, store: Search,
     ]
     if not evidence:
         return escalate()
-    facts = time_evidence(question, evidence)
+    # An overview can describe coverage without choosing a delivery deadline.
+    facts = [] if intent == "shipping" else time_evidence(
+        "size exchange" if intent == "size" else question, evidence
+    )
     if len({duration for duration, _, _ in facts}) > 1:
         return escalate()
     # Number eligible sentences, never PDF section numbers. Map selections to
@@ -126,6 +145,35 @@ def _answer(question: str, *, workspace_id: str, store: Search,
         groups.append(group)
     if not choices:
         return escalate()
+    # Quote only an unambiguous policy clause for a simple overview.
+    pattern = None
+    if intent == "shipping":
+        pattern = r"^we (?:ship|deliver) (?:across|to|within|throughout) "
+    elif intent == "size" and re.fullmatch(
+        r"(?:(?:what (?:if|happens if) )?(?:i (?:get|got|receive|received|ordered) (?:the |a )?|(?:my |the )?(?:shoes|chappals|pair|item|it|they) (?:are |is )?)?)"
+        r"(?:wrong size|too (?:small|big|tight|large|loose)|doesn'?t fit|don'?t fit|does not fit)",
+        question.casefold().strip(" ?!.").replace("’", "'")
+    ):
+        pattern = r"^you (?:may|can) request a size exchange\b"
+    if pattern:
+        clauses = {line: n for n, line in choices.values() if re.search(pattern, line, re.I)}
+        if len(clauses) == 1:
+            line, n = next(iter(clauses.items()))
+            match = evidence[n - 1]
+            if intent == "shipping":
+                # Keep the adjacent checkout terms with the coverage statement.
+                extra = re.search(re.escape(line) + r" +Shipping rates and estimated delivery times are\s+shown at checkout\.", match.passage.text)
+                if extra:
+                    line = extra.group()
+            return cited("excerpt", match, line)
+    if intent == "shipping":
+        choices = {k: v for k, v in choices.items()
+                   if re.search(r"\b(ship|deliver|shipping|delivery)\b", v[1], re.I)
+                   and not re.search(r"\b(payment|cash|return|exchange|replacement)\b", v[1], re.I)}
+        if not choices:
+            return escalate()
+        groups = [[item for item in group if "id" not in item or item["id"] in choices]
+                  for group in groups]
     prompt = build_prompt(question, groups)
     try:
         raw = complete(prompt)

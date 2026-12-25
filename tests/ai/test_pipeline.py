@@ -140,3 +140,21 @@ def test_return_list_without_periods():
         assert ask([hit(invalid)], lambda _: '{"choice":101}')["mode"] == "escalate"
     assert ask([hit(passage + "\nReturn items within 30 days.")],
                lambda _: '{"choice":101}')["mode"] == "escalate"
+
+
+@pytest.mark.parametrize("question", ["what if i get the wrong size", "My shoes are too small", "It doesn't fit"])
+def test_size_paraphrases_use_exact_policy(question):
+    line = "You may request a size exchange or replacement within 7 days of delivery"
+    store = Mock()
+    store.search.return_value = [hit("Returns:\n" + line + "\nItems must be unused.")]
+    result = answer(question, workspace_id="north", store=store, complete=lambda _: pytest.fail())
+    assert result["sources"][0]["excerpt"] == line
+
+
+def test_shipping_overview_distinct_from_specific_delivery_promise():
+    store = Mock()
+    store.search.return_value = [hit("We ship across Pakistan and internationally. Shipping rates and estimated delivery times are\nshown at checkout.\nStandard shipping takes 5 days. Express shipping takes 2 days.")]
+    def query(text):
+        return answer(text, workspace_id="north", store=store, complete=lambda _: '{"escalate":true}')
+    assert "checkout" in query("what are the shipping policies")["text"]
+    assert query("Will you deliver by tomorrow?")["mode"] == "escalate"
