@@ -1,3 +1,4 @@
+import { Publishing } from "./Assistant";
 import Members from "./Members";
 import Brand from "../components/Brand";
 import Documents from "./Documents";
@@ -134,6 +135,7 @@ export default function Dashboard({ session, customer, onProfile }) {
             {selected.role === "owner" && (
               <>
                 <Documents workspaceId={selected.id} />
+                <Publishing workspaceId={selected.id} />
                 <StaffQueue workspaceId={selected.id} />
                 {membersEnabled && <Members workspaceId={selected.id} />}
               </>

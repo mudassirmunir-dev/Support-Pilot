@@ -25,12 +25,14 @@ def require_customer(session: Session, workspace_id: UUID):
 def ask(workspace_id: UUID, payload: Question, session: CurrentSession):
     require_customer(session, workspace_id)
     result = answer_question(session, workspace_id, payload.question)
-    return backend_rpc("save_chat", {
+    saved = backend_rpc("save_chat", {
         "p_workspace": str(workspace_id),
         "p_customer": str(session.user_id),
         "p_question": payload.question,
         "p_result": result,
     })
+    saved.pop("guest_id", None)
+    return saved
 
 
 @router.get("")

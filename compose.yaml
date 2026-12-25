@@ -1,0 +1,30 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/supabase',timeout=8)"]
+      interval: 60s
+      timeout: 10s
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        VITE_SUPABASE_URL: ${SUPABASE_URL}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+    environment:
+      SITE_HOST: ${SITE_HOST:-localhost}
+    ports: ["80:80","443:443"]
+    volumes: ["certificates:/data"]
+    restart: unless-stopped
+    depends_on: [api]
+  mail:
+    profiles: [delivery]
+    build: .
+    env_file: .env
+    command: ["sh","-c","while true; do python -m backend.app.mail; sleep 60; done"]
+    restart: unless-stopped
+volumes:
+  certificates:

@@ -29,8 +29,8 @@ export function onSessionChange(callback) {
   return () => data.subscription.unsubscribe();
 }
 
-export async function signUp({ email, password }) {
-  const { data, error } = await client().auth.signUp({ email, password, options: { emailRedirectTo: location.origin + "/" } });
+export async function signUp({ email, password, business }) {
+  const { data, error } = await client().auth.signUp({ email, password, options: { data: { business_name: business }, emailRedirectTo: location.origin + "/" } });
   if (error) throw new Error(normaliseError(error));
   return data;
 }

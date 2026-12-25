@@ -43,6 +43,7 @@ try {
     const method = req.method();
     const send = (json, status = 200) => route.fulfill({ json, status });
     if (path === "/workspaces") return send([{id:"north", name:"North", role:owner ? "owner" : "customer"}]);
+    if (owner && path === "/workspaces/north/members") return send([]);
     if (owner && path === "/workspaces/north/documents") return send([]);
     if (!owner && path === "/workspaces/north/chat") {
       if (method === "GET") return send(user === "alice" ? messages : []);

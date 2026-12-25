@@ -21,6 +21,7 @@ jobs:
       - run: npm run build
       - run: npm run test:ui03
       - run: npm run test:ui04
+      - run: npm run test:access
   api:
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -35,7 +36,7 @@ jobs:
       - run: python -m pip install -r backend/requirements.txt
       - name: Migrate disposable Supabase and verify database policies
         run: |
-          npx --yes supabase@3.8.0 start -x realtime,storage-api,imgproxy,mailpit,studio,postgres-meta,edge-runtime,logflare,vector,supavisor > /dev/null
+          npx --yes supabase@3.8.0 start -x realtime,storage-api,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,supavisor > /dev/null
           docker exec -i supabase_db_Support-Pilot psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/workspace_isolation.sql
       - name: AI regression, API permissions and version lifecycle
         run: |
@@ -43,4 +44,5 @@ jobs:
           eval "$(npx --yes supabase@3.8.0 status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SERVICE_ROLE_KEY)=')"
           export SUPABASE_URL="$API_URL" SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
           python -m pytest tests -q
-          python -m pytest tests/backend/local_isolation.py -q
+          python -m pytest tests/backend/local_auth_mail.py tests/backend/local_isolation.py tests/backend/local_release.py -q
+          docker exec -i supabase_db_Support-Pilot psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/operations.sql

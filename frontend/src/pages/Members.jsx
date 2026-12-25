@@ -21,7 +21,7 @@ export default function Members({ workspaceId }) {
       const result = row ? await memberAction(workspaceId, row.id, action) : await invite(workspaceId, email.trim());
       if (result?.token) setLink(location.origin + "/#invite=" + encodeURIComponent(result.token));
       setEmail("");
-      setNotice(row && action !== "resend" ? "Access updated." : "Invitation sent.");
+      setNotice(row && action !== "resend" ? "Access updated." : "Invitation created. Share the link privately.");
       refresh();
     } catch (err) { setFailure(err.message); }
     finally { setBusy(false); }
