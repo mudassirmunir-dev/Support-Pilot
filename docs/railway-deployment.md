@@ -1,5 +1,9 @@
 # Railway deployment
 
+[Website](https://supportpilot.up.railway.app) · [Official help](https://supportpilot.up.railway.app/help/supportpilot) · [Health endpoint](https://supportpilot.up.railway.app/api/health/supabase)
+
+Compare the Railway deployment revision with the intended Git commit. A healthy database check alone does not verify publication, origin settings or generation. Run the two [public demo questions](demo.md) signed out and use a fictional staging workspace for ticket tests.
+
 The root Dockerfile builds the website and API together. The final stage uses
 ONNX MiniLM inference on CPU. Local Compose continues to use the original API
 stage. The Railway health check is `/api/health/supabase`.
@@ -28,8 +32,9 @@ Free credits are limited and do not guarantee indefinite hosting.
 
 ## Public chat
 
-Apply migration 020 before using the public policy reviewer. With Gemini as
-primary, set AI_BACKUP_MODEL to groq/<model> matching GROQ_MODEL and configure
+Apply migration 020 before using the public policy reviewer. Set `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL` and
+`AI_APPROVED_MODEL=gemini/<exact model name>`. For a backup, set
+`AI_BACKUP_MODEL=groq/<model>` matching `GROQ_MODEL` and configure
 GROQ_API_KEY to enable a second review of missing answers and provider failures.
 Both providers may receive the question and up to 16 published chunks. A 17th
 chunk indicates incomplete coverage and prevents automatic missing-answer tickets.

@@ -1,5 +1,9 @@
 # Five-day SaaS planner
 
+For current work, check [issues](ISSUES.md), reproduce the affected path using [local setup](docs/setup.md), then verify both the owner and signed-out visitor journeys before a [release](docs/railway-deployment.md).
+
+## Original sprint schedule
+
 Sync develop each morning. Agree on payloads before coding, integrate by mid-afternoon and reserve the last hour for the daily check. The original question file was empty. Mudassir approved a [replacement set](ai/evaluation/questions.csv) before testing. Use the [local environment](docs/setup.md) early. Cut visual polish before access controls.
 
 ## Day 1

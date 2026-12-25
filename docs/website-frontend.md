@@ -1,5 +1,9 @@
 # Website sprint evidence
 
+Current acceptance checks cover the [public help page](customer-support.md), the launcher on the [website](https://supportpilot.up.railway.app) and the separate owner pages for documents and assistant setup. Confirm the guest can ask without signing in, read a citation and keep a ticket reference when escalation occurs.
+
+## Recorded sprint checks
+
 Syed Zohaib Shah · #54, #55, #56 and frontend checks for #62
 
 ## Public journey

@@ -1,5 +1,9 @@
 # Frontend sprint walkthrough
 
+For the current UI, follow the [owner and guest walkthrough](customer-support.md). Check the floating launcher, signed-out chat, mobile navigation and ticket reference on a test workspace.
+
+## Original sprint evidence
+
 Tracks #43, #44, #47 and the frontend portion of #50. **Hold public release.** The screenshots show fictional people and intercepted API responses in local Chrome. No staging, payment, email or provider result is implied.
 
 ## Review in under two minutes

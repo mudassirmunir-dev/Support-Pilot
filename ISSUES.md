@@ -1,5 +1,7 @@
 # Task checklist
 
+Use [GitHub issues](https://github.com/mudassirmunir-dev/Support-Pilot/issues) for current assignments and status. The checklist below records sprint work. For public chat changes check [review behavior](docs/ai-flow.md), [guest isolation](docs/isolation.md) and [deployment](docs/railway-deployment.md).
+
 Tick after review and merge. IDs refer to repository tasks. See [daily checks](MILESTONES.md).
 
 ## Day 1

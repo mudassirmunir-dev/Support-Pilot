@@ -15,7 +15,19 @@ npx.cmd supabase migration up --local
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Use the local API URL and publishable key for SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. The backend also needs SUPABASE_SERVICE_ROLE_KEY on a single line. Local values are available from `npx.cmd supabase status -o env` under API_URL, PUBLISHABLE_KEY and SERVICE_ROLE_KEY. Keep that output private. Confirm migrations 001 through 011 with `npx.cmd supabase migration list --local`.
+Use the local API URL and publishable key for SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. The backend also needs SUPABASE_SERVICE_ROLE_KEY on a single line. Local values are available from `npx.cmd supabase status -o env` under API_URL, PUBLISHABLE_KEY and SERVICE_ROLE_KEY. Keep that output private. Confirm migrations 001 through 020 with `npx.cmd supabase migration list --local`.
+
+## Public assistant checks
+
+Set a stable, random `LINK_SECRET` in the root `.env` and keep it server-side. Use `FRONTEND_ORIGIN=http://localhost:5173` and include that exact origin when publishing. Keep `VITE_PUBLIC_HELP=true` in `frontend/.env` for the public portal.
+
+Apply migrations through 020. [Publish a test assistant](customer-support.md) before opening its URL. A new local database does not include the hosted workspaces. For the reserved slug, follow [official owner setup](pilot/README.md).
+
+Run the reviewer tests and saved evaluation checks from the root. These checks do not verify a live deployment.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/ai/test_public_review.py tests/ai/test_evaluation.py -q
+```
 
 ## Repeatable checks
 
@@ -50,11 +62,11 @@ The browser suites start their own Vite server and simulate authentication and A
 
 From `frontend/`, run `if (!(Test-Path .env)) { Copy-Item .env.example .env }`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the same local project's URL and publishable key. Set `VITE_API_URL` to `http://127.0.0.1:8000`. Keep service-role and model keys in the backend environment only.
 
-Start FastAPI as described above. Run `npm.cmd run dev -- --port 5173 --strictPort` and open [the dashboard](http://localhost:5173). The default backend origin is `http://localhost:5173`. Restart Vite after changing its environment. Use prepared customer memberships for the [walkthrough](demo.md). The backend isolation test removes its temporary accounts.
+Start FastAPI as described above. Run `npm.cmd run dev -- --port 5173 --strictPort` and open [the dashboard](http://localhost:5173). The default backend origin is `http://localhost:5173`. Restart Vite after changing its environment. Only the [earlier member demo](demo.md#earlier-four-minute-member-demo) needs prepared customer memberships. The backend isolation test removes its temporary accounts.
 
 ## API budget and privacy
 
-Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Use [GroqCloud Free](https://console.groq.com/docs/rate-limits) as the second provider. Check model quotas before testing. Select one provider per request. Never switch automatically to a paid service. On quota exhaustion or timeout show a cited excerpt or offer a ticket. Use fictional data only.
+Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Use [GroqCloud Free](https://console.groq.com/docs/rate-limits) as the second provider. Check model quotas before testing. Set `AI_PROVIDER=gemini` for Gemini. For optional Groq review, follow [public chat configuration](railway-deployment.md#public-chat). Use fictional data for tests.
 
 Set GEMINI_API_KEY and GEMINI_MODEL in the root .env. For a GroqCloud Free test set GROQ_API_KEY, GROQ_MODEL and AI_PROVIDER=groq. Keep keys on the backend and out of logs. For chat, explicitly approve the exact configured combination with `AI_APPROVED_MODEL=gemini/gemini-3.1-flash-lite` or `AI_APPROVED_MODEL=groq/openai/gpt-oss-20b` for fictional tests only. An unset or mismatched approval disables remote generation for chat. Explicit evaluation and provider probes send fictional inputs when invoked. See [release checks and rollback](release-checks.md).
 

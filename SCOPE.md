@@ -1,8 +1,10 @@
 # SupportPilot scope
 
-## Post-course release
+## Current product
 
-[AI release checks](docs/release-checks.md) cover the updated pipeline, policy replacement and isolation. A new business must be able to invite a customer without database intervention before public launch. Invitation acceptance, recovery emails, hosted deployment and operational approval remain release gates.
+A business publishes selected policy PDFs to a branded help page and optional embedded widget. Visitors ask questions without invitations. Owners manage documents, assistant settings and the support queue. The [official assistant](docs/pilot/README.md) uses the same workflow with a reserved slug.
+
+The supported input is searchable PDF text. Scanned images need text extraction first. Public chat explains published rules and cannot authenticate an individual order. See [deployment](docs/railway-deployment.md) and [verification history](docs/release-checks.md).
 
 ## Original five-day scope
 
@@ -33,7 +35,7 @@ Defer public onboarding of customers, invitations, payments, public hosting, OCR
 
 ## API budget and privacy
 
-Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Use [GroqCloud Free](https://console.groq.com/docs/rate-limits) as the second provider. Check model quotas before testing. Select one provider per request. Never switch automatically to a paid service. On quota exhaustion or timeout show a cited excerpt or offer a ticket. Use fictional data only.
+Use [Gemini](https://ai.google.dev/gemini-api/docs/pricing) on a free-tier project with no paid billing. Use [GroqCloud Free](https://console.groq.com/docs/rate-limits) as the second provider. Check model quotas before testing. The original member pipeline used one provider per request. Current public chat supports an [explicitly configured backup](docs/railway-deployment.md#public-chat). Use fictional data only.
 
 ## Day 4 evidence
 

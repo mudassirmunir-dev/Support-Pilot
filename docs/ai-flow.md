@@ -1,5 +1,21 @@
 # SupportPilot AI workflow
 
+## Public chat decisions
+
+A guest session identifies the published assistant. Search uses MiniLM embeddings and pgvector within the authorized document selection. The [public reviewer](../ai/public_review.py) asks for a decision and checks the response in Python.
+
+| Situation | Behavior |
+|---|---|
+| Supported question | Return the verified quote and source page. Similarity alone is insufficient. |
+| Missing answer or primary failure | Ask Groq for a second review if [configured](railway-deployment.md#public-chat) with Gemini. |
+| Clear missing decision | Automatic ticket creation requires enabled escalation and complete, unfiltered coverage. |
+| Ambiguity, invalid output or unresolved outage | Do not automatically file a missing-answer ticket. |
+| More than 16 passages | A verified quote can still answer the question. Absence from the reviewed subset cannot prove the policy is silent. |
+
+For example, “What if I get the wrong size?” can match a size exchange clause. That clause does not establish a refund right. See [tests](../tests/ai/test_public_review.py).
+
+## Original member pipeline
+
 Mudassir Munir | AI and integration lead | Days 1–5
 
 The same question can have different answers at different stores. The search
