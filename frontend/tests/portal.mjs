@@ -52,6 +52,7 @@ try {
     }
     if (req.url().endsWith("/contact")) {
       assert.equal(req.postDataJSON().question,"How can I reach you?");
+      assert.match(req.postDataJSON().request_id, /^[a-f0-9-]{36}$/);
       return route.fulfill({json:{reference:"G105"}});
     }
     return expired ? route.fulfill({status:410,json:{}}) : route.fulfill({json:{

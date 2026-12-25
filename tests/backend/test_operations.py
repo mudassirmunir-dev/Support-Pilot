@@ -91,3 +91,14 @@ def test_mock_checkout_and_cancel(sandbox):
         with patch.object(ops.stripe.Subscription, "modify") as cancel:
             ops.billing(sandbox, "cancel", user)
             assert cancel.call_args.kwargs["cancel_at_period_end"] is True
+
+
+@pytest.mark.parametrize("key,mode", [("sk_test_fixture", "sandbox"), ("sk_live_fixture", "disabled"), ("", "disabled")])
+def test_public_catalog_never_exposes_credentials(sandbox, monkeypatch, key, mode):
+    monkeypatch.setattr(ops.settings, "stripe_test_key", SecretStr(key))
+    with patch.object(ops, "backend_rpc", return_value={"free": {}, "pro": {}}) as rpc:
+        assert ops.plans() == {
+            "plans": {"free": {}, "pro": {}}, "period": "calendar_month_utc",
+            "billing": mode, "commercial_terms": None,
+        }
+        rpc.assert_called_once_with("plan_catalog", {})

@@ -14,6 +14,7 @@ const enabled = import.meta.env.VITE_PUBLIC_HELP !== "false" &&
   /^[a-z0-9][a-z0-9-]{1,62}$/.test(slug || "") && location.pathname === "/" + route + "/" + slug;
 
 function Contact({ token, message }) {
+  const retry = useRef(null);
   const [reference, setReference] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -22,6 +23,11 @@ function Contact({ token, message }) {
     if (pending) return;
     const body = Object.fromEntries(new FormData(event.currentTarget));
     if (message) body.message_id = message;
+    else {
+      const key = JSON.stringify([body.email, body.question]);
+      if (retry.current?.key !== key) retry.current = { key, id: crypto.randomUUID() };
+      body.request_id = retry.current.id;
+    }
     setPending(true);
     setError("");
     try {
@@ -57,6 +63,8 @@ function PublicChat({ store }) {
   return <>
     {store.logo?.startsWith("https://") && <img src={store.logo} width="48" referrerPolicy="no-referrer" alt="" />}
     <h1 style={{ borderBottom: "4px solid " + (/^#[0-9a-f]{6}$/i.test(store.theme) ? store.theme : "#0047ab") }}>{store.name}</h1>
+    {slug === "supportpilot" && store.official === true &&
+      <p className="hint">Official SupportPilot support</p>}
     <AssistantGreeting settings={store} />
     <p className="hint">Public policies only. Keep personal details private. Refreshing clears this chat.</p>
     <Conversation history={{ rows, setRows }} send={send} suggestions={store.suggestions}
