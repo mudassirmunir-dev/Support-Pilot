@@ -100,3 +100,18 @@ body:has(.dashboard-shell,.reading) {background:linear-gradient(145deg,#f1fcfa,#
 .dashboard-shell .account {flex-wrap:wrap}
 .dashboard-shell .account span {overflow-wrap:anywhere;min-width:0}
 main.reading {margin:4vh auto;padding:clamp(20px,5vw,60px);width:min(92%,820px)}
+
+.site .pilot-launch {
+  width:88px;height:80px;padding:0;background:none;border:0;box-shadow:none;
+  filter:drop-shadow(0 7px 8px #14265c40);cursor:pointer;
+}
+.pilot-launch img {
+  display:block;width:100%;height:auto;margin-top:-5px;
+  clip-path:polygon(14.6% 43%,17% 35%,21% 28%,27% 22%,34% 17%,42% 14.5%,50% 13.5%,58% 14.5%,66% 17%,73% 22%,79% 28%,83% 35%,85.4% 43%,89% 46%,90% 52%,89% 59%,86% 63%,84% 64%,82% 70%,76% 75%,68% 78%,50% 79%,34% 78%,27% 76%,22% 72%,18% 66%,17% 63%,14% 63%,11% 60%,10% 54%,11% 47%,14.6% 43%,19% 43%,24% 37%,31% 31%,40% 27%,50% 25%,60% 27%,69% 31%,76% 37%,81% 43%,80% 37%,76% 31%,70% 26%,64% 22%,57% 19%,50% 18%,43% 19%,36% 22%,30% 26%,24% 31%,20% 37%,19% 43%);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .pilot-launch img {animation:pilot-float 3.6s ease-in-out infinite}
+  .pilot-launch:hover img {animation-play-state:paused;scale:1.07}
+}
+@keyframes pilot-float {50%{transform:translateY(-5px)}}
+@media(max-width:600px){.site .pilot-launch{width:74px;height:66px}}

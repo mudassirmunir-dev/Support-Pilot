@@ -98,7 +98,7 @@ export default function Setup({ business, documents, workspaceId }) {
         <label>Logo URL (HTTPS)<input type="url" pattern="https://.+" value={values.logo || ""} onChange={e => change("logo", e.target.value)} /></label>
         <label>Accent colour<input type="color" value={values.theme} onChange={e => change("theme", e.target.value)} /></label>
         <label>Allowed origins, separated by commas (keep this portal origin and add each embedding website)<input required value={values.origins.join(",")} onChange={e => change("origins", e.target.value.split(","))} /></label>
-        <label className="choice"><input type="checkbox" checked={values.escalation} onChange={e => change("escalation", e.target.checked)} />Allow tickets when email is available</label>
+        <label className="choice"><input type="checkbox" checked={values.escalation} onChange={e => change("escalation", e.target.checked)} />Automatically create inbox tickets for unanswered questions. Email tracking requires mail delivery.</label>
         <div className="sample" style={{ borderTop: "5px solid " + values.theme }}>
           <p className="hint">Preview · {business}</p>
           {values.logo?.startsWith("https://") && <img referrerPolicy="no-referrer" width="48" alt="" src={values.logo} />}

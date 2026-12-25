@@ -62,7 +62,9 @@ function PublicChat({ store }) {
   async function send(question, request_id) {
     const answer = await publicPost(path + "chat", { token: store.token, question, request_id });
     if (!answer.message_id || typeof answer.text !== "string") throw new Error(unavailable);
-    return { message_id: answer.message_id, text: answer.text, mode: answer.mode,
+    return { message_id: answer.message_id, text: answer.ticket_reference
+      ? "I couldn’t verify that from the published policies. I opened a ticket for the team. Save this reference: " + answer.ticket_reference
+      : answer.mode === "escalate" ? "I couldn’t verify that from the published policies. Please contact the business directly." : answer.text, mode: answer.mode,
       sources: (answer.sources || []).map(({ page, excerpt }) => {
         const key = firstParty && store.official && page === 1 && Object.hasOwn(sources, excerpt) && sources[excerpt];
         return { page, excerpt, href: key ? "/pilot/SupportPilot-" + key + ".pdf#page=1" : null };
@@ -83,12 +85,8 @@ function PublicChat({ store }) {
     <Conversation guest history={{ rows, setRows }} send={send} suggestions={store.suggestions ||
       (store.official ? ["How many questions can I ask on Free?", "How do I publish a policy?"] : undefined)}
       action={message => store.escalation && <Contact token={store.token} message={message.message_id} />} />
-    <p className="session-note">Keep personal details private. Refreshing clears this chat.</p>
-    <footer className="chat-foot">
-    {store.escalation ? <Contact token={store.token} /> : location.hash === "#contact" &&
-      <p role="status">Guest contact is unavailable. Sign in for private support.</p>}
-    <a href="/?support=1" target="_blank" rel="noopener noreferrer">Member sign in ↗</a>
-    </footer>
+    <p className="session-note">Unanswered questions may go to the team. Keep personal details private. Refreshing clears this chat.</p>
+    {store.escalation && <footer className="chat-foot"><Contact token={store.token} /></footer>}
   </>;
 }
 
@@ -149,7 +147,7 @@ export default function Portal() {
         {enabled && <button className="text-button" onClick={() => setAttempt(n => n + 1)}>Retry store</button>}
         {firstParty && <a href="/contact" target="_blank" rel="noopener noreferrer">Other contact options</a>}
         {slug === "supportpilot" && <p><a href="https://github.com/mudassirmunir-dev/Support-Pilot/issues/new" target="_blank" rel="noopener noreferrer">Report a public issue</a> without private details.</p>}
-        <a className="button secondary" href="/?support=1" target="_blank" rel="noopener noreferrer">Member support</a>
+
       </div> : <p role="status">Opening support…</p>}
     </section>
   </main>;

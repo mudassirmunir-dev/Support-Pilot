@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "./Brand";
+
 
 const configured = import.meta.env.VITE_PILOT_SLUG || "supportpilot";
 export const pilotSlug = /^[a-z0-9][a-z0-9-]{1,62}$/.test(configured) ? configured : "supportpilot";
@@ -56,8 +56,8 @@ export default function PilotLauncher({ control }) {
       control.current = null;
     };
   }, [control]);
-  return <button className="launcher button primary" aria-expanded={open} hidden={open}
+  return <button className="launcher pilot-launch" aria-label={failed ? "Open support" : "Ask Pilot"} aria-expanded={open} hidden={open}
     onClick={() => failed ? location.assign(supportUrl) : control.current()}>
-    <Icon name="chat" />{failed ? "Open support" : "Ask Pilot"}
+    <img src="/pilot-robot.jpg" alt="" width="92" height="92" />
   </button>;
 }
