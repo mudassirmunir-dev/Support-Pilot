@@ -110,3 +110,16 @@ def test_requirement_when_returning_is_not_a_deadline():
     result = answer("What should I include when returning items?", workspace_id="north",
                     store=store, complete=lambda _: json.dumps({"source": 1, "answer": instruction}))
     assert result["text"] == instruction
+
+
+def test_selected_id_maps_only_to_original_sentence():
+    raw = json.dumps({"choice": 101})
+    assert ask([hit()], lambda _: raw)["text"] == LINE
+    for key in [True, 0, 102, "101"]:
+        result = ask([hit()], lambda _: json.dumps({"choice": key}))
+        assert result["mode"] == "escalate"
+
+
+def test_footer_is_not_an_answer():
+    result = ask([hit("Pending approval before publication.")], lambda _: '{"choice":101}')
+    assert result["mode"] == "escalate"

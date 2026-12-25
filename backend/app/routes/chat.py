@@ -1,6 +1,6 @@
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..ai_service import answer_question
@@ -35,11 +35,14 @@ def ask(workspace_id: UUID, payload: Question, session: CurrentSession):
 
 
 @router.get("")
-def history(workspace_id: UUID, session: CurrentSession):
+def history(
+    workspace_id: UUID, session: CurrentSession,
+    offset: int = Query(0, ge=0), limit: int = Query(1000, ge=1, le=1000),
+):
     require_customer(session, workspace_id)
     return workspace_request(session, "GET", "messages", params={
         "workspace_id": f"eq.{workspace_id}",
         "customer_id": f"eq.{session.user_id}",
         "select": "message_id,question,mode,text,sources,created_at",
-        "order": "created_at.asc,message_id",
+        "order": "created_at.asc,message_id", "offset": str(offset), "limit": str(limit),
     }).json()

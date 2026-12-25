@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import sources from "../pilot-sources.json";
 import { publicPost } from "../api/public";
 import AssistantGreeting from "../components/AssistantGreeting";
 import Conversation from "../components/Conversation";
 
 const [, route, slug] = location.pathname.split("/");
+const firstParty = slug === (import.meta.env.VITE_PILOT_SLUG || "supportpilot");
 const widget = route === "widget";
 const embedded = window.parent !== window;
 const host = new URLSearchParams("origin=" + location.hash.slice(1)).get("origin");
@@ -14,6 +16,7 @@ const enabled = import.meta.env.VITE_PUBLIC_HELP !== "false" &&
   /^[a-z0-9][a-z0-9-]{1,62}$/.test(slug || "") && location.pathname === "/" + route + "/" + slug;
 
 function Contact({ token, message }) {
+  const retry = useRef(null);
   const [reference, setReference] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -22,6 +25,11 @@ function Contact({ token, message }) {
     if (pending) return;
     const body = Object.fromEntries(new FormData(event.currentTarget));
     if (message) body.message_id = message;
+    else {
+      const key = JSON.stringify([body.email, body.question]);
+      if (retry.current?.key !== key) retry.current = { key, id: crypto.randomUUID() };
+      body.request_id = retry.current.id;
+    }
     setPending(true);
     setError("");
     try {
@@ -52,14 +60,20 @@ function PublicChat({ store }) {
     const answer = await publicPost(path + "chat", { token: store.token, question, request_id });
     if (!answer.message_id || typeof answer.text !== "string") throw new Error(unavailable);
     return { message_id: answer.message_id, text: answer.text, mode: answer.mode,
-      sources: (answer.sources || []).map(({ page, excerpt }) => ({ page, excerpt })) };
+      sources: (answer.sources || []).map(({ page, excerpt }) => {
+        const key = firstParty && store.official && page === 1 && Object.hasOwn(sources, excerpt) && sources[excerpt];
+        return { page, excerpt, href: key ? "/pilot/SupportPilot-" + key + ".pdf#page=1" : null };
+      }) };
   }
   return <>
     {store.logo?.startsWith("https://") && <img src={store.logo} width="48" referrerPolicy="no-referrer" alt="" />}
     <h1 style={{ borderBottom: "4px solid " + (/^#[0-9a-f]{6}$/i.test(store.theme) ? store.theme : "#0047ab") }}>{store.name}</h1>
+    {slug === "supportpilot" && store.official === true &&
+      <p className="hint">Official SupportPilot support</p>}
     <AssistantGreeting settings={store} />
     <p className="hint">Public policies only. Keep personal details private. Refreshing clears this chat.</p>
-    <Conversation history={{ rows, setRows }} send={send} suggestions={store.suggestions}
+    <Conversation history={{ rows, setRows }} send={send} suggestions={store.suggestions ||
+      (store.official ? ["How many questions can I ask on Free?", "How do I publish a policy?"] : undefined)}
       action={message => store.escalation && <Contact token={store.token} message={message.message_id} />} />
     {store.escalation ? <Contact token={store.token} /> : location.hash === "#contact" &&
       <p role="status">Guest contact is unavailable. Sign in for private support.</p>}
@@ -72,37 +86,46 @@ export default function Portal() {
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [open, setOpen] = useState(!widget);
+  const [started, setStarted] = useState(!embedded);
   const toggle = useRef(null);
   const [connected, setConnected] = useState(!embedded);
   useEffect(() => {
     if (!embedded || !validHost) return;
     function receive(event) {
-      if (event.source === window.parent && event.origin === host && event.data === "supportpilot:init")
-        setConnected(true);
+      if (event.source !== window.parent || event.origin !== host) return;
+      if (event.data === "supportpilot:init") setConnected(true);
+      if (event.data === "supportpilot:launch" && host === location.origin) {
+        setOpen(true);
+        requestAnimationFrame(() => toggle.current?.focus());
+      }
     }
     window.addEventListener("message", receive);
     window.parent.postMessage("supportpilot:ready", host);
     return () => window.removeEventListener("message", receive);
   }, []);
   useEffect(() => {
+    if (open) {
+      setStarted(true);
+      if (embedded) toggle.current?.focus();
+    }
     if (embedded && connected) window.parent.postMessage(open ? "supportpilot:open" : "supportpilot:close", host);
   }, [open, connected]);
   useEffect(() => {
-    if (!enabled || !connected) return;
+    if (!enabled || !connected || !started || store) return;
     const controller = new AbortController();
     const { signal } = controller;
     setError("");
     publicPost(path + "sessions" + (embedded ? "?parent_origin=" + encodeURIComponent(host) : ""), {}, signal).then(data => {
-      if (!data.name || !data.token) throw new Error(unavailable);
+      if (!data.name || !data.token || (slug === "supportpilot" && data.official !== true)) throw new Error(unavailable);
       if (!signal.aborted) setStore(data);
     }).catch(() => { if (!signal.aborted) setError(unavailable); });
     return () => controller.abort();
-  }, [attempt, connected]);
+  }, [attempt, connected, started, store]);
   if (!connected) return null;
 
   function close() {
     setOpen(false);
-    toggle.current.focus();
+    toggle.current?.focus();
   }
   return <main className="app-shell portal" style={embedded ? { padding: 10, minHeight: 0 } : undefined} onKeyDown={event => {
     if (widget && event.key === "Escape") close();
@@ -113,6 +136,7 @@ export default function Portal() {
       {store ? <PublicChat store={store} /> : error || !enabled ? <>
         <h1>Store unavailable</h1><p role="alert">{unavailable}</p>
         {enabled && <button className="text-button" onClick={() => setAttempt(n => n + 1)}>Retry store</button>}
+        {slug === "supportpilot" && <p><a href="https://github.com/mudassirmunir-dev/Support-Pilot/issues/new" target="_blank" rel="noopener noreferrer">Report a public issue</a> without private details.</p>}
         <a className="button secondary" href="/?support=1" target="_blank" rel="noopener noreferrer">Member support</a>
       </> : <p role="status">Opening support…</p>}
     </section>

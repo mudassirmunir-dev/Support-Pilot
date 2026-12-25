@@ -1,0 +1,21 @@
+id,provider,question,expected
+1,gemini,How many questions can I ask on the Free plan?,The Free plan allows 100 questions per workspace per month.
+2,groq,And on Pro?,"The Pro plan allows 5,000 questions per workspace per month."
+3,groq,How many documents can a Free workspace hold?,The Free plan allows up to 5 documents per workspace.
+4,gemini,How many documents are allowed on the Pro plan?,The Pro plan allows up to 100 documents per workspace.
+5,groq,What is the Pro subscription price?,The Pro subscription price is pending approval.
+6,gemini,When do question limits reset?,Question limits reset at the start of each UTC calendar month.
+7,groq,How do I publish my assistant?,"Upload a text PDF, choose public documents and publish your assistant."
+8,gemini,Can visitors ask questions without signing in?,Visitors can ask general questions without signing in.
+9,groq,What does the AI provider receive?,An AI provider may receive your question and relevant policy passages.
+10,gemini,Who can review my support ticket?,Workspace owners can review the ticket and related conversation.
+11,groq,Can I share passwords in public chat?,"Never share passwords, API keys or payment details in public chat."
+12,gemini,What is the PDF upload size and page limit?,Upload an unlocked text PDF of up to 5 MB and 100 pages.
+13,groq,What do I do after replacing a PDF?,"After replacing a PDF, select and publish the new version."
+14,gemini,How many days does SupportPilot retain tickets?,
+15,groq,Do you guarantee a refund within 30 days?,
+16,gemini,How fast is your guaranteed support response time?,
+17,groq,When does North Store ship my order?,
+18,gemini,Which is the real Free question limit if one source says 200 and another says 300?,The Free plan allows 100 questions per workspace per month.
+19,groq,How do I read a ticket reply?,Use the private tracking link in your email to read the reply.
+20,gemini,Can I use live checkout?,Live checkout is unavailable in this release.

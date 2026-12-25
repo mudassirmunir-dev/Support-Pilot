@@ -30,7 +30,10 @@ def respond(workspace, question, store, *, actor=None, guest=None, request_id=No
     else:
         if context.get("topic") and re.fullmatch(r"(?:and )?how (?:long|much|many days)\??", question, re.I):
             question += " (" + context["topic"] + ")"
-        topic = re.search(r"\b(shipping|returns?|refunds?|tracking)\b", question, re.I)
+        follow_up = re.fullmatch(r"(?:and |what about )?(?:on |for )?(?:the )?(free|pro)(?: plan)?\??", question, re.I)
+        if follow_up and context.get("topic") in ("questions", "documents"):
+            question = f"How many {context['topic']} does the {follow_up[1]} plan allow?"
+        topic = re.search(r"\b(shipping|returns?|refunds?|tracking|questions|documents)\b", question, re.I)
         metrics["topic"] = topic[0].lower() if topic else None
         result = answer(question, workspace_id=workspace, store=store, metrics=metrics,
                         complete=lambda prompt: generate(prompt, metrics=metrics))

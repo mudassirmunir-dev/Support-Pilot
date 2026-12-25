@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from pathlib import Path
 from secrets import token_urlsafe
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 from fastapi.testclient import TestClient
@@ -126,6 +126,9 @@ def test_release(monkeypatch):
                 )
             ) == [200, 403]
         assert api.get(north + "/tickets", headers=customer).is_success
+        assert api.get(north + "/members?limit=1", headers=owner).json()[0]["id"] == uid
+        assert api.get(north + "/members?offset=1", headers=owner).json() == []
+        assert api.get(north + "/members", headers=customer).status_code == 403
         member = north + "/members/" + uid
         for role in ("owner", "customer"):
             assert api.patch(member, headers=owner, json={"role": role}).is_success
@@ -147,7 +150,7 @@ def test_release(monkeypatch):
         doc = upload(north, owner, "north")
         upload(north, owner, "south")
         private = upload(south, other, "south")
-        slug = "north-" + uuid4().hex
+        slug = "supportpilot"
         portal = "/help/" + slug
         config = {
             "slug": slug,
@@ -159,6 +162,33 @@ def test_release(monkeypatch):
             api.put(north + "/assistant", headers=owner, json=config).status_code == 403
         )
         config["documents"] = [doc]
+        monkeypatch.setattr(settings, "supportpilot_owner_id", None)
+        assert api.put(north + "/assistant", headers=owner, json=config).status_code == 403
+        monkeypatch.setattr(settings, "supportpilot_owner_id", UUID(oid))
+        monkeypatch.setattr(settings, "supportpilot_workspace_id", UUID(north.split("/")[-1]))
+        rival = dict(config, documents=[private])
+        assert api.put(south + "/assistant", headers=other, json=rival).status_code == 403
+        rival["slug"] = "support-pilot"
+        assert api.put(south + "/assistant", headers=other, json=rival).status_code == 403
+        rival["slug"] = "south-" + uuid4().hex
+        assert api.put(south + "/assistant", headers=other,
+                       json=dict(rival, assistant_name="Support Pilot Team")).status_code == 403
+        api.put(south + "/assistant", headers=other, json=rival).raise_for_status()
+        second = "/help/" + rival["slug"]
+        rival_token = api.post(second + "/sessions").json()["token"]
+        plans = api.get("/plans").json()["plans"]
+        assert plans == {"free": {"documents": 5, "monthly_requests": 100},
+                         "pro": {"documents": 100, "monthly_requests": 5000}}
+        assert api.get(north + "/analytics", headers=owner).json()["limits"] == plans["free"]
+        first = api.get(north + "/documents?limit=1", headers=owner).json()
+        following = api.get(north + "/documents?limit=1&offset=1", headers=owner).json()
+        assert len(first) == len(following) == 1 and first != following
+        assert api.get(north + "/documents?limit=0", headers=owner).status_code == 422
+        assert api.get(north + "/conversations", headers=other).status_code == 403
+        assert api.get(north + "/subscription", headers=other).status_code == 403
+        assert api.get("/admin/users?offset=1000000", headers=owner).json() == []
+        assert api.put(north + "/assistant", headers=owner,
+                       json=dict(config, documents=[private])).status_code == 403
         api.put(north + "/assistant", headers=owner, json=config).raise_for_status()
         assert (
             api.post(
@@ -166,12 +196,17 @@ def test_release(monkeypatch):
             ).status_code
             == 403
         )
+        with monkeypatch.context() as disabled:
+            disabled.setattr(settings, "supportpilot_workspace_id", None)
+            assert api.post(portal + "/sessions").status_code == 403
         start = api.post(portal + "/sessions")
         start.raise_for_status()
+        assert start.json()["official"] is True
+        assert "official_owner" not in start.json() and "official_workspace" not in start.json()
         guest = {"token": start.json()["token"]}
         assert (
             api.post(
-                "/help/other/chat", json={**guest, "question": "Shipping?"}
+                second + "/chat", json={**guest, "question": "Shipping?"}
             ).status_code
             == 403
         )
@@ -195,6 +230,9 @@ def test_release(monkeypatch):
             ).status_code
             == 403
         )
+        assert api.post(second + "/tickets", json=dict(body, token=rival_token)).status_code == 403
+        rival_reply = api.post(second + "/chat", json={"token": rival_token, "question": "When will my order ship?"})
+        assert "5 business days" in rival_reply.json()["sources"][0]["excerpt"]
         opened = api.post(portal + "/tickets", json=body)
         opened.raise_for_status()
         tid = opened.json()["reference"]
@@ -227,10 +265,16 @@ def test_release(monkeypatch):
         assert counts["monthly_questions"] == counts["requests"] == 2
         assert counts["escalations"] == 1 and counts["provider_calls"] == 1
         assert api.get(north + "/analytics", headers=owner).json()["resolved"] == 1
-        assert api.post(
-            portal + "/contact",
-            json={**guest, "question": "Contact us", "email": email},
-        ).is_success
+        contact = dict(**guest, question="Contact us", email=email, request_id=str(uuid4()))
+        with ThreadPoolExecutor(2) as pool:
+            refs = list(pool.map(lambda _: api.post(portal + "/contact", json=contact).json()["reference"], range(2)))
+        assert refs[0] == refs[1]
+        assert api.post(portal + "/contact", json=dict(contact, question="Changed")).status_code == 409
+        assert api.get(north + "/tickets/" + refs[0], headers=owner).json()["status"] == "Open"
+        assert api.get(south + "/tickets/" + refs[0], headers=other).status_code == 403
+        assert len(api.get(north + "/tickets", headers=owner).json()) == 2
+        assert api.get(north + "/tickets?offset=2", headers=owner).json() == []
+        assert api.get(north + "/conversations?offset=3", headers=owner).json() == []
         for _ in range(9):
             assert api.post(portal + "/sessions").is_success
         assert api.post(portal + "/sessions").status_code == 429
@@ -240,6 +284,9 @@ def test_release(monkeypatch):
             api.post(portal + "/chat", json={**guest, "question": "Hello"}).status_code
             == 403
         )
+        assert api.put(south + "/assistant", headers=other,
+                       json=dict(rival, slug="supportpilot")).status_code == 403
+        assert api.post(portal + "/sessions").status_code == 403
         assert drain() >= 5
         inbox = f"http://127.0.0.1:{settings.mailpit_port}/api/v1"
         messages = httpx.get(inbox + "/messages").json()["messages"]
@@ -260,12 +307,14 @@ def test_release(monkeypatch):
         if os.getenv("SUPPORTPILOT_BROWSER_TEST") == "1":
             import uvicorn
 
-            assert settings.frontend_origin == "http://localhost:5173"
+            assert settings.frontend_origin in ("http://localhost:5173", "http://localhost:5174")
+            # Allow a running preview on 5173/8197 during local release checks.
+            api_port = 8198 if settings.frontend_origin.endswith(":5174") else 8197
             handle = "browser-" + uuid4().hex
             login = {}
             agent, _, _, store = account("Browser Store", login)
             guest_email = handle + "@example.com"
-            server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=8197))
+            server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=api_port))
             worker = Thread(target=server.run, daemon=True)
             worker.start()
             try:
@@ -278,10 +327,10 @@ def test_release(monkeypatch):
                     subprocess.run(
                         ["node", "tests/local-portal.mjs", handle],
                         cwd="frontend",
-                        input=json.dumps(payload).encode(),
+                        input=json.dumps({**payload, "apiPort": api_port, "origin": settings.frontend_origin}).encode(),
                         check=True,
                         timeout=240,
-                        env={k: os.environ[k] for k in ("PATH", "HOME", "USERPROFILE", "LOCALAPPDATA", "SystemRoot", "PROGRAMFILES", "PROGRAMFILES(X86)", "APPDATA", "TEMP", "TMP") if k in os.environ},
+                        env={k: os.environ[k] for k in ("PILOT_RECORD", "PATH", "HOME", "USERPROFILE", "LOCALAPPDATA", "SystemRoot", "PROGRAMFILES", "PROGRAMFILES(X86)", "APPDATA", "TEMP", "TMP") if k in os.environ},
                     )
 
                 run_browser({

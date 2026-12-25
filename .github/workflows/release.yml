@@ -23,6 +23,7 @@ jobs:
       - run: npm run test:ui04
       - run: npm run test:access
       - run: npm run test:portal
+      - run: npm run test:website
       - run: node --test tests/ui02.test.js
   api:
     runs-on: ubuntu-latest

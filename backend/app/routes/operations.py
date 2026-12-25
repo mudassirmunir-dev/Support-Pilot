@@ -25,6 +25,22 @@ def operation(user, w, op, **data):
     )
 
 
+@router.get("/plans")
+def plans():
+    try:
+        sandbox()
+    except HTTPException:
+        checkout = False
+    else:
+        checkout = True
+    return {
+        "plans": backend_rpc("plan_catalog", {}),
+        "period": "calendar_month_utc",
+        "billing": "sandbox" if checkout else "disabled",
+        "commercial_terms": None,
+    }
+
+
 @router.get("/workspaces/{w}/{resource}")
 def report(
     w: UUID,
@@ -34,7 +50,10 @@ def report(
     session: CurrentSession,
     offset: int = Query(0, ge=0),
 ):
-    return operation(session.user_id, w, resource, offset=offset)
+    result = operation(session.user_id, w, resource, offset=offset)
+    if resource in ("analytics", "dashboard"):
+        result["limits"] = backend_rpc("plan_catalog", {})[result["plan"]]
+    return result
 
 
 def admin(session):

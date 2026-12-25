@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test:website": "node tests/website.mjs",
     "test:portal": "node tests/portal.mjs",
     "test:ui04": "node tests/ui04.mjs",
     "test:access": "node tests/access.mjs",

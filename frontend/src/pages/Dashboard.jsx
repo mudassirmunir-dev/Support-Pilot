@@ -130,15 +130,16 @@ export default function Dashboard({ session, customer, onProfile }) {
             {!owner && <a href="#history">Chat history</a>}
             {owner && membersEnabled && <a href="#members">Customers</a>}
             {owner && <a href="#setup">Assistant setup</a>}
+            {owner && reportsEnabled && <a href="#reports">Reports & billing</a>}
             <a href="#tickets">{owner ? "Support queue" : "My tickets"}</a>
           </nav>
           <div className="workspace-tools">
             {selected.role === "owner" && (
               <>
+                {reportsEnabled && <Reports workspaceId={selected.id} />}
                 <Documents workspaceId={selected.id} business={selected.name} />
                 <StaffQueue workspaceId={selected.id} userId={session.user.id} />
                 {membersEnabled && <Members workspaceId={selected.id} />}
-                {reportsEnabled && <Reports workspaceId={selected.id} />}
               </>
             )}
             {selected.role === "customer" && (

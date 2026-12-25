@@ -1,12 +1,15 @@
 from hashlib import sha256
 from hmac import compare_digest
 from typing import Literal
+from unicodedata import normalize
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, model_validator
 
 from ai.index import Passage
+from ai.embeddings import embed
+from ai.pipeline import sentences
 from ..ai_service import respond
 from ai.retrieve import Match
 
@@ -86,8 +89,13 @@ def business(session, w, op, **data):
 
 
 @router.get(base + "/members")
-def members(w: UUID, session: CurrentSession):
-    return business(session, w, "members")
+def members(
+    w: UUID, session: CurrentSession,
+    offset: int = Query(0, ge=0), limit: int | None = Query(None, ge=1, le=100),
+):
+    rows = business(session, w, "members")
+    rows.sort(key=lambda row: (row["status"], row["id"]))
+    return rows[offset:offset + limit] if limit else rows[offset:]
 
 
 def issue(session, w, op, **data):
@@ -134,7 +142,23 @@ def configure(w: UUID, body: Portal, session: CurrentSession):
     enabled = {settings.frontend_origin, *settings.guest_origins.split(",")}
     if body.origins - enabled:
         raise HTTPException(422, "Origin is not enabled by this deployment")
-    return business(session, w, "configure", **body.model_dump(mode="json"))
+    if body.published and body.slug != "supportpilot" and reserved_name(body.assistant_name):
+        raise HTTPException(403, "Reserved assistant name")
+    if body.published and body.slug == "supportpilot" and settings.frontend_origin not in body.origins:
+        raise HTTPException(422, "Include the website origin")
+    return business(session, w, "configure", **official_binding(), **body.model_dump(mode="json"))
+
+
+def reserved_name(value: str) -> bool:
+    label = normalize("NFKC", value).casefold()
+    return "supportpilot" in "".join(ch for ch in label if ch.isalnum())
+
+
+def official_binding():
+    return {
+        "official_owner": str(settings.supportpilot_owner_id) if settings.supportpilot_owner_id else None,
+        "official_workspace": str(settings.supportpilot_workspace_id) if settings.supportpilot_workspace_id else None,
+    }
 
 
 class Event(Input):
@@ -184,6 +208,9 @@ class Guest:
             "digest": digest(token),
         }
 
+        if slug == "supportpilot":
+            self.data.update(official_binding())
+
     def call(self, op, **extra):
         return backend_rpc(
             "portal_action",
@@ -191,7 +218,7 @@ class Guest:
         )
 
     def search(self, workspace_id, vector, limit):
-        return [
+        matches = [
             Match(
                 Passage(
                     workspace_id,
@@ -205,6 +232,16 @@ class Guest:
             )
             for row in self.call("search", vector=vector)[:limit]
         ]
+        # Compare short questions to individual sentences as well as the whole page.
+        # Keep full passages for the model to see conditions and contradictions.
+        candidates = [(i, s) for i, match in enumerate(matches)
+                      for s in sentences(match.passage.text)[:24] if s.endswith(".") and len(s) >= 15]
+        if candidates:
+            scores = embed([s for _, s in candidates]) @ vector
+            for (i, _), score in zip(candidates, scores):
+                if score > matches[i].score:
+                    matches[i] = Match(matches[i].passage, float(score))
+        return sorted(matches, key=lambda m: m.score, reverse=True)
 
 
 @router.post("/help/{slug}/sessions")
@@ -217,7 +254,13 @@ def start(slug: str, request: Request, parent_origin: str | None = None):
 
     token = token_urlsafe(32)
     info = Guest(request, slug, token).call("start")
-    return {**info, "escalation": info["escalation"] and mail_enabled(), "token": token}
+    official = slug == "supportpilot"
+    if not official and any(reserved_name(info.get(k, "")) for k in ("name", "assistant_name")):
+        raise HTTPException(403, "Reserved public identity")
+    return {
+        **info, "official": official,
+        "escalation": info["escalation"] and mail_enabled(), "token": token,
+    }
 
 
 def mail_enabled():
@@ -273,7 +316,7 @@ def contact(slug: str, request: Request, body: Contact):
     if not mail_enabled():
         raise HTTPException(503, "Email tracking unavailable")
     return Guest(request, slug, body.token).call(
-        "contact", email=body.email, question=body.question
+        "contact", email=body.email, question=body.question, request_id=str(body.request_id)
     )
 
 

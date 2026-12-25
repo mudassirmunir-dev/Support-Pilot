@@ -16,6 +16,10 @@ from local_isolation import local_accounts
 def test_live_policies(monkeypatch):
     assert os.environ.get("SUPPORTPILOT_LIVE") == "fictional"
     models = dotenv_values(".env")
+    # The real .env takes precedence over process settings. Keep its credentials
+    # and model IDs but let this opt-in test select the approved pair per case.
+    models.pop("AI_APPROVED_MODEL", None)
+    monkeypatch.setattr("ai.generate.dotenv_values", lambda path: models)
     with TestClient(app) as api, local_accounts(api) as accounts:
         _, _, _, n, s, owner, second, *_ = accounts
         stores = {"north": (n, owner), "south": (s, second)}
@@ -58,6 +62,8 @@ def test_live_policies(monkeypatch):
             result = response.json()
             print(case["id"], provider, result["mode"], result["sources"], flush=True)
             if case["expected"]:
+                if result["mode"] != "answer":
+                    failures.append((case["id"], result["mode"]))
                 expected = [{"page": int(case["page"]), "excerpt": case["expected"]}]
                 if result["sources"] != expected or case["expected"] not in result["text"]:
                     failures.append(case["id"])
@@ -67,4 +73,5 @@ def test_live_policies(monkeypatch):
             info = api.get(path + "/ai-usage", headers=auth).json()
             print("Usage", info, flush=True)
             assert info["requests"] == info["monthly_questions"] == 5 and info["pending"] == 0
+            assert info["provider_errors"] == 0
         assert not failures, failures

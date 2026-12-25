@@ -3,7 +3,6 @@ import { onSessionChange, readSession } from "./api/auth";
 import Account from "./pages/Account";
 import Access from "./pages/Access";
 import Dashboard from "./pages/Dashboard";
-import Information from "./pages/Information";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -23,6 +22,7 @@ export default function App() {
   const [page, setPage] = useState(token ? "customer" : support ? "login" : "landing");
   const [expired, setExpired] = useState(false);
   function navigate(next) {
+    if (!session && page === "landing" && next !== "landing" && location.pathname !== "/") history.replaceState(null, "", "/");
     if (next === "customer") setCustomer(true);
     setPage(next);
   }
@@ -86,10 +86,6 @@ export default function App() {
     return () => window.removeEventListener("access-denied", denied);
   }, [session]);
 
-  if (["/privacy", "/terms"].includes(location.pathname)) {
-    return <Information privacy={location.pathname === "/privacy"} />;
-  }
-
   if (session === undefined) {
     return <main className="app-shell centered"><p role="status">Restoring your secure session…</p></main>;
   }
@@ -100,6 +96,7 @@ export default function App() {
   if (page === "customer" || (session && token)) {
     return <Access key={session?.user.id} session={session} token={token} navigate={navigate} finish={finish} />;
   }
+  if (session && location.pathname !== "/") return <Landing signedIn onNavigate={() => location.assign("/")} />;
   if (session) {
     return <Dashboard key={session.user.id} session={session} customer={customer} onProfile={() => navigate("profile")} />;
   }
