@@ -1,6 +1,6 @@
 # SupportPilot
 
-[Post-course integration and release status](docs/release-checks.md) · Apply migrations through 018 and review the provider approval setting before starting the updated API. See [website backend setup and verification](docs/website-backend.md).
+[Post-course integration and release status](docs/release-checks.md) · Apply migrations through 019 and review the provider approval setting before starting the updated API. See [website backend setup and verification](docs/website-backend.md).
 
 Five-day SaaS prototype for AI Engineering. A business owner registers, uploads a policy and manages tickets. Signed-in customers ask questions, inspect citations and track replies in their workspace.
 
