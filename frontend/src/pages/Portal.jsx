@@ -118,7 +118,7 @@ export default function Portal() {
       {store ? <PublicChat store={store} /> : error || !enabled ? <>
         <h1>Store unavailable</h1><p role="alert">{unavailable}</p>
         {enabled && <button className="text-button" onClick={() => setAttempt(n => n + 1)}>Retry store</button>}
-        {firstParty && <a href="/#contact" target="_blank" rel="noopener noreferrer">Other contact options</a>}
+        {firstParty && <a href="/contact" target="_blank" rel="noopener noreferrer">Other contact options</a>}
         <a className="button secondary" href="/?support=1" target="_blank" rel="noopener noreferrer">Member support</a>
       </> : <p role="status">Opening support…</p>}
     </section>

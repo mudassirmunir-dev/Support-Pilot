@@ -106,8 +106,10 @@ try {
   assert.doesNotMatch(await page.locator("body").innerText(),/G104|receipt/);
   assert.equal(auth,false);
   await page.goto(base);
+  await page.getByRole("link",{name:"Contact",exact:true}).click();
+  await page.waitForURL("**/contact");
   await page.getByLabel("Store address").fill("north");
-  await page.getByText("Contact your store").click();
+  await page.getByRole("button",{name:"Contact your store"}).click();
   await page.getByLabel("Message",{exact:true}).waitFor();
   assert.equal(page.url(),base+"help/north#contact");
   await page.route(/\/workspaces(\/|$)/, route => {

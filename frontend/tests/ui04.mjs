@@ -135,15 +135,30 @@ try {
   await fit("landing");
   await shot("home",1280);
   await page.emulateMedia({reducedMotion:"reduce"});
-  assert.equal(await page.locator(".sample .question").evaluate(el => getComputedStyle(el).animationName),"none");
+  assert.equal(await page.locator(".phone .bubble").evaluate(el => getComputedStyle(el).animationName),"none");
+  for (const [route, heading] of [["features","From policy to reply"],["about","About SupportPilot"],["contact","How can we help?"]]) {
+    await page.locator('nav a[href="/'+route+'"]').click();
+    await page.waitForURL("**/"+route);
+    await page.reload();
+    await see(heading);
+    await fit(route);
+  }
   await page.getByRole("link",{name:"Pricing",exact:true}).press("Enter");
-  assert.equal(new URL(page.url()).hash,"#pricing");
+  await page.waitForURL("**/pricing");
+  await see("Plans for your support team");
+  await fit("pricing");
   await click("Create your workspace");
   await see("Create your account");
   await fit("registration");
+  await page.reload();
+  await see("Create your account");
   await click("Sign in");
   await see("Welcome back");
   await fit("login");
+  await click("Forgot password?");
+  await see("Reset your password");
+  await page.goBack();
+  await see("Welcome back");
   await page.getByLabel("Email").fill("north.customer@example.test");
   await page.getByLabel("Password").fill("fictional-demo-only");
   await click("Sign in");

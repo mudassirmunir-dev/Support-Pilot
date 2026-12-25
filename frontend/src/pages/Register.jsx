@@ -25,7 +25,7 @@ export default function Register({ onNavigate, customer }) {
     }
   }
 
-  return <SessionGate title="Create your account" description={customer ? "Use the email your store invited. Confirm your email, then reopen the invitation." : undefined} footer={<>Already registered? <button className="link-button" onClick={() => onNavigate("login")}>Sign in</button></>}>
+  return <SessionGate title="Create your account" description={customer ? "Use the email your store invited. After signup, accept the invitation to join the store." : undefined} footer={<>Already registered? <button className="link-button" onClick={() => onNavigate("login")}>Sign in</button></>}>
     <form onSubmit={submit} className="form">
       {!customer && <label>Business name<input required maxLength={100} pattern=".*\S.*" value={business} onChange={event => setBusiness(event.target.value)} /></label>}
       <label>Email<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
@@ -36,6 +36,7 @@ export default function Register({ onNavigate, customer }) {
         try { await auth.resend(email); setNotice("Confirmation sent. Check your inbox."); }
         catch (err) { setError(err.message); }
       }}>Resend confirmation</button>}
+      <p className="hint">Review our <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a> before signing up.</p>
       <button className="button primary" disabled={pending}>{pending ? "Creating account…" : "Create account"}</button>
     </form>
   </SessionGate>;

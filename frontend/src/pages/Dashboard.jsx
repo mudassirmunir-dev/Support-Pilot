@@ -114,7 +114,7 @@ export default function Dashboard({ session, customer, onProfile }) {
   return (
     <main className="app-shell dashboard-shell">
       <header className="nav">
-        <Brand />
+        <a className="home-link" href="/home" aria-label="SupportPilot home"><Brand /></a>
         <div className="account"><span>{session.user.email}</span><button className="text-button" onClick={onProfile}>Profile</button><button className="text-button" onClick={() => signOut().catch((nextError) => setError(nextError.message))}>Sign out</button></div>
       </header>
       {error && <p className="notice error" role="alert">{error}</p>}
